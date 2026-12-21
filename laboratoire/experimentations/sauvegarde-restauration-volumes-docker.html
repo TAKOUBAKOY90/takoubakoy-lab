@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -6,606 +5,1629 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="description" content="Rapport technique de l'expérimentation 05 de TAKOUBAKOY LAB : sauvegarde, vérification et restauration des volumes Docker WordPress et MariaDB.">
+  <title>Sauvegarde & Restauration Docker — Expérimentation 05 | TAKOUBAKOY LAB</title>
 
-  <title>Expérimentation 05 — Sauvegarde et restauration Docker | TAKOUBAKOY LAB</title>
+  <meta name="description" content="Rapport technique consacré à la sauvegarde, à la vérification et à la restauration des volumes Docker WordPress et MariaDB dans un environnement indépendant.">
+
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#080b12">
+
+  <link rel="canonical" href="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/experimentations/sauvegarde-restauration-volumes-docker.html">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Expérimentation 05 — Sauvegarde et restauration Docker">
+  <meta property="og:description" content="Sauvegarde des données persistantes, restauration des volumes Docker et validation fonctionnelle de WordPress et MariaDB.">
+  <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/experimentations/sauvegarde-restauration-volumes-docker.html">
+  <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
+  <meta property="og:site_name" content="TAKOUBAKOY LAB">
+  <meta property="og:locale" content="fr_FR">
 
   <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
   <link rel="stylesheet" href="../../assets/css/style.css">
+
+  <style>
+
+    .report-hero {
+      max-width: var(--content-width);
+      margin: 0 auto;
+      padding: 90px 24px 60px;
+    }
+
+    .report-hero h1 {
+      max-width: 1000px;
+      margin-bottom: 24px;
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+    }
+
+    .report-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .report-meta span {
+      padding: 6px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--bg-card);
+      color: var(--accent-blue);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .report-page .content-section + .content-section {
+      border-top: 1px solid var(--border-color);
+    }
+
+    .report-note {
+      margin-top: 24px;
+      padding: 22px;
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 8px;
+      background: var(--bg-card);
+      color: var(--text-muted);
+    }
+
+    .report-note strong {
+      color: var(--text-main);
+    }
+
+    .report-list {
+      padding-left: 24px;
+      color: var(--text-muted);
+    }
+
+    .report-list li {
+      margin-bottom: 12px;
+    }
+
+    /* Configuration technique */
+
+    .configuration-card {
+      padding: 30px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    .configuration-card dl {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      gap: 16px;
+    }
+
+    .configuration-card dt {
+      color: var(--accent-blue);
+      font-weight: 700;
+    }
+
+    .configuration-card dd {
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    /* Architecture de restauration */
+
+    .backup-architecture {
+      padding: 32px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    .backup-stage {
+      padding: 24px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      background: var(--bg-secondary);
+    }
+
+    .backup-stage h3 {
+      margin-bottom: 20px;
+      text-align: center;
+      color: var(--accent-blue);
+      font-size: 1.2rem;
+    }
+
+    .backup-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .backup-node {
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-card);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .backup-node h4 {
+      margin-bottom: 12px;
+      font-size: 1.05rem;
+    }
+
+    .backup-node p {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .backup-node p + p {
+      margin-top: 8px;
+    }
+
+    .backup-arrow {
+      padding: 18px;
+      color: var(--accent-blue);
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .backup-arrow span {
+      display: block;
+      font-size: 1.6rem;
+    }
+
+    .backup-restored {
+      border-color: rgba(74, 222, 128, 0.35);
+    }
+
+    .restore-endpoint {
+      margin-top: 20px;
+      text-align: center;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    /* Commandes et procédures */
+
+    .procedure-list,
+    .result-list {
+      display: grid;
+      gap: 18px;
+      list-style: none;
+    }
+
+    .procedure-step,
+    .result-card {
+      min-width: 0;
+      padding: 28px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    .procedure-step h3,
+    .result-card h3 {
+      margin-bottom: 16px;
+      font-size: 1.2rem;
+    }
+
+    .procedure-step p,
+    .result-card p {
+      margin-bottom: 16px;
+      color: var(--text-muted);
+    }
+
+    .procedure-step p:last-child,
+    .result-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .step-number {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--accent-blue);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .terminal {
+      max-width: 100%;
+      margin: 18px 0;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: #070a10;
+    }
+
+    .terminal-label {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .terminal pre {
+      max-width: 100%;
+      padding: 20px;
+      overflow-x: auto;
+      color: #b5e3ff;
+      font-family: Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.8;
+      white-space: pre;
+    }
+
+    /* Indicateurs expérimentaux */
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+
+    .metric-card {
+      padding: 26px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    .metric-label {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .metric-value {
+      display: block;
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      color: var(--accent-blue);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .result-status {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 5px 12px;
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      border-radius: 6px;
+      color: #4ade80;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    /* Tableaux de résultats */
+
+    .table-container {
+      margin: 20px 0;
+      overflow-x: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+    }
+
+    .report-table caption {
+      padding: 16px;
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .report-table th,
+    .report-table td {
+      padding: 14px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    .report-table thead th {
+      background: var(--bg-secondary);
+      color: var(--accent-blue);
+    }
+
+    .report-table td {
+      color: var(--text-muted);
+    }
+
+    .report-table tbody tr:last-child > * {
+      border-bottom: none;
+    }
+
+    .database-tables {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 20px 0;
+      list-style: none;
+    }
+
+    .database-tables li {
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--bg-secondary);
+      color: var(--accent-blue);
+      font-family: Consolas, monospace;
+      font-size: 0.86rem;
+      overflow-wrap: anywhere;
+    }
+
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    @media (max-width: 760px) {
+
+      .metrics-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .backup-architecture {
+        padding: 20px;
+      }
+
+    }
+
+    @media (max-width: 600px) {
+
+      .report-hero {
+        padding: 55px 22px;
+      }
+
+      .report-hero h1 {
+        font-size: 2.4rem;
+      }
+
+      .configuration-card,
+      .procedure-step,
+      .result-card,
+      .metric-card {
+        padding: 22px;
+      }
+
+      .configuration-card dl {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .configuration-card dd {
+        margin-bottom: 12px;
+      }
+
+      .backup-grid,
+      .database-tables {
+        grid-template-columns: 1fr;
+      }
+
+      .backup-stage {
+        padding: 16px;
+      }
+
+      .terminal pre {
+        padding: 16px;
+        font-size: 0.8rem;
+      }
+
+      .report-table {
+        font-size: 0.85rem;
+      }
+
+      .report-table th,
+      .report-table td {
+        padding: 10px;
+      }
+
+      .report-actions {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+    }
+
+  </style>
+
+  <!-- JavaScript -->
+  <script src="../../assets/js/modules/browser-info.js" defer></script>
+  <script src="../../assets/js/main.js" defer></script>
+
 </head>
 
 <body>
 
+  <!-- EN-TÊTE -->
   <header class="site-header">
 
-    <a href="../../index.html" class="brand" aria-label="TAKOUBAKOY LAB — Accueil">
+    <a href="../../index.html" class="brand"
+       aria-label="TAKOUBAKOY LAB - Accueil">
+
       <img
         src="../../assets/images/takoubakoy-lab-logo.svg"
         alt="TAKOUBAKOY LAB — Digital Independence"
         class="brand-logo">
+
     </a>
 
-    <nav class="main-nav" aria-label="Navigation principale">
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-label="Ouvrir le menu"
+      aria-expanded="false"
+      aria-controls="main-navigation">
+
+      <span class="menu-icon" aria-hidden="true"></span>
+
+    </button>
+
+    <nav
+      class="main-nav"
+      id="main-navigation"
+      aria-label="Navigation principale">
+
       <a href="../../index.html">Accueil</a>
+      <a href="../../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../../securite/">Cybersécurité</a>
       <a href="../../systemes/">Systèmes</a>
-      <a href="../../securite/">Sécurité</a>
-      <a href="../../outils-solutions/">Outils & Solutions</a>
       <a href="../../projets/">Projets</a>
+      <a href="../">Recherche</a>
       <a href="../../ressources/">Ressources</a>
-      <a href="../">Laboratoire</a>
+
     </nav>
 
   </header>
 
-  <main>
+  <main class="report-page">
 
-    <section class="hero">
+    <!-- PRÉSENTATION -->
+    <section class="report-hero">
 
-      <p class="eyebrow">TAKOUBAKOY LAB — EXPÉRIMENTATION 05</p>
+      <p class="eyebrow">
+        EXPÉRIMENTATION 05 — RAPPORT TECHNIQUE
+      </p>
 
-      <h1>Sauvegarde et restauration<br><span>des volumes Docker</span></h1>
+      <h1>Sauvegarde et restauration des volumes Docker</h1>
+
+      <div class="report-meta">
+
+        <span>Protection des données</span>
+        <span>Stockage persistant</span>
+        <span>Restauration</span>
+
+      </div>
 
       <p class="hero-description">
-        Protection des données persistantes, création
-        d'archives et restauration d'une infrastructure
-        WordPress et MariaDB dans de nouveaux volumes Docker.
+        Sauvegarder les données persistantes
+        d'une infrastructure WordPress et MariaDB,
+        vérifier les archives et reconstruire
+        un environnement indépendant.
       </p>
+
+      <div class="report-actions">
+
+        <a href="#architecture" class="primary-link">
+          Explorer l'architecture
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <a href="#resultats" class="primary-link">
+          Consulter les résultats
+          <span aria-hidden="true">→</span>
+        </a>
+
+      </div>
 
     </section>
 
-    <section class="content-section">
+    <!-- OBJECTIF -->
+    <section class="content-section" id="objectif">
 
       <div class="section-heading">
-        <p class="eyebrow">OBJECTIF</p>
-        <h2>1. Objectif de l'expérimentation</h2>
+
+        <h2>Objectif de l'expérimentation</h2>
+
+        <p>
+          Vérifier la capacité à sauvegarder
+          et restaurer les données persistantes
+          de l'environnement WordPress et MariaDB
+          déployé lors de l'expérimentation 04.
+        </p>
+
       </div>
 
-      <p>
-        Cette expérimentation vise à maîtriser les opérations
-        de sauvegarde et de restauration des données persistantes
-        utilisées par des applications conteneurisées.
-      </p>
+      <ul class="report-list">
 
-      <p>
-        Le laboratoire s'appuie sur l'environnement WordPress
-        et MariaDB déployé lors de l'expérimentation 04.
-      </p>
+        <li>Identifier les volumes Docker sources.</li>
 
-      <p>
-        Les données des deux volumes Docker sont exportées
-        dans des archives compressées, puis restaurées
-        dans de nouveaux volumes indépendants.
-      </p>
+        <li>Créer des archives TAR compressées GZIP.</li>
 
-      <p>
-        L'objectif final est de vérifier l'intégrité des fichiers,
-        le fonctionnement de la base de données restaurée
-        et la disponibilité de l'application WordPress.
-      </p>
+        <li>Vérifier la lisibilité des archives.</li>
 
-    </section>
+        <li>Restaurer les fichiers dans de nouveaux volumes.</li>
 
-    <section class="content-section">
+        <li>Comparer les données originales et restaurées.</li>
 
-      <div class="section-heading">
-        <p class="eyebrow">ENVIRONNEMENT</p>
-        <h2>2. Configuration technique</h2>
-      </div>
+        <li>Vérifier le fonctionnement de MariaDB.</li>
 
-      <ul>
-        <li>Système hôte : Windows 11 Famille.</li>
-        <li>Terminal : Windows PowerShell 5.1.</li>
-        <li>Plateforme : Docker Desktop avec moteur WSL 2.</li>
-        <li>Base de données : MariaDB 11.4.</li>
-        <li>Application web : WordPress avec PHP 8.3 et Apache.</li>
-        <li>Outil d'archivage : tar.</li>
-        <li>Image utilitaire : Alpine Linux 3.22.</li>
-        <li>Format des sauvegardes : archives TAR compressées GZIP.</li>
-        <li>Stockage : volumes Docker nommés.</li>
-        <li>Accès local de restauration : 127.0.0.1:8082.</li>
+        <li>Rétablir l'accès à l'application WordPress.</li>
+
       </ul>
 
     </section>
 
-    <section class="content-section">
+    <!-- ENVIRONNEMENT -->
+    <section class="content-section" id="environnement">
 
       <div class="section-heading">
-        <p class="eyebrow">ARCHITECTURE</p>
-        <h2>3. Architecture de sauvegarde et restauration</h2>
+
+        <h2>Configuration technique</h2>
+
+        <p>
+          Environnement enregistré
+          lors de l'expérimentation originale.
+        </p>
+
       </div>
 
-      <p>
-        L'expérimentation repose sur deux volumes sources
-        issus du déploiement WordPress et MariaDB de
-        l'expérimentation 04.
-      </p>
+      <div class="configuration-card">
 
-      <pre><code>ENVIRONNEMENT SOURCE
-    |
-    +-- experiment-04-compose_db_data
-    |       Données MariaDB
-    |
-    +-- experiment-04-compose_wordpress_data
-            Fichiers WordPress
+        <dl>
 
-                |
-                | Sauvegarde TAR + GZIP
-                v
+          <dt>Système hôte</dt>
+          <dd>Windows 11 Famille</dd>
 
-ARCHIVES DE SAUVEGARDE
-    |
-    +-- wordpress-data.tar.gz
-    |
-    +-- mariadb-data.tar.gz
+          <dt>Terminal</dt>
+          <dd>Windows PowerShell 5.1</dd>
 
-                |
-                | Extraction
-                v
+          <dt>Plateforme</dt>
+          <dd>Docker Desktop avec moteur WSL 2</dd>
 
-NOUVEAUX VOLUMES DOCKER
-    |
-    +-- experiment-05-restore-wordpress
-    |
-    +-- experiment-05-restore-mariadb
+          <dt>Base de données</dt>
+          <dd>MariaDB 11.4</dd>
 
-                |
-                | Démarrage des services
-                v
+          <dt>Application</dt>
+          <dd>WordPress — PHP 8.3 et Apache</dd>
 
-ENVIRONNEMENT RESTAURÉ
-    |
-    +-- MariaDB 11.4
-    |
-    +-- WordPress / PHP 8.3 / Apache
-    |
-    +-- Réseau : experiment-05-restore-net
-    |
-    +-- Accès : http://127.0.0.1:8082</code></pre>
+          <dt>Outil d'archivage</dt>
+          <dd>tar</dd>
 
-      <p>
-        Les volumes restaurés sont indépendants des volumes
-        sources. Cette séparation permet de tester la
-        récupération des données sans modifier l'installation
-        d'origine.
-      </p>
+          <dt>Image utilitaire</dt>
+          <dd>Alpine Linux 3.22</dd>
+
+          <dt>Format des archives</dt>
+          <dd>TAR compressé GZIP</dd>
+
+          <dt>Stockage</dt>
+          <dd>Volumes Docker nommés</dd>
+
+          <dt>Accès Web restauré</dt>
+          <dd>127.0.0.1:8082</dd>
+
+        </dl>
+
+      </div>
 
     </section>
 
-    <section class="content-section">
+    <!-- ARCHITECTURE -->
+    <section class="content-section" id="architecture">
 
       <div class="section-heading">
-        <p class="eyebrow">PROCÉDURE</p>
-        <h2>4. Procédure de sauvegarde et restauration</h2>
+
+        <h2>Architecture de sauvegarde et restauration</h2>
+
+        <p>
+          Le processus transfère les données
+          dans de nouveaux volumes indépendants,
+          sans remplacer les volumes sources.
+        </p>
+
       </div>
 
-      <h3>4.1 — Préparation de l'environnement</h3>
+      <figure class="backup-architecture">
 
-      <p>
-        Un dossier indépendant a été créé pour stocker
-        les archives de sauvegarde.
-      </p>
+        <!-- SOURCE -->
+        <div class="backup-stage">
 
-      <pre><code>New-Item -ItemType Directory -Force -Path "$HOME\TAKOUBAKOY-LAB\experiment-05-backup-restore"</code></pre>
+          <h3>1. Environnement source</h3>
 
-      <p>
-        Les conteneurs sources ont été arrêtés et retirés,
-        tout en conservant les volumes persistants.
-      </p>
+          <div class="backup-grid">
 
-      <h3>4.2 — Vérification des volumes sources</h3>
+            <article class="backup-node">
 
-      <pre><code>docker volume inspect experiment-04-compose_db_data experiment-04-compose_wordpress_data</code></pre>
+              <h4>WordPress</h4>
 
-      <p>
-        Les deux volumes sources ont été identifiés
-        et leur disponibilité confirmée.
-      </p>
+              <p>experiment-04-compose_wordpress_data</p>
 
-      <h3>4.3 — Sauvegarde des fichiers WordPress</h3>
+              <p>121,3 Mo</p>
 
-      <pre><code>docker run --rm `
+            </article>
+
+            <article class="backup-node">
+
+              <h4>MariaDB</h4>
+
+              <p>experiment-04-compose_db_data</p>
+
+              <p>159,3 Mo</p>
+
+            </article>
+
+          </div>
+
+        </div>
+
+        <div class="backup-arrow">
+
+          <span aria-hidden="true">↓</span>
+
+          Lecture seule — TAR + GZIP
+
+        </div>
+
+        <!-- ARCHIVES -->
+        <div class="backup-stage">
+
+          <h3>2. Archives de sauvegarde</h3>
+
+          <div class="backup-grid">
+
+            <article class="backup-node">
+
+              <h4>wordpress-data.tar.gz</h4>
+
+              <p>36 948 151 octets</p>
+
+            </article>
+
+            <article class="backup-node">
+
+              <h4>mariadb-data.tar.gz</h4>
+
+              <p>2 546 972 octets</p>
+
+            </article>
+
+          </div>
+
+        </div>
+
+        <div class="backup-arrow">
+
+          <span aria-hidden="true">↓</span>
+
+          Vérification et extraction
+
+        </div>
+
+        <!-- VOLUMES RESTAURÉS -->
+        <div class="backup-stage">
+
+          <h3>3. Nouveaux volumes Docker</h3>
+
+          <div class="backup-grid">
+
+            <article class="backup-node">
+
+              <h4>WordPress restauré</h4>
+
+              <p>experiment-05-restore-wordpress</p>
+
+              <p>121,3 Mo</p>
+
+            </article>
+
+            <article class="backup-node">
+
+              <h4>MariaDB restaurée</h4>
+
+              <p>experiment-05-restore-mariadb</p>
+
+              <p>159,3 Mo</p>
+
+            </article>
+
+          </div>
+
+        </div>
+
+        <div class="backup-arrow">
+
+          <span aria-hidden="true">↓</span>
+
+          Vérification des fichiers et démarrage des services
+
+        </div>
+
+        <!-- ENVIRONNEMENT RESTAURÉ -->
+        <div class="backup-stage backup-restored">
+
+          <h3>4. Environnement restauré</h3>
+
+          <div class="backup-grid">
+
+            <article class="backup-node">
+
+              <h4>WordPress</h4>
+
+              <p>PHP 8.3 / Apache</p>
+
+              <p>HTTP : port 80</p>
+
+            </article>
+
+            <article class="backup-node">
+
+              <h4>MariaDB</h4>
+
+              <p>MariaDB 11.4</p>
+
+              <p>12 tables WordPress retrouvées</p>
+
+            </article>
+
+          </div>
+
+          <p class="restore-endpoint">
+
+            Réseau : experiment-05-restore-net
+
+          </p>
+
+          <p class="restore-endpoint">
+
+            Accès local : http://127.0.0.1:8082
+
+          </p>
+
+        </div>
+
+        <figcaption class="report-note">
+
+          Chaque archive correspond à son propre volume.
+          La restauration a été réalisée
+          dans des volumes distincts des sources,
+          afin de vérifier leur exploitabilité
+          dans un nouvel environnement.
+
+        </figcaption>
+
+      </figure>
+
+    </section>
+
+    <!-- PROCÉDURE -->
+    <section class="content-section" id="procedure">
+
+      <div class="section-heading">
+
+        <h2>Procédure de sauvegarde et restauration</h2>
+
+        <p>
+          Commandes et étapes historiques
+          enregistrées pendant l'expérimentation.
+        </p>
+
+      </div>
+
+      <ol class="procedure-list">
+
+        <li class="procedure-step">
+
+          <span class="step-number">ÉTAPE 01</span>
+
+          <h3>Préparation de l'environnement</h3>
+
+          <div class="terminal">
+
+            <div class="terminal-label">PowerShell</div>
+
+            <pre><code>New-Item -ItemType Directory -Force -Path "$HOME\TAKOUBAKOY-LAB\experiment-05-backup-restore"</code></pre>
+
+          </div>
+
+          <p>
+            Les conteneurs sources ont été arrêtés
+            et retirés, sans supprimer leurs volumes.
+          </p>
+
+        </li>
+
+        <li class="procedure-step">
+
+          <span class="step-number">ÉTAPE 02</span>
+
+          <h3>Vérification des volumes sources</h3>
+
+          <div class="terminal">
+
+            <div class="terminal-label">PowerShell</div>
+
+            <pre><code>docker volume inspect experiment-04-compose_db_data experiment-04-compose_wordpress_data</code></pre>
+
+          </div>
+
+          <p>
+            Les deux volumes ont été identifiés
+            et leur disponibilité confirmée.
+          </p>
+
+        </li>
+
+        <li class="procedure-step">
+
+          <span class="step-number">ÉTAPE 03</span>
+
+          <h3>Sauvegarde des fichiers WordPress</h3>
+
+          <div class="terminal">
+
+            <div class="terminal-label">PowerShell</div>
+
+            <pre><code>docker run --rm `
   -v experiment-04-compose_wordpress_data:/source:ro `
   -v "$HOME\TAKOUBAKOY-LAB\experiment-05-backup-restore:/backup" `
   alpine:3.22 `
   tar -czf /backup/wordpress-data.tar.gz -C /source .</code></pre>
 
-      <p>
-        Le volume WordPress est monté en lecture seule.
-        Son contenu est exporté dans une archive compressée.
-      </p>
+          </div>
 
-      <h3>4.4 — Sauvegarde de MariaDB</h3>
+          <p>
+            Le volume source a été monté
+            en lecture seule et son contenu
+            exporté dans une archive compressée.
+          </p>
 
-      <pre><code>docker run --rm `
+        </li>
+
+        <li class="procedure-step">
+
+          <span class="step-number">ÉTAPE 04</span>
+
+          <h3>Sauvegarde des fichiers MariaDB</h3>
+
+          <div class="terminal">
+
+            <div class="terminal-label">PowerShell</div>
+
+            <pre><code>docker run --rm `
   -v experiment-04-compose_db_data:/source:ro `
   -v "$HOME\TAKOUBAKOY-LAB\experiment-05-backup-restore:/backup" `
   alpine:3.22 `
   tar -czf /backup/mariadb-data.tar.gz -C /source .</code></pre>
 
-      <p>
-        Les fichiers de la base de données sont exportés
-        dans une seconde archive indépendante.
-      </p>
+          </div>
 
-      <p>
-        Les deux volumes sources sont montés en lecture seule
-        pendant les opérations de sauvegarde.
-      </p>
+          <p>
+            Les fichiers de MariaDB
+            ont été exportés dans une archive
+            indépendante.
+          </p>
 
-      <h3>4.5 — Vérification des archives</h3>
+          <div class="report-note">
 
-      <pre><code>Get-ChildItem "$HOME\TAKOUBAKOY-LAB\experiment-05-backup-restore" |
+            <strong>Condition importante :</strong>
+            cette sauvegarde physique a été réalisée
+            après arrêt des services sources.
+            Le montage en lecture seule ne suffit pas
+            à garantir la cohérence d'une base
+            de données encore active.
+
+          </div>
+
+        </li>
+
+        <li class="procedure-step">
+
+          <span class="step-number">ÉTAPE 05</span>
+
+          <h3>Vérification des archives</h3>
+
+          <div class="terminal">
+
+            <div class="terminal-label">PowerShell</div>
+
+            <pre><code>Get-ChildItem "$HOME\TAKOUBAKOY-LAB\experiment-05-backup-restore" |
 Select-Object Name, Length, LastWriteTime</code></pre>
 
-      <p>Archives obtenues :</p>
+          </div>
 
-      <ul>
-        <li>wordpress-data.tar.gz : 36 948 151 octets.</li>
-        <li>mariadb-data.tar.gz : 2 546 972 octets.</li>
-      </ul>
+          <div class="table-container">
 
-      <p>
-        La lecture du contenu des archives a été vérifiée
-        avec tar -tzf.
-      </p>
+            <table class="report-table">
 
-      <pre><code>docker run --rm `
+              <caption>Archives obtenues</caption>
+
+              <thead>
+
+                <tr>
+                  <th scope="col">Archive</th>
+                  <th scope="col">Taille</th>
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                <tr>
+                  <th scope="row">WordPress</th>
+                  <td>36 948 151 octets</td>
+                </tr>
+
+                <tr>
+                  <th scope="row">MariaDB</th>
+                  <td>2 546 972 octets</td>
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <p>
+            La lisibilité des archives
+            a été contrôlée avec tar -tzf.
+          </p>
+
+          <div class="terminal">
+
+            <div class="terminal-label">PowerShell</div>
+
+            <pre><code>docker run --rm `
   -v "$HOME\TAKOUBAKOY-LAB\experiment-05-backup-restore:/backup:ro" `
   alpine:3.22 `
-  sh -c "tar -tzf /backup/wordpress-data.tar.gz > /dev/null && echo 'WORDPRESS: ARCHIVE OK' && tar -tzf /backup/mariadb-data.tar.gz > /dev/null && echo 'MARIADB: ARCHIVE OK'"</code></pre>
+  sh -c "tar -tzf /backup/wordpress-data.tar.gz &gt; /dev/null &amp;&amp; echo 'WORDPRESS: ARCHIVE OK' &amp;&amp; tar -tzf /backup/mariadb-data.tar.gz &gt; /dev/null &amp;&amp; echo 'MARIADB: ARCHIVE OK'"</code></pre>
 
-      <p>Résultat observé :</p>
+          </div>
 
-      <pre><code>WORDPRESS: ARCHIVE OK
+          <div class="terminal">
+
+            <div class="terminal-label">Résultat observé</div>
+
+            <pre><code>WORDPRESS: ARCHIVE OK
 MARIADB: ARCHIVE OK</code></pre>
 
-      <h3>4.6 — Création des volumes de restauration</h3>
+          </div>
 
-      <pre><code>docker volume create experiment-05-restore-wordpress
+        </li>
+
+        <li class="procedure-step">
+
+          <span class="step-number">ÉTAPE 06</span>
+
+          <h3>Création des volumes de restauration</h3>
+
+          <div class="terminal">
+
+            <div class="terminal-label">PowerShell</div>
+
+            <pre><code>docker volume create experiment-05-restore-wordpress
 
 docker volume create experiment-05-restore-mariadb</code></pre>
 
-      <p>
-        Deux nouveaux volumes ont été créés pour recevoir
-        les données restaurées.
-      </p>
+          </div>
 
-      <h3>4.7 — Restauration de WordPress</h3>
+          <p>
+            Deux nouveaux volumes ont été créés
+            pour recevoir les données restaurées.
+          </p>
 
-      <pre><code>docker run --rm `
+        </li>
+
+        <li class="procedure-step">
+
+          <span class="step-number">ÉTAPE 07</span>
+
+          <h3>Restauration des fichiers WordPress</h3>
+
+          <div class="terminal">
+
+            <div class="terminal-label">PowerShell</div>
+
+            <pre><code>docker run --rm `
   -v experiment-05-restore-wordpress:/destination `
   -v "$HOME\TAKOUBAKOY-LAB\experiment-05-backup-restore:/backup:ro" `
   alpine:3.22 `
   tar -xzf /backup/wordpress-data.tar.gz -C /destination</code></pre>
 
-      <h3>4.8 — Restauration de MariaDB</h3>
+          </div>
 
-      <pre><code>docker run --rm `
+          <p>
+            L'archive WordPress a été extraite
+            dans son nouveau volume.
+          </p>
+
+        </li>
+
+        <li class="procedure-step">
+
+          <span class="step-number">ÉTAPE 08</span>
+
+          <h3>Restauration des fichiers MariaDB</h3>
+
+          <div class="terminal">
+
+            <div class="terminal-label">PowerShell</div>
+
+            <pre><code>docker run --rm `
   -v experiment-05-restore-mariadb:/destination `
   -v "$HOME\TAKOUBAKOY-LAB\experiment-05-backup-restore:/backup:ro" `
   alpine:3.22 `
   tar -xzf /backup/mariadb-data.tar.gz -C /destination</code></pre>
 
-      <p>
-        Les deux archives ont été extraites dans leurs
-        volumes de destination respectifs.
-      </p>
+          </div>
+
+          <p>
+            L'archive MariaDB a été extraite
+            dans son volume de destination.
+          </p>
+
+          <div class="report-note">
+
+            <strong>Précaution :</strong>
+            les destinations de restauration
+            étaient des volumes dédiés.
+            Extraire une archive dans un volume
+            déjà utilisé pourrait écraser des fichiers.
+
+          </div>
+
+        </li>
+
+      </ol>
 
     </section>
 
-    <section class="content-section">
+    <!-- RÉSULTATS -->
+    <section class="content-section" id="resultats">
 
       <div class="section-heading">
-        <p class="eyebrow">RÉSULTATS</p>
-        <h2>5. Tests et vérifications</h2>
+
+        <h2>Tests &amp; résultats expérimentaux</h2>
+
+        <p>
+          Résultats consignés
+          lors de la session originale de restauration.
+        </p>
+
       </div>
 
-      <h3>Test 1 — Comparaison des volumes</h3>
+      <div class="metrics-grid">
 
-      <p>
-        Les tailles des répertoires sources et restaurés
-        ont été comparées.
-      </p>
+        <article class="metric-card">
 
-      <ul>
-        <li>WordPress original : 121,3 Mo.</li>
-        <li>WordPress restauré : 121,3 Mo.</li>
-        <li>MariaDB originale : 159,3 Mo.</li>
-        <li>MariaDB restaurée : 159,3 Mo.</li>
-      </ul>
+          <span class="metric-label">Volumes restaurés</span>
 
-      <p>
-        Résultat : les tailles occupées sont identiques.
-      </p>
+          <strong class="metric-value">2</strong>
 
-      <h3>Test 2 — Comparaison des fichiers</h3>
+        </article>
 
-      <p>
-        Une comparaison récursive a été réalisée
-        entre les répertoires sources et restaurés
-        avec la commande diff -qr.
-      </p>
+        <article class="metric-card">
 
-      <ul>
-        <li>WordPress : code de sortie 0.</li>
-        <li>MariaDB : code de sortie 0.</li>
-        <li>Différences détectées : aucune.</li>
-      </ul>
+          <span class="metric-label">Tables WordPress retrouvées</span>
 
-      <p>
-        Résultat : les fichiers des volumes restaurés
-        sont identiques aux fichiers sources au moment
-        de cette comparaison.
-      </p>
+          <strong class="metric-value">12</strong>
 
-      <h3>Test 3 — Démarrage de MariaDB restaurée</h3>
+        </article>
 
-      <p>
-        Un nouveau conteneur MariaDB 11.4 a été démarré
-        en utilisant exclusivement le volume restauré.
-      </p>
+        <article class="metric-card">
 
-      <pre><code>docker run -d `
+          <span class="metric-label">Réponse du site restauré</span>
+
+          <strong class="metric-value">200 OK</strong>
+
+        </article>
+
+      </div>
+
+      <div class="result-list">
+
+        <!-- TEST 1 -->
+        <article class="result-card">
+
+          <span class="result-status">
+            VALIDÉ LORS DU TEST
+          </span>
+
+          <h3>Test 1 — Comparaison des volumes</h3>
+
+          <div class="table-container">
+
+            <table class="report-table">
+
+              <caption>Tailles originales et restaurées</caption>
+
+              <thead>
+
+                <tr>
+                  <th scope="col">Volume</th>
+                  <th scope="col">Original</th>
+                  <th scope="col">Restauré</th>
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                <tr>
+                  <th scope="row">WordPress</th>
+                  <td>121,3 Mo</td>
+                  <td>121,3 Mo</td>
+                </tr>
+
+                <tr>
+                  <th scope="row">MariaDB</th>
+                  <td>159,3 Mo</td>
+                  <td>159,3 Mo</td>
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <p>
+            Les tailles affichées
+            étaient identiques après restauration.
+          </p>
+
+        </article>
+
+        <!-- TEST 2 -->
+        <article class="result-card">
+
+          <span class="result-status">
+            VALIDÉ LORS DU TEST
+          </span>
+
+          <h3>Test 2 — Comparaison récursive des fichiers</h3>
+
+          <p>
+            Les données sources et restaurées
+            ont été comparées avec la commande diff -qr.
+          </p>
+
+          <div class="table-container">
+
+            <table class="report-table">
+
+              <caption>Résultats de comparaison</caption>
+
+              <thead>
+
+                <tr>
+                  <th scope="col">Volume</th>
+                  <th scope="col">Code de sortie</th>
+                  <th scope="col">Différences</th>
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                <tr>
+                  <th scope="row">WordPress</th>
+                  <td>0</td>
+                  <td>Aucune</td>
+                </tr>
+
+                <tr>
+                  <th scope="row">MariaDB</th>
+                  <td>0</td>
+                  <td>Aucune</td>
+                </tr>
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          <p>
+            Aucune différence de contenu
+            n'a été détectée au moment du contrôle.
+          </p>
+
+        </article>
+
+        <!-- TEST 3 -->
+        <article class="result-card">
+
+          <span class="result-status">
+            VALIDÉ LORS DU TEST
+          </span>
+
+          <h3>Test 3 — Démarrage de MariaDB restaurée</h3>
+
+          <p>
+            Un nouveau conteneur MariaDB 11.4
+            a été démarré exclusivement
+            avec le volume restauré.
+          </p>
+
+          <div class="terminal">
+
+            <div class="terminal-label">
+              PowerShell — commande anonymisée
+            </div>
+
+            <pre><code>docker run -d `
   --name takoubakoy-restore-db `
-  -e MARIADB_ROOT_PASSWORD=[MOT_DE_PASSE_DE_TEST] `
+  -e MARIADB_ROOT_PASSWORD="[MOT_DE_PASSE_DE_TEST]" `
   -v experiment-05-restore-mariadb:/var/lib/mysql `
   mariadb:11.4</code></pre>
 
-      <p>
-        Le journal du serveur a confirmé le démarrage
-        et la disponibilité du service.
-      </p>
+          </div>
 
-      <pre><code>mariadbd: ready for connections.</code></pre>
+          <div class="terminal">
 
-      <p>Résultat : MariaDB restaurée opérationnelle.</p>
+            <div class="terminal-label">
+              Journal du serveur
+            </div>
 
-      <h3>Test 4 — Vérification de la base WordPress</h3>
+            <pre><code>mariadbd: ready for connections.</code></pre>
 
-      <p>
-        La base wordpress a été retrouvée dans
-        l'instance MariaDB restaurée.
-      </p>
+          </div>
 
-      <p>
-        Les douze tables WordPress ont été identifiées,
-        notamment :
-      </p>
+          <p>
+            Le démarrage de l'instance MariaDB
+            restaurée a été vérifié.
+          </p>
 
-      <ul>
-        <li>wp_users</li>
-        <li>wp_usermeta</li>
-        <li>wp_posts</li>
-        <li>wp_postmeta</li>
-        <li>wp_options</li>
-        <li>wp_comments</li>
-        <li>wp_commentmeta</li>
-        <li>wp_terms</li>
-        <li>wp_term_taxonomy</li>
-        <li>wp_term_relationships</li>
-        <li>wp_termmeta</li>
-        <li>wp_links</li>
-      </ul>
+        </article>
 
-      <p>
-        Résultat : structure de la base WordPress restaurée
-        et accessible.
-      </p>
+        <!-- TEST 4 -->
+        <article class="result-card">
 
-      <h3>Test 5 — Vérification du compte administrateur</h3>
+          <span class="result-status">
+            VALIDÉ LORS DU TEST
+          </span>
 
-      <p>
-        Le compte administrateur a été retrouvé
-        dans la table wp_users.
-      </p>
+          <h3>Test 4 — Vérification de la base WordPress</h3>
 
-      <ul>
-        <li>ID : 1.</li>
-        <li>Identifiant : labadmin.</li>
-        <li>Statut : 0 (actif).</li>
-      </ul>
+          <p>
+            La base wordpress et ses douze tables
+            ont été retrouvées dans MariaDB.
+          </p>
 
-      <p>
-        Résultat : compte administrateur présent
-        dans la base restaurée.
-      </p>
+          <ul class="database-tables">
 
-      <h3>Test 6 — Démarrage de WordPress restauré</h3>
+            <li>wp_users</li>
+            <li>wp_usermeta</li>
+            <li>wp_posts</li>
+            <li>wp_postmeta</li>
+            <li>wp_options</li>
+            <li>wp_comments</li>
+            <li>wp_commentmeta</li>
+            <li>wp_terms</li>
+            <li>wp_term_taxonomy</li>
+            <li>wp_term_relationships</li>
+            <li>wp_termmeta</li>
+            <li>wp_links</li>
 
-      <p>
-        Un nouveau conteneur WordPress avec PHP 8.3
-        et Apache a été démarré avec le volume restauré.
-        Il a été relié au conteneur MariaDB au moyen
-        d'un réseau Docker dédié.
-      </p>
+          </ul>
 
-      <pre><code>docker network create experiment-05-restore-net
+          <p>
+            La structure de la base WordPress
+            était présente et accessible.
+          </p>
+
+        </article>
+
+        <!-- TEST 5 -->
+        <article class="result-card">
+
+          <span class="result-status">
+            VALIDÉ LORS DU TEST
+          </span>
+
+          <h3>Test 5 — Vérification du compte administrateur</h3>
+
+          <p>
+            L'enregistrement du compte administrateur
+            a été retrouvé dans la table wp_users.
+          </p>
+
+          <ul class="report-list">
+
+            <li>Identifiant numérique : 1.</li>
+
+            <li>Valeur du champ de statut : 0.</li>
+
+          </ul>
+
+          <p>
+            La présence du compte
+            dans la base restaurée a été confirmée.
+          </p>
+
+          <div class="report-note">
+
+            Le nom du compte n'est pas publié ici.
+            La présence d'un enregistrement
+            ne constitue pas à elle seule
+            une validation complète des accès
+            ou des autorisations.
+
+          </div>
+
+        </article>
+
+        <!-- TEST 6 -->
+        <article class="result-card">
+
+          <span class="result-status">
+            VALIDÉ LORS DU TEST
+          </span>
+
+          <h3>Test 6 — Démarrage de WordPress restauré</h3>
+
+          <p>
+            Un réseau Docker dédié
+            a été créé pour relier les services restaurés.
+          </p>
+
+          <div class="terminal">
+
+            <div class="terminal-label">PowerShell</div>
+
+            <pre><code>docker network create experiment-05-restore-net
 
 docker network connect experiment-05-restore-net takoubakoy-restore-db</code></pre>
 
-      <p>
-        Le service WordPress a été publié sur le port local
-        8082, indépendamment de l'environnement source.
-      </p>
+          </div>
 
-      <pre><code>docker run -d `
+          <p>
+            Le conteneur WordPress a été démarré
+            avec son volume restauré
+            et une publication locale sur le port 8082.
+          </p>
+
+          <div class="terminal">
+
+            <div class="terminal-label">
+              PowerShell — commande anonymisée
+            </div>
+
+            <pre><code>docker run -d `
   --name takoubakoy-restore-wordpress `
   --network experiment-05-restore-net `
   --network-alias wordpress `
   -p 127.0.0.1:8082:80 `
   -e WORDPRESS_DB_HOST=takoubakoy-restore-db:3306 `
   -e WORDPRESS_DB_USER=wpuser `
-  -e WORDPRESS_DB_PASSWORD=[MOT_DE_PASSE_DE_TEST] `
+  -e WORDPRESS_DB_PASSWORD="[MOT_DE_PASSE_DE_TEST]" `
   -e WORDPRESS_DB_NAME=wordpress `
   -v experiment-05-restore-wordpress:/var/www/html `
   wordpress:php8.3-apache</code></pre>
 
-      <p>
-        Résultat : les deux conteneurs restaurés
-        ont été observés à l'état Up.
-      </p>
+          </div>
 
-      <h3>Test 7 — Accès HTTP à l'application restaurée</h3>
+          <p>
+            Les deux conteneurs restaurés
+            ont été observés à l'état Up.
+          </p>
 
-      <p>
-        Après adaptation des paramètres d'adresse
-        du site dans la base restaurée pour son accès
-        sur le port 8082, une requête HTTP a été réalisée.
-      </p>
+        </article>
 
-      <pre><code>curl.exe -I http://127.0.0.1:8082</code></pre>
+        <!-- TEST 7 -->
+        <article class="result-card">
 
-      <p>Résultat observé :</p>
+          <span class="result-status">
+            VALIDÉ LORS DU TEST
+          </span>
 
-      <pre><code>HTTP/1.1 200 OK
+          <h3>Test 7 — Accès HTTP au site restauré</h3>
+
+          <p>
+            Après adaptation des paramètres
+            d'adresse du site dans la base restaurée,
+            une requête HTTP a été effectuée.
+          </p>
+
+          <div class="terminal">
+
+            <div class="terminal-label">PowerShell</div>
+
+            <pre><code>curl.exe -I http://127.0.0.1:8082</code></pre>
+
+          </div>
+
+          <div class="terminal">
+
+            <div class="terminal-label">
+              Réponse HTTP observée
+            </div>
+
+            <pre><code>HTTP/1.1 200 OK
 Server: Apache/2.4.69 (Debian)
 X-Powered-By: PHP/8.3.36
 Content-Type: text/html; charset=UTF-8</code></pre>
 
-      <p>
-        Le site WordPress restauré s'est également affiché
-        correctement dans Microsoft Edge.
-      </p>
+          </div>
 
-      <p>
-        Résultat : restauration fonctionnelle et accès web
-        validé.
-      </p>
+          <p>
+            Le site WordPress restauré
+            s'est également affiché correctement
+            dans Microsoft Edge.
+          </p>
+
+        </article>
+
+      </div>
+
+      <div class="report-note">
+
+        <strong>Confidentialité :</strong>
+        les commandes contenant des mots de passe
+        ont été anonymisées. Les archives de sauvegarde
+        peuvent contenir des données sensibles
+        et ne doivent pas être publiées dans le dépôt
+        GitHub du laboratoire.
+
+      </div>
 
     </section>
 
-    <section class="content-section">
+    <!-- OBSERVATIONS -->
+    <section class="content-section" id="observations">
 
       <div class="section-heading">
-        <p class="eyebrow">ANALYSE</p>
-        <h2>6. Observations techniques</h2>
+
+        <h2>Observations &amp; limites techniques</h2>
+
       </div>
 
-      <ul>
+      <ul class="report-list">
+
         <li>
-          Les volumes Docker permettent de séparer
-          les données persistantes du cycle de vie
-          des conteneurs.
+          Les volumes Docker séparent
+          les données persistantes
+          du cycle de vie des conteneurs.
         </li>
+
         <li>
-          Les archives TAR compressées facilitent
-          le transport et la conservation des données.
+          Les archives TAR compressées
+          facilitent leur conservation et leur transfert.
         </li>
+
         <li>
-          Le montage en lecture seule des volumes sources
-          permet de réaliser les sauvegardes sans modifier
-          les données d'origine.
+          Le montage en lecture seule
+          évite l'écriture dans les volumes sources
+          par les commandes de sauvegarde.
         </li>
+
         <li>
-          La restauration dans de nouveaux volumes permet
-          de tester la récupération indépendamment
-          de l'environnement source.
+          L'utilisation de nouveaux volumes
+          permet de tester une restauration
+          indépendamment de l'environnement d'origine.
         </li>
+
         <li>
-          La comparaison récursive des fichiers confirme
-          l'identité des données restaurées au moment
-          du contrôle.
+          La comparaison diff -qr n'a détecté
+          aucune différence de contenu
+          au moment du contrôle.
         </li>
+
         <li>
-          Le démarrage de MariaDB et de WordPress à partir
-          des volumes restaurés confirme leur exploitabilité
-          dans un nouvel environnement de conteneurs.
+          Le démarrage de MariaDB et WordPress
+          confirme leur exploitabilité
+          dans l'environnement restauré.
         </li>
+
         <li>
-          Une sauvegarde de fichiers de base de données
-          doit être réalisée lorsque le serveur est arrêté
-          ou selon une méthode garantissant la cohérence
-          des données.
+          Une sauvegarde physique de base de données
+          exige un arrêt approprié du serveur
+          ou une méthode garantissant sa cohérence.
         </li>
+
+        <li>
+          Les contrôles documentés ne démontrent
+          pas à eux seuls une identité complète
+          des métadonnées et permissions des fichiers.
+        </li>
+
+        <li>
+          Le rapport ne documente pas de test
+          de chiffrement des archives, de restauration
+          sur un autre ordinateur ou de récupération
+          après un sinistre complet.
+        </li>
+
       </ul>
 
     </section>
 
-    <section class="content-section">
+    <!-- CONCLUSION -->
+    <section class="philosophy-section" id="conclusion">
 
-      <div class="section-heading">
-        <p class="eyebrow">CONCLUSION</p>
-        <h2>7. Conclusion technique</h2>
+      <h2>Conclusion de l'expérimentation</h2>
+
+      <p>
+        L'expérimentation 05 a permis de sauvegarder
+        et restaurer les volumes persistants
+        d'une application WordPress et MariaDB.
+      </p>
+
+      <p>
+        Les archives ont été vérifiées,
+        puis extraites dans de nouveaux volumes.
+        La comparaison des fichiers
+        n'a révélé aucune différence de contenu.
+      </p>
+
+      <p>
+        MariaDB a démarré et la base WordPress,
+        ses douze tables ainsi que l'enregistrement
+        du compte administrateur ont été retrouvés.
+      </p>
+
+      <p>
+        WordPress a ensuite été démarré
+        dans l'environnement restauré,
+        et le site a répondu avec le code HTTP 200 OK.
+      </p>
+
+      <p>
+        Cette expérimentation constitue une base
+        pour les futures recherches du laboratoire
+        consacrées à la résilience, à la portabilité
+        et à la récupération des services numériques.
+      </p>
+
+      <div class="report-actions">
+
+        <a href="deploiement-multi-conteneurs-docker-compose.html"
+           class="primary-link">
+          ← Expérimentation 04
+        </a>
+
+        <a href="../#experimentations-documentees"
+           class="primary-link">
+          Toutes les expérimentations
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <a href="../../ressources/#bibliotheque"
+           class="primary-link">
+          Bibliothèque technique
+          <span aria-hidden="true">→</span>
+        </a>
+
       </div>
-
-      <p>
-        L'expérimentation 05 confirme la capacité à sauvegarder
-        et restaurer les volumes persistants d'une application
-        composée de WordPress et MariaDB.
-      </p>
-
-      <p>
-        Les archives ont été vérifiées, les données restaurées
-        dans de nouveaux volumes et leur identité confirmée
-        par comparaison récursive des fichiers.
-      </p>
-
-      <p>
-        Le serveur MariaDB restauré a démarré correctement.
-        La base wordpress, ses douze tables et le compte
-        administrateur ont été retrouvés.
-      </p>
-
-      <p>
-        Enfin, le conteneur WordPress restauré a communiqué
-        avec MariaDB et le site a répondu avec le code
-        HTTP 200 OK.
-      </p>
-
-      <p>
-        Cette expérimentation démontre la maîtrise d'une
-        procédure de sauvegarde et de restauration des données
-        Docker, compétence essentielle pour la continuité
-        et la récupération des services numériques.
-      </p>
-
-    </section>
-
-    <section class="content-section">
-
-      <div class="section-heading">
-        <p class="eyebrow">NAVIGATION</p>
-        <h2>Autres travaux du laboratoire</h2>
-      </div>
-
-      <p>
-        <a href="../" class="primary-link">
-          Retour au Laboratoire →
-        </a>
-      </p>
-
-      <p>
-        <a href="diagnostic-systeme.html" class="primary-link">
-          Expérimentation 01 — Diagnostic système →
-        </a>
-      </p>
-
-      <p>
-        <a href="environnement-wsl2-docker.html" class="primary-link">
-          Expérimentation 02 — WSL 2 & Docker →
-        </a>
-      </p>
-
-      <p>
-        <a href="laboratoire-reseau-docker.html" class="primary-link">
-          Expérimentation 03 — Laboratoire réseau Docker →
-        </a>
-      </p>
-
-      <p>
-        <a href="deploiement-multi-conteneurs-docker-compose.html" class="primary-link">
-          Expérimentation 04 — Docker Compose →
-        </a>
-      </p>
 
     </section>
 
   </main>
 
+  <!-- PIED DE PAGE -->
   <footer class="site-footer">
 
     <p class="footer-brand">TAKOUBAKOY LAB</p>
+
     <p class="footer-tagline">Digital Independence</p>
+
+    <nav class="footer-nav" aria-label="Navigation de pied de page">
+
+      <a href="../../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../../securite/">Cybersécurité</a>
+      <a href="../../systemes/">Systèmes</a>
+      <a href="../../projets/">Projets</a>
+      <a href="../">Recherche</a>
+      <a href="../../ressources/">Ressources</a>
+
+    </nav>
 
     <p class="footer-copy">
       © 2026 TAKOUBAKOY LAB — Tous droits réservés.
