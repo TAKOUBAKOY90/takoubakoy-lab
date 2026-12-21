@@ -1,218 +1,639 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="description" content="Découvrez les projets de développement web, applications numériques, intelligence artificielle, prototypes techniques, infrastructures réseau et expérimentations de TAKOUBAKOY LAB.">
+  <title>Projets & Réalisations — TAKOUBAKOY LAB</title>
+
+  <meta name="description" content="Découvrez les projets, logiciels, applications, prototypes et expérimentations technologiques de TAKOUBAKOY LAB.">
+
   <meta name="robots" content="index, follow">
-
   <meta name="theme-color" content="#080b12">
-  <link rel="canonical" href="https://takoubakoy90.github.io/takoubakoy-lab/projets/">
-  <!-- Open Graph -->
-<meta property="og:type" content="website">
-<meta property="og:title" content="Projets — TAKOUBAKOY LAB">
-<meta property="og:description" content="Développements, prototypes, expérimentations et réalisations techniques.">
-<meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/projets/">
-<meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="TAKOUBAKOY LAB — Digital Independence">
-<meta property="og:locale" content="fr_FR">
-<meta property="og:site_name" content="TAKOUBAKOY LAB">
 
-  <title>Projets — TAKOUBAKOY LAB</title>
+  <link rel="canonical" href="https://takoubakoy90.github.io/takoubakoy-lab/projets/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Projets & Réalisations — TAKOUBAKOY LAB">
+  <meta property="og:description" content="Découvrez les réalisations et les projets de recherche et développement du laboratoire.">
+  <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/projets/">
+  <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TAKOUBAKOY LAB — Digital Independence">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="TAKOUBAKOY LAB">
 
   <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
   <link rel="stylesheet" href="../assets/css/style.css">
 
-  <!-- JavaScript TAKOUBAKOY LAB -->
+  <style>
+
+    .main-nav a[aria-current="page"] {
+      color: var(--accent-blue);
+    }
+
+    .projects-page .domain-card {
+      min-height: 190px;
+    }
+
+    .projects-page .domain-card:hover {
+      transform: none;
+      border-color: var(--border-color);
+      background: var(--bg-card);
+    }
+
+    .projects-page .domain-card p {
+      margin-bottom: 0;
+    }
+
+    .projects-page .content-section + .content-section {
+      border-top: 1px solid var(--border-color);
+    }
+
+    /* Catalogue des réalisations */
+
+    .portfolio-card {
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    .portfolio-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 280px;
+      padding: 32px;
+      background:
+        radial-gradient(
+          ellipse at center,
+          rgba(75, 163, 255, 0.12),
+          transparent 75%
+        ),
+        var(--bg-secondary);
+    }
+
+    .portfolio-visual img {
+      width: 100%;
+      max-width: 320px;
+      height: auto;
+    }
+
+    .portfolio-content {
+      padding: 36px;
+    }
+
+    .portfolio-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+      padding: 6px 12px;
+      border: 1px solid rgba(75, 163, 255, 0.35);
+      border-radius: 6px;
+      color: var(--accent-blue);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .portfolio-content h3 {
+      margin-bottom: 14px;
+      font-size: 1.7rem;
+      line-height: 1.3;
+    }
+
+    .portfolio-content p {
+      margin-bottom: 20px;
+      color: var(--text-muted);
+    }
+
+    .project-technologies {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+      list-style: none;
+    }
+
+    .project-technologies li {
+      padding: 5px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--bg-secondary);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .project-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .repository-link {
+      color: var(--accent-blue);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .repository-link:hover {
+      text-decoration: underline;
+    }
+
+    /* Cycle de développement */
+
+    .development-steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      list-style: none;
+    }
+
+    .development-step {
+      padding: 24px;
+      border-left: 2px solid var(--accent-blue);
+      border-radius: 8px;
+      background: var(--bg-card);
+    }
+
+    .development-step h3 {
+      margin-bottom: 8px;
+      font-size: 1.1rem;
+    }
+
+    .development-step p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 900px) {
+
+      .portfolio-card {
+        grid-template-columns: 1fr;
+      }
+
+      .portfolio-visual {
+        min-height: 200px;
+      }
+
+      .development-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+    }
+
+    @media (max-width: 600px) {
+
+      .portfolio-content {
+        padding: 24px;
+      }
+
+      .portfolio-visual {
+        min-height: 170px;
+        padding: 24px;
+      }
+
+      .portfolio-content h3 {
+        font-size: 1.4rem;
+      }
+
+      .projects-page .domain-card {
+        min-height: auto;
+      }
+
+      .development-steps {
+        grid-template-columns: 1fr;
+      }
+
+      .project-actions {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+    }
+
+  </style>
+
+  <!-- JavaScript -->
   <script src="../assets/js/modules/browser-info.js" defer></script>
   <script src="../assets/js/main.js" defer></script>
+
 </head>
 
 <body>
 
+  <!-- EN-TÊTE -->
   <header class="site-header">
-    <a href="../index.html" class="brand" aria-label="TAKOUBAKOY LAB - Accueil">
+
+    <a href="../index.html" class="brand"
+       aria-label="TAKOUBAKOY LAB - Accueil">
+
       <img
         src="../assets/images/takoubakoy-lab-logo.svg"
         alt="TAKOUBAKOY LAB — Digital Independence"
         class="brand-logo">
+
     </a>
 
-   <nav class="main-nav" aria-label="Navigation principale">
-  <a href="../index.html">Accueil</a>
-  <a href="../systemes/">Systèmes</a>
-  <a href="../securite/">Sécurité</a>
-  <a href="../outils-solutions/">Outils & Solutions</a>
-  <a href="../projets/">Projets</a>
-  <a href="../ressources/">Ressources</a>
-  <a href="../laboratoire/">Laboratoire</a>
-</nav>
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-label="Ouvrir le menu"
+      aria-expanded="false"
+      aria-controls="main-navigation">
+
+      <span class="menu-icon" aria-hidden="true"></span>
+
+    </button>
+
+    <nav
+      class="main-nav"
+      id="main-navigation"
+      aria-label="Navigation principale">
+
+      <a href="../index.html">Accueil</a>
+      <a href="../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../securite/">Cybersécurité</a>
+      <a href="../systemes/">Systèmes</a>
+      <a href="../projets/" aria-current="page">Projets</a>
+      <a href="../laboratoire/">Recherche</a>
+      <a href="../ressources/">Ressources</a>
+
+    </nav>
+
   </header>
 
-  <main>
+  <main class="projects-page">
 
+    <!-- INTRODUCTION -->
     <section class="hero">
-      <div class="hero-content">
-        <span class="eyebrow">04 — CONSTRUIRE ET EXPÉRIMENTER</span>
 
-        <h1>
-          Concevoir.<br>
-          <span>Expérimenter.</span><br>
-          Construire.
-        </h1>
-
-        <p>
-          L'indépendance numérique se construit par la pratique.
-          Explorer des idées, tester des technologies et développer
-          des solutions concrètes permet de transformer les
-          connaissances en réalisations.
-        </p>
-
-        <a href="#realisations" class="btn">
-          Découvrir les projets →
-        </a>
-      </div>
-
-      <div class="hero-visual" aria-hidden="true"></div>
-    </section>
-
-    <section class="content-section" id="realisations">
-      <div class="section-heading">
-        <span class="eyebrow">PROJETS ET RÉALISATIONS</span>
-        <h2>Donner forme aux idées</h2>
-        <p>
-          Découvrir les projets développés au laboratoire,
-          leurs objectifs, leurs architectures et leurs résultats.
-        </p>
-      </div>
-
-      <div class="card-grid">
-
-        <article class="info-card">
-          <span class="card-number">01.01</span>
-          <h3>Développement web</h3>
-          <p>
-            Création de sites web, interfaces numériques,
-            architectures front-end et solutions accessibles.
-          </p>
-        </article>
-
-        <article class="info-card">
-          <span class="card-number">01.02</span>
-          <h3>Applications numériques</h3>
-          <p>
-            Conception d'applications, prototypes fonctionnels,
-            outils pratiques et expérimentations mobiles.
-          </p>
-        </article>
-
-        <article class="info-card">
-          <span class="card-number">01.03</span>
-          <h3>Intelligence artificielle</h3>
-          <p>
-            Expérimentation de modèles d'IA, assistants locaux,
-            automatisation et systèmes intelligents.
-          </p>
-        </article>
-
-      </div>
-    </section>
-
-    <section class="content-section">
-      <div class="section-heading">
-        <span class="eyebrow">LABORATOIRE TECHNIQUE</span>
-        <h2>Explorer par l'expérimentation</h2>
-        <p>
-          Tester des configurations, étudier des technologies
-          et comprendre les mécanismes avant de déployer une solution.
-        </p>
-      </div>
-
-      <div class="card-grid">
-
-        <article class="info-card">
-          <span class="card-number">02.01</span>
-          <h3>Environnements de test</h3>
-          <p>
-            Machines virtuelles, systèmes de test,
-            configurations expérimentales et validation technique.
-          </p>
-        </article>
-
-        <article class="info-card">
-          <span class="card-number">02.02</span>
-          <h3>Infrastructure & réseaux</h3>
-          <p>
-            Étude des architectures réseau, services,
-            serveurs et solutions d'hébergement.
-          </p>
-        </article>
-
-        <article class="info-card">
-          <span class="card-number">02.03</span>
-          <h3>Sécurité expérimentale</h3>
-          <p>
-            Analyse des mécanismes de protection,
-            tests contrôlés et vérification des configurations.
-          </p>
-        </article>
-
-      </div>
-    </section>
-
-    <section class="content-section">
-      <div class="method-card">
-        <span class="eyebrow">MÉTHODE DU LABORATOIRE</span>
-        <h3>Concevoir. Tester. Documenter.</h3>
-        <p>
-          Chaque projet suit une démarche structurée :
-          définir un objectif, identifier les ressources,
-          construire une première version, tester les résultats
-          et documenter les enseignements.
-          Une réalisation doit être compréhensible,
-          vérifiable et reproductible.
-        </p>
-      </div>
-    </section>
-
-    <section class="closing-section">
-      <span class="eyebrow">DE L'IDÉE À LA RÉALISATION</span>
-      <h2>Construire pour comprendre. Comprendre pour être autonome.</h2>
-      <p>
-        Le laboratoire transforme les connaissances en expériences
-        concrètes et les expériences en solutions maîtrisées.
+      <p class="eyebrow">
+        PROJETS &amp; RÉALISATIONS TECHNOLOGIQUES
       </p>
 
-      <a href="../index.html" class="btn">
-        Retour aux domaines du LAB →
+      <h1>
+        Concevoir.<br>
+        Développer.<br>
+        <span>Construire.</span>
+      </h1>
+
+      <p class="hero-description">
+        Transformer les idées en solutions concrètes
+        par la recherche, l'expérimentation et
+        le développement de technologies indépendantes.
+      </p>
+
+      <a href="#realisations" class="primary-link">
+        Découvrir les projets
+        <span aria-hidden="true">→</span>
       </a>
+
+    </section>
+
+    <!-- CATALOGUE -->
+    <section class="content-section" id="realisations">
+
+      <div class="section-heading">
+
+        <h2>Nos réalisations</h2>
+
+        <p>
+          Retrouvez les projets publics du laboratoire
+          et suivez leur évolution.
+        </p>
+
+      </div>
+
+      <article class="portfolio-card">
+
+        <div class="portfolio-visual">
+
+          <img
+            src="../assets/images/takoubakoy-lab-logo.svg"
+            alt="Logo TAKOUBAKOY LAB"
+            loading="lazy">
+
+        </div>
+
+        <div class="portfolio-content">
+
+          <span class="portfolio-status">
+            EN DÉVELOPPEMENT
+          </span>
+
+          <h3>TAKOUBAKOY LAB — Portail Web</h3>
+
+          <p>
+            Plateforme Web consacrée à la recherche
+            informatique, à l'intelligence artificielle,
+            à la cybersécurité et au développement
+            de solutions numériques indépendantes.
+          </p>
+
+          <ul class="project-technologies"
+              aria-label="Technologies utilisées">
+
+            <li>HTML</li>
+            <li>CSS</li>
+            <li>JavaScript</li>
+            <li>GitHub Pages</li>
+
+          </ul>
+
+          <div class="project-actions">
+
+            <a href="../index.html" class="primary-link">
+              Visiter le portail
+              <span aria-hidden="true">→</span>
+            </a>
+
+            <a href="https://github.com/TAKOUBAKOY90/takoubakoy-lab"
+               class="repository-link"
+               target="_blank"
+               rel="noopener noreferrer">
+              Dépôt GitHub ↗
+            </a>
+
+          </div>
+
+        </div>
+
+      </article>
+
+    </section>
+
+    <!-- AXES DE DÉVELOPPEMENT -->
+    <section class="content-section" id="developpement">
+
+      <div class="section-heading">
+
+        <h2>Axes de développement</h2>
+
+        <p>
+          Les domaines dans lesquels le laboratoire
+          ambitionne de concevoir ses futures solutions.
+        </p>
+
+      </div>
+
+      <div class="domain-grid">
+
+        <article class="domain-card">
+          <h3>Logiciels de bureau</h3>
+          <p>
+            Outils de productivité, applications
+            professionnelles et logiciels destinés
+            aux environnements Windows et Linux.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Applications mobiles</h3>
+          <p>
+            Applications Android, outils pratiques,
+            services numériques et solutions
+            adaptées aux usages mobiles.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Applications Web</h3>
+          <p>
+            Sites professionnels, plateformes Web,
+            systèmes de gestion de contenu
+            et interfaces interactives.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Intelligence artificielle</h3>
+          <p>
+            Assistants intelligents, automatisation,
+            analyse de données et solutions
+            d'intelligence artificielle locale.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Cybersécurité défensive</h3>
+          <p>
+            Exploration d'outils de protection,
+            de surveillance, de diagnostic
+            et de sécurité informatique.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Solutions professionnelles</h3>
+          <p>
+            Conception future de solutions numériques
+            adaptées aux besoins des particuliers,
+            des organisations et des entreprises.
+          </p>
+        </article>
+
+      </div>
+
+    </section>
+
+    <!-- EXPÉRIMENTATIONS -->
+    <section class="content-section" id="experimentations">
+
+      <div class="section-heading">
+
+        <h2>Prototypes &amp; expérimentations</h2>
+
+        <p>
+          Explorer les technologies et vérifier
+          leur faisabilité avant de construire
+          des solutions destinées à un usage réel.
+        </p>
+
+      </div>
+
+      <div class="domain-grid">
+
+        <article class="domain-card">
+          <h3>Environnements expérimentaux</h3>
+          <p>
+            Machines virtuelles, conteneurs,
+            environnements isolés et
+            validation des configurations.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Infrastructures &amp; systèmes</h3>
+          <p>
+            Architectures informatiques,
+            réseaux, services locaux
+            et infrastructures de calcul.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Recherche appliquée</h3>
+          <p>
+            Prototypes fonctionnels,
+            études de faisabilité,
+            mesures et validation technique.
+          </p>
+        </article>
+
+      </div>
+
+    </section>
+
+    <!-- MÉTHODE DE DÉVELOPPEMENT -->
+    <section class="content-section" id="methode">
+
+      <div class="section-heading">
+
+        <h2>Notre méthode de développement</h2>
+
+        <p>
+          Une démarche structurée pour transformer
+          progressivement une idée en réalisation fiable.
+        </p>
+
+      </div>
+
+      <ol class="development-steps">
+
+        <li class="development-step">
+          <h3>Analyse</h3>
+          <p>
+            Définir les besoins,
+            les objectifs et les contraintes.
+          </p>
+        </li>
+
+        <li class="development-step">
+          <h3>Conception</h3>
+          <p>
+            Élaborer l'architecture,
+            les fonctionnalités et les interfaces.
+          </p>
+        </li>
+
+        <li class="development-step">
+          <h3>Développement</h3>
+          <p>
+            Construire progressivement
+            les composants de la solution.
+          </p>
+        </li>
+
+        <li class="development-step">
+          <h3>Tests &amp; validation</h3>
+          <p>
+            Vérifier le fonctionnement,
+            la sécurité et la qualité.
+          </p>
+        </li>
+
+        <li class="development-step">
+          <h3>Documentation</h3>
+          <p>
+            Documenter l'architecture,
+            l'installation et les usages.
+          </p>
+        </li>
+
+        <li class="development-step">
+          <h3>Publication &amp; maintenance</h3>
+          <p>
+            Préparer la diffusion des solutions validées
+            et leur évolution.
+          </p>
+        </li>
+
+      </ol>
+
+    </section>
+
+    <!-- PHILOSOPHIE -->
+    <section class="philosophy-section">
+
+      <p class="eyebrow">NOTRE ENGAGEMENT</p>
+
+      <h2>
+        La qualité d'une réalisation se démontre.
+      </h2>
+
+      <p>
+        Une solution numérique doit être utile,
+        compréhensible, maintenable et
+        adaptée aux besoins de ses utilisateurs.
+      </p>
+
+      <p>
+        Le laboratoire privilégie la rigueur technique,
+        la sécurité, la documentation
+        et la validation avant publication.
+      </p>
+
+      <p class="philosophy-signature">
+        TAKOUBAKOY LAB — Digital Independence.
+      </p>
+
+    </section>
+
+    <!-- RECHERCHE -->
+    <section class="content-section">
+
+      <div class="project-panel">
+
+        <h3>De la recherche à l'innovation</h3>
+
+        <p>
+          Découvrez les orientations scientifiques
+          et technologiques qui guideront
+          les futures réalisations du laboratoire.
+        </p>
+
+        <a href="../laboratoire/" class="primary-link">
+          Explorer la recherche
+          <span aria-hidden="true">→</span>
+        </a>
+
+      </div>
+
     </section>
 
   </main>
 
- <footer class="site-footer">
+  <!-- PIED DE PAGE -->
+  <footer class="site-footer">
 
-  <p class="footer-brand">TAKOUBAKOY LAB</p>
+    <p class="footer-brand">TAKOUBAKOY LAB</p>
 
-  <p class="footer-tagline">Digital Independence</p>
+    <p class="footer-tagline">Digital Independence</p>
 
-  <nav class="footer-nav" aria-label="Navigation de pied de page">
-    <a href="../systemes/">Systèmes</a>
-    <a href="../securite/">Sécurité</a>
-    <a href="../outils-solutions/">Outils & Solutions</a>
-    <a href="../projets/">Projets</a>
-    <a href="../ressources/">Ressources</a>
-    <a href="../laboratoire/">Laboratoire</a>
-  </nav>
+    <nav class="footer-nav" aria-label="Navigation de pied de page">
 
-  <p class="footer-copy">
-    © 2026 TAKOUBAKOY LAB — Tous droits réservés.
-  </p>
+      <a href="../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../securite/">Cybersécurité</a>
+      <a href="../systemes/">Systèmes</a>
+      <a href="../projets/">Projets</a>
+      <a href="../laboratoire/">Recherche</a>
+      <a href="../ressources/">Ressources</a>
 
-</footer>
+    </nav>
+
+    <p class="footer-copy">
+      © 2026 TAKOUBAKOY LAB — Tous droits réservés.
+    </p>
+
+  </footer>
 
 </body>
 </html>
