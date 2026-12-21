@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -6,16 +5,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="description" content="Explorez les expérimentations techniques, les environnements de test, l'analyse des systèmes, les réseaux, le développement logiciel et l'intelligence artificielle au sein de TAKOUBAKOY LAB.">
-  <meta name="robots" content="index, follow">
+  <title>Recherche & Innovation — TAKOUBAKOY LAB</title>
 
+  <meta name="description" content="Laboratoire indépendant de recherche informatique, d'intelligence artificielle, d'ingénierie logicielle et d'expérimentation technologique.">
+
+  <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
+
   <link rel="canonical" href="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Laboratoire — TAKOUBAKOY LAB">
-  <meta property="og:description" content="Analyses, tests, observations et apprentissage par l'expérimentation.">
+  <meta property="og:title" content="Recherche & Innovation — TAKOUBAKOY LAB">
+  <meta property="og:description" content="Recherche informatique, expérimentation, innovation et développement de technologies indépendantes.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:image:width" content="1200">
@@ -24,14 +26,179 @@
   <meta property="og:locale" content="fr_FR">
   <meta property="og:site_name" content="TAKOUBAKOY LAB">
 
-  <title>Laboratoire — TAKOUBAKOY LAB</title>
-
   <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
   <link rel="stylesheet" href="../assets/css/style.css">
 
-  <!-- JavaScript TAKOUBAKOY LAB -->
+  <style>
+
+    .main-nav a[aria-current="page"] {
+      color: var(--accent-blue);
+    }
+
+    .research-page .domain-card {
+      min-height: 190px;
+    }
+
+    .research-page .domain-card:hover {
+      transform: none;
+      border-color: var(--border-color);
+      background: var(--bg-card);
+    }
+
+    .research-page .domain-card p {
+      margin-bottom: 0;
+    }
+
+    .research-page .content-section + .content-section {
+      border-top: 1px solid var(--border-color);
+    }
+
+    .research-page .project-panel .primary-link {
+      margin-top: 24px;
+    }
+
+    /* Expérimentations documentées */
+
+    .experiment-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .experiment-card {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: 32px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    .experiment-status {
+      align-self: flex-start;
+      margin-bottom: 18px;
+      padding: 5px 12px;
+      border: 1px solid rgba(75, 163, 255, 0.3);
+      border-radius: 6px;
+      color: var(--accent-blue);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .experiment-card h3 {
+      margin-bottom: 16px;
+      font-size: 1.35rem;
+      line-height: 1.4;
+    }
+
+    .experiment-card p {
+      margin-bottom: 20px;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .experiment-details {
+      margin-bottom: 24px;
+      padding: 18px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-secondary);
+    }
+
+    .experiment-details h4 {
+      margin-bottom: 10px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+    }
+
+    .experiment-details p {
+      margin-bottom: 0;
+      font-size: 0.9rem;
+    }
+
+    .experiment-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: auto;
+    }
+
+    .experiment-actions .primary-link {
+      max-width: 100%;
+      font-size: 0.86rem;
+      white-space: normal;
+    }
+
+    /* Méthodologie */
+
+    .research-method {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      list-style: none;
+    }
+
+    .research-step {
+      padding: 26px;
+      border-left: 2px solid var(--accent-blue);
+      border-radius: 8px;
+      background: var(--bg-card);
+    }
+
+    .research-step h3 {
+      margin-bottom: 10px;
+      font-size: 1.15rem;
+    }
+
+    .research-step p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 900px) {
+
+      .experiment-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .research-method {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+    }
+
+    @media (max-width: 600px) {
+
+      .research-page .domain-card {
+        min-height: auto;
+      }
+
+      .experiment-card {
+        padding: 24px;
+      }
+
+      .experiment-card h3 {
+        font-size: 1.2rem;
+      }
+
+      .research-method {
+        grid-template-columns: 1fr;
+      }
+
+      .experiment-actions {
+        flex-direction: column;
+      }
+
+    }
+
+  </style>
+
+  <!-- JavaScript -->
   <script src="../assets/js/modules/browser-info.js" defer></script>
   <script src="../assets/js/main.js" defer></script>
+
 </head>
 
 <body>
@@ -49,435 +216,600 @@
 
     </a>
 
-    <nav class="main-nav" aria-label="Navigation principale">
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-label="Ouvrir le menu"
+      aria-expanded="false"
+      aria-controls="main-navigation">
+
+      <span class="menu-icon" aria-hidden="true"></span>
+
+    </button>
+
+    <nav
+      class="main-nav"
+      id="main-navigation"
+      aria-label="Navigation principale">
+
       <a href="../index.html">Accueil</a>
+      <a href="../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../securite/">Cybersécurité</a>
       <a href="../systemes/">Systèmes</a>
-      <a href="../securite/">Sécurité</a>
-      <a href="../outils-solutions/">Outils & Solutions</a>
       <a href="../projets/">Projets</a>
+      <a href="../laboratoire/" aria-current="page">Recherche</a>
       <a href="../ressources/">Ressources</a>
-      <a href="../laboratoire/">Laboratoire</a>
+
     </nav>
 
   </header>
 
-  <main>
+  <main class="research-page">
 
     <!-- INTRODUCTION -->
     <section class="hero">
 
-      <p class="eyebrow">06 — EXPÉRIMENTER ET INNOVER</p>
+      <p class="eyebrow">
+        RECHERCHE &amp; INNOVATION TECHNOLOGIQUE
+      </p>
 
       <h1>
-        Tester.<br>
-        <span>Analyser.</span><br>
-        Construire.
+        Rechercher.<br>
+        Expérimenter.<br>
+        <span>Innover.</span>
       </h1>
 
       <p class="hero-description">
-        Le laboratoire est l'espace où les connaissances
-        deviennent des expériences concrètes.
-        Tester des technologies, analyser des systèmes
-        et développer des prototypes permet de construire
-        des solutions numériques maîtrisées.
+        TAKOUBAKOY LAB est un laboratoire indépendant
+        consacré à la compréhension des technologies,
+        à la recherche informatique et à la conception
+        de solutions numériques maîtrisées.
       </p>
 
-      <a href="#experimentation" class="primary-link">
-        Explorer le laboratoire
+      <a href="#experimentations-documentees" class="primary-link">
+        Découvrir nos travaux
         <span aria-hidden="true">→</span>
       </a>
 
     </section>
 
-    <!-- EXPÉRIMENTATION -->
+    <!-- VISION -->
+    <section class="philosophy-section" id="vision">
+
+      <p class="eyebrow">NOTRE VISION</p>
+
+      <h2>
+        Construire une indépendance numérique durable.
+      </h2>
+
+      <p>
+        Notre ambition est de développer des connaissances,
+        des méthodes et des technologies permettant
+        de mieux maîtriser les environnements numériques.
+      </p>
+
+      <p>
+        Le laboratoire privilégie la recherche appliquée,
+        l'expérimentation contrôlée, la rigueur technique
+        et la conception de solutions indépendantes.
+      </p>
+
+      <p class="philosophy-signature">
+        TAKOUBAKOY LAB — Digital Independence.
+      </p>
+
+    </section>
+
+    <!-- AXES DE RECHERCHE -->
+    <section class="content-section" id="axes-recherche">
+
+      <div class="section-heading">
+
+        <h2>Nos axes de recherche</h2>
+
+        <p>
+          Des orientations de recherche complémentaires
+          pour explorer et développer les technologies
+          numériques.
+        </p>
+
+      </div>
+
+      <div class="domain-grid">
+
+        <article class="domain-card">
+          <h3>Intelligence artificielle</h3>
+          <p>
+            Modèles locaux, systèmes multi-agents,
+            automatisation intelligente et
+            supervision des technologies IA.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Ingénierie logicielle</h3>
+          <p>
+            Architecture logicielle, développement
+            multiplateforme, qualité du code
+            et méthodologies de conception.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Cybersécurité défensive</h3>
+          <p>
+            Protection des systèmes, isolation
+            des environnements, confidentialité
+            et sécurité dès la conception.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Systèmes &amp; infrastructures</h3>
+          <p>
+            Architectures informatiques,
+            systèmes locaux, virtualisation,
+            conteneurisation et calcul distribué.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Diagnostic &amp; performances</h3>
+          <p>
+            Observation des systèmes,
+            mesure des ressources,
+            analyse des performances
+            et validation technique.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Indépendance technologique</h3>
+          <p>
+            Souveraineté des données,
+            interopérabilité, logiciels libres
+            et maîtrise des infrastructures.
+          </p>
+        </article>
+
+      </div>
+
+    </section>
+
+    <!-- ENVIRONNEMENTS EXPÉRIMENTAUX -->
     <section class="content-section" id="experimentation">
 
       <div class="section-heading">
 
-        <p class="eyebrow">ENVIRONNEMENTS EXPÉRIMENTAUX</p>
-
-        <h2>Explorer par la pratique</h2>
+        <h2>Environnements expérimentaux</h2>
 
         <p>
-          Un espace de recherche et d'expérimentation
-          pour comprendre les technologies, vérifier
-          leur fonctionnement et développer des compétences.
+          Tester les technologies dans des conditions
+          maîtrisées afin de comprendre leur fonctionnement,
+          leurs capacités et leurs limites.
         </p>
 
-        <div class="project-panel">
+      </div>
 
-          <span class="project-status">OUTIL DISPONIBLE</span>
+      <div class="domain-grid">
+
+        <article class="domain-card">
+          <h3>Environnements de test</h3>
+          <p>
+            Machines virtuelles, conteneurs,
+            configurations expérimentales
+            et validation des architectures.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Prototypes fonctionnels</h3>
+          <p>
+            Preuves de concept, maquettes,
+            expérimentations logicielles
+            et études de faisabilité.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Analyse &amp; validation</h3>
+          <p>
+            Mesure des résultats, observation
+            des comportements et documentation
+            des limites techniques.
+          </p>
+        </article>
+
+      </div>
+
+    </section>
+
+    <!-- EXPÉRIMENTATIONS DOCUMENTÉES -->
+    <section class="content-section" id="experimentations-documentees">
+
+      <div class="section-heading">
+
+        <h2>Expérimentations documentées</h2>
+
+        <p>
+          Découvrez les travaux techniques documentés
+          par le laboratoire, leurs objectifs
+          et les tests associés.
+        </p>
+
+      </div>
+
+      <div class="experiment-grid">
+
+        <!-- EXPÉRIMENTATION 01 -->
+        <article class="experiment-card">
+
+          <span class="experiment-status">
+            EXPÉRIMENTATION DOCUMENTÉE
+          </span>
 
           <h3>Diagnostic système</h3>
 
           <p>
-            Analysez votre navigateur, votre environnement informatique,
-            votre connexion réseau et les capacités graphiques accessibles.
+            Développement d'un outil d'analyse
+            de l'environnement du navigateur,
+            des capacités matérielles accessibles,
+            des fonctionnalités graphiques
+            et des performances réseau.
           </p>
 
-          <a href="../diagnostic/" class="primary-link">
-            Accéder au diagnostic
-            <span aria-hidden="true">→</span>
-          </a>
+          <div class="experiment-details">
 
-        </div>
+            <h4>Tests documentés</h4>
 
-      </div>
+            <p>
+              Informations système, WebGL,
+              latence, débit réseau
+              et export des résultats.
+            </p>
 
-      <div class="domain-grid">
+          </div>
 
-        <article class="domain-card">
-          <span class="card-number">01.01</span>
-          <h3>Environnements de test</h3>
-          <p>
-            Configurations expérimentales, machines virtuelles,
-            systèmes de test et validation technique.
-          </p>
+          <div class="experiment-actions">
+
+            <a href="../diagnostic/" class="primary-link">
+              Accéder à l'outil
+              <span aria-hidden="true">→</span>
+            </a>
+
+            <a href="experimentations/diagnostic-systeme.html"
+               class="primary-link">
+              Fiche technique
+              <span aria-hidden="true">→</span>
+            </a>
+
+          </div>
+
         </article>
 
-        <article class="domain-card">
-          <span class="card-number">01.02</span>
-          <h3>Analyse des systèmes</h3>
+        <!-- EXPÉRIMENTATION 02 -->
+        <article class="experiment-card">
+
+          <span class="experiment-status">
+            EXPÉRIMENTATION DOCUMENTÉE
+          </span>
+
+          <h3>Environnement Linux &amp; Docker</h3>
+
           <p>
-            Observation des composants, étude des architectures,
-            diagnostic et compréhension des mécanismes internes.
+            Mise en place d'un environnement Linux
+            sous Windows 11 avec WSL 2,
+            Ubuntu et Docker Desktop.
           </p>
+
+          <div class="experiment-details">
+
+            <h4>Tests documentés</h4>
+
+            <p>
+              Installation WSL 2,
+              initialisation Ubuntu,
+              vérification du moteur Docker
+              et exécution de Hello World.
+            </p>
+
+          </div>
+
+          <div class="experiment-actions">
+
+            <a href="experimentations/environnement-wsl2-docker.html"
+               class="primary-link">
+              Fiche technique
+              <span aria-hidden="true">→</span>
+            </a>
+
+          </div>
+
         </article>
 
-        <article class="domain-card">
-          <span class="card-number">01.03</span>
-          <h3>Réseaux & infrastructures</h3>
+        <!-- EXPÉRIMENTATION 03 -->
+        <article class="experiment-card">
+
+          <span class="experiment-status">
+            EXPÉRIMENTATION DOCUMENTÉE
+          </span>
+
+          <h3>Laboratoire réseau Docker &amp; Nginx</h3>
+
           <p>
-            Expérimentation réseau, services locaux,
-            configurations serveur et architectures numériques.
+            Création d'un réseau Docker privé
+            de type bridge, déploiement
+            de deux conteneurs Linux
+            et communication avec un serveur Nginx.
           </p>
+
+          <div class="experiment-details">
+
+            <h4>Tests documentés</h4>
+
+            <p>
+              Résolution DNS, connectivité ICMP,
+              communication HTTP interne
+              et accès local depuis Windows.
+            </p>
+
+          </div>
+
+          <div class="experiment-actions">
+
+            <a href="experimentations/laboratoire-reseau-docker.html"
+               class="primary-link">
+              Fiche technique
+              <span aria-hidden="true">→</span>
+            </a>
+
+          </div>
+
         </article>
 
-      </div>
+        <!-- EXPÉRIMENTATION 04 -->
+        <article class="experiment-card">
 
-    </section>
+          <span class="experiment-status">
+            EXPÉRIMENTATION DOCUMENTÉE
+          </span>
 
-    <!-- DÉVELOPPEMENT -->
-    <section class="content-section">
+          <h3>Déploiement multi-conteneurs Docker Compose</h3>
 
-      <div class="section-heading">
-
-        <p class="eyebrow">CONCEPTION ET DÉVELOPPEMENT</p>
-
-        <h2>Transformer les idées en prototypes</h2>
-
-        <p>
-          Concevoir des solutions, tester des approches
-          et construire des outils adaptés à des besoins concrets.
-        </p>
-
-      </div>
-
-      <div class="domain-grid">
-
-        <article class="domain-card">
-          <span class="card-number">02.01</span>
-          <h3>Développement logiciel</h3>
           <p>
-            Programmation, interfaces, applications
-            et création d'outils numériques.
+            Orchestration d'une application WordPress
+            et d'une base MariaDB avec Docker Compose,
+            réseau privé et volumes persistants.
           </p>
+
+          <div class="experiment-details">
+
+            <h4>Tests documentés</h4>
+
+            <p>
+              Configuration Compose, démarrage,
+              communication WordPress-MariaDB,
+              accès Web local, redémarrage
+              et persistance des données.
+            </p>
+
+          </div>
+
+          <div class="experiment-actions">
+
+            <a href="experimentations/deploiement-multi-conteneurs-docker-compose.html"
+               class="primary-link">
+              Fiche technique
+              <span aria-hidden="true">→</span>
+            </a>
+
+          </div>
+
         </article>
 
-        <article class="domain-card">
-          <span class="card-number">02.02</span>
-          <h3>Intelligence artificielle</h3>
+        <!-- EXPÉRIMENTATION 05 -->
+        <article class="experiment-card">
+
+          <span class="experiment-status">
+            EXPÉRIMENTATION DOCUMENTÉE
+          </span>
+
+          <h3>Sauvegarde et restauration des volumes Docker</h3>
+
           <p>
-            Modèles locaux, assistants intelligents,
-            automatisation et expérimentation IA.
+            Sauvegarde des données persistantes
+            WordPress et MariaDB,
+            création d'archives compressées
+            et restauration dans de nouveaux volumes.
           </p>
+
+          <div class="experiment-details">
+
+            <h4>Tests documentés</h4>
+
+            <p>
+              Vérification des archives,
+              restauration des volumes,
+              comparaison des fichiers,
+              démarrage des services
+              et validation HTTP.
+            </p>
+
+          </div>
+
+          <div class="experiment-actions">
+
+            <a href="experimentations/sauvegarde-restauration-volumes-docker.html"
+               class="primary-link">
+              Fiche technique
+              <span aria-hidden="true">→</span>
+            </a>
+
+          </div>
+
         </article>
-
-        <article class="domain-card">
-          <span class="card-number">02.03</span>
-          <h3>Prototypes numériques</h3>
-          <p>
-            Maquettes fonctionnelles, preuves de concept,
-            essais techniques et validation d'idées.
-          </p>
-        </article>
-
-      </div>
-
-    </section>
-
-    <!-- SÉCURITÉ ET ANALYSE -->
-    <section class="content-section">
-
-      <div class="section-heading">
-
-        <p class="eyebrow">OBSERVATION ET VALIDATION</p>
-
-        <h2>Tester avec méthode</h2>
-
-        <p>
-          Les expérimentations doivent être contrôlées,
-          documentées et réalisées dans des environnements
-          autorisés et maîtrisés.
-        </p>
-
-      </div>
-
-      <div class="project-panel">
-
-        <span class="project-status">
-          PROTOCOLE DU LABORATOIRE
-        </span>
-
-        <h3>Observer. Tester. Mesurer. Documenter.</h3>
-
-        <p>
-          Chaque expérimentation commence par un objectif précis.
-          Les conditions sont définies, les essais sont réalisés
-          dans un environnement contrôlé et les résultats
-          sont analysés avant toute conclusion.
-          Les procédures et les enseignements sont conservés
-          pour permettre leur vérification et leur reproduction.
-        </p>
 
       </div>
 
     </section>
 
     <!-- MÉTHODOLOGIE -->
-    <section class="content-section">
+    <section class="content-section" id="methodologie">
 
       <div class="section-heading">
 
-        <p class="eyebrow">NOTRE MÉTHODE</p>
-
-        <h2>Une démarche expérimentale structurée</h2>
+        <h2>Notre méthodologie de recherche</h2>
 
         <p>
-          Le laboratoire privilégie une approche progressive,
-          fondée sur l'observation, la vérification
-          et la documentation.
+          Une démarche structurée fondée sur
+          l'observation, l'expérimentation,
+          la vérification et la documentation.
         </p>
 
       </div>
 
-      <div class="domain-grid">
+      <ol class="research-method">
 
-        <article class="domain-card">
-          <span class="card-number">ÉTAPE 01</span>
+        <li class="research-step">
           <h3>Définir</h3>
           <p>
-            Identifier le problème, formuler une hypothèse
-            et déterminer les objectifs de l'expérience.
+            Identifier le problème,
+            formuler les hypothèses
+            et déterminer les objectifs.
           </p>
-        </article>
+        </li>
 
-        <article class="domain-card">
-          <span class="card-number">ÉTAPE 02</span>
+        <li class="research-step">
+          <h3>Préparer</h3>
+          <p>
+            Définir les conditions,
+            les ressources et
+            l'environnement expérimental.
+          </p>
+        </li>
+
+        <li class="research-step">
           <h3>Expérimenter</h3>
           <p>
-            Mettre en place un environnement contrôlé,
-            effectuer les essais et collecter les résultats.
+            Réaliser les essais
+            dans un environnement
+            contrôlé et autorisé.
           </p>
-        </article>
+        </li>
 
-        <article class="domain-card">
-          <span class="card-number">ÉTAPE 03</span>
+        <li class="research-step">
+          <h3>Mesurer</h3>
+          <p>
+            Collecter les observations,
+            mesurer les résultats
+            et identifier les anomalies.
+          </p>
+        </li>
+
+        <li class="research-step">
+          <h3>Valider</h3>
+          <p>
+            Examiner les résultats,
+            vérifier les hypothèses
+            et reproduire les essais si nécessaire.
+          </p>
+        </li>
+
+        <li class="research-step">
           <h3>Documenter</h3>
           <p>
-            Analyser les observations, conserver les résultats
-            et formaliser les enseignements techniques.
+            Conserver les procédures,
+            les résultats, les conclusions
+            et les limites identifiées.
           </p>
-        </article>
+        </li>
 
-      </div>
+      </ol>
 
     </section>
 
-      <!-- EXPÉRIMENTATIONS DOCUMENTÉES -->
-    <section class="content-section" id="experimentations-documentees">
+    <!-- DIAGNOSTIC -->
+    <section class="content-section" id="outils-recherche">
 
       <div class="section-heading">
 
-        <p class="eyebrow">TRAVAUX DU LABORATOIRE</p>
-
-        <h2>Expérimentations documentées</h2>
+        <h2>Outils du laboratoire</h2>
 
         <p>
-          Les travaux réalisés au sein de TAKOUBAKOY LAB
-          sont présentés à travers leurs objectifs,
-          leurs méthodes de test et leurs résultats.
-          Chaque expérimentation contribue à développer
-          des compétences et des outils numériques maîtrisés.
+          Des outils expérimentaux pour explorer
+          et mieux comprendre les environnements numériques.
         </p>
 
       </div>
 
-      <div class="domain-grid">
+      <div class="project-panel">
 
-        <!-- EXPÉRIMENTATION 01 -->
-        <article class="domain-card">
+        <span class="experiment-status">
+          OUTIL ACCESSIBLE
+        </span>
 
-          <span class="card-number">EXPÉRIMENTATION 01</span>
+        <h3>Diagnostic système</h3>
 
-          <h3>Diagnostic système</h3>
+        <p>
+          Explorez les informations techniques
+          accessibles depuis votre navigateur,
+          les capacités graphiques et
+          les caractéristiques de votre connexion.
+        </p>
 
-          <p>
-            Développement d'un outil permettant d'analyser
-            l'environnement du navigateur, les capacités
-            matérielles accessibles, les fonctionnalités
-            graphiques et les performances réseau.
-          </p>
-
-          <p>
-            <strong>Tests réalisés :</strong><br>
-            Informations système, WebGL, latence,
-            débit réseau et export des résultats.
-          </p>
-
-          <span class="project-status">TESTS VALIDÉS</span>
-
-          <a href="../diagnostic/" class="primary-link">
-            Consulter l'outil
-            <span aria-hidden="true">→</span>
-          </a>
-
-          <a href="experimentations/diagnostic-systeme.html" class="primary-link">
-            Consulter la fiche technique
-            <span aria-hidden="true">→</span>
-          </a>
-
-        </article>
-
-        <!-- EXPÉRIMENTATION 02 -->
-        <article class="domain-card">
-
-          <span class="card-number">EXPÉRIMENTATION 02</span>
-
-          <h3>Environnement Linux & Docker</h3>
-
-          <p>
-            Mise en place d'un environnement Linux sous Windows 11
-            avec WSL 2, Ubuntu et Docker Desktop.
-            Vérification de l'accès au moteur Docker
-            et exécution d'un conteneur de test.
-          </p>
-
-          <p>
-            <strong>Tests réalisés :</strong><br>
-            Installation WSL 2, initialisation Ubuntu,
-            vérification Docker et exécution de Hello World.
-          </p>
-
-          <span class="project-status">TESTS VALIDÉS</span>
-
-          <a href="experimentations/environnement-wsl2-docker.html" class="primary-link">
-            Consulter la fiche technique
-            <span aria-hidden="true">→</span>
-          </a>
-
-        </article>
-
-        <!-- EXPÉRIMENTATION 03 -->
-        <article class="domain-card">
-
-          <span class="card-number">EXPÉRIMENTATION 03</span>
-
-          <h3>Laboratoire réseau Docker & Nginx</h3>
-
-          <p>
-            Création d'un réseau Docker privé de type bridge,
-            déploiement de deux conteneurs Linux et validation
-            de leur communication avec un serveur web Nginx.
-          </p>
-
-          <p>
-            <strong>Tests réalisés :</strong><br>
-            Résolution DNS, connectivité ICMP, communication
-            HTTP interne et accès local depuis Windows.
-          </p>
-
-          <span class="project-status">TESTS VALIDÉS</span>
-
-          <a href="experimentations/laboratoire-reseau-docker.html" class="primary-link">
-            Consulter la fiche technique
-            <span aria-hidden="true">→</span>
-          </a>
-
-        </article>
-        
-        <!-- EXPÉRIMENTATION 04 -->
-        <article class="domain-card">
-
-          <span class="card-number">EXPÉRIMENTATION 04</span>
-
-          <h3>Déploiement multi-conteneurs Docker Compose</h3>
-
-          <p>
-            Orchestration d'une application WordPress et d'une
-            base de données MariaDB avec Docker Compose,
-            sur un réseau privé et avec des volumes persistants.
-          </p>
-
-          <p>
-            <strong>Tests réalisés :</strong><br>
-            Configuration Compose, démarrage des services,
-            communication WordPress-MariaDB, accès web local,
-            arrêt, redémarrage et persistance des données.
-          </p>
-
-          <span class="project-status">TESTS VALIDÉS</span>
-
-          <a href="experimentations/deploiement-multi-conteneurs-docker-compose.html" class="primary-link">
-            Consulter la fiche technique
-            <span aria-hidden="true">→</span>
-          </a>
-
-        </article>
-        <!-- EXPÉRIMENTATION 05 -->
-<article class="domain-card">
-  <span class="card-number">EXPÉRIMENTATION 05</span>
-  <h3>Sauvegarde et restauration des volumes Docker</h3>
-  <p>
-    Sauvegarde des données persistantes WordPress et MariaDB,
-    création d'archives compressées et restauration dans
-    de nouveaux volumes Docker.
-  </p>
-  <p>
-    <strong>Tests réalisés :</strong><br>
-    Création et vérification des archives, restauration
-    des volumes, comparaison des fichiers, démarrage
-    de MariaDB et WordPress, validation HTTP.
-  </p>
-  <span class="project-status">TESTS VALIDÉS</span>
-  <a href="experimentations/sauvegarde-restauration-volumes-docker.html" class="primary-link">
-    Consulter la fiche technique
-    <span aria-hidden="true">→</span>
-  </a>
-</article>
-
+        <a href="../diagnostic/" class="primary-link">
+          Accéder au diagnostic
+          <span aria-hidden="true">→</span>
+        </a>
 
       </div>
 
     </section>
 
-    <!-- CONCLUSION -->
+    <!-- PRINCIPES -->
+    <section class="philosophy-section">
+
+      <p class="eyebrow">NOS PRINCIPES DE RECHERCHE</p>
+
+      <h2>
+        Expérimenter avec rigueur et responsabilité.
+      </h2>
+
+      <p>
+        Les travaux du laboratoire privilégient
+        la sécurité, la confidentialité,
+        la reproductibilité et la maîtrise
+        des environnements techniques.
+      </p>
+
+      <p>
+        Les résultats doivent être distingués
+        des hypothèses et des objectifs futurs.
+        Toute publication doit reposer sur
+        des éléments documentés et vérifiables.
+      </p>
+
+      <p class="philosophy-signature">
+        TAKOUBAKOY LAB — Digital Independence.
+      </p>
+
+    </section>
+
+    <!-- PROJETS -->
     <section class="content-section">
 
-      <div class="section-heading">
+      <div class="project-panel">
 
-        <p class="eyebrow">TAKOUBAKOY LAB</p>
-
-        <h2>Comprendre ne suffit pas. Il faut expérimenter.</h2>
+        <h3>Transformer la recherche en solutions</h3>
 
         <p>
-          L'autonomie numérique se construit par la connaissance,
-          l'expérimentation et la capacité à développer
-          ses propres solutions.
+          Découvrez les projets et réalisations
+          issus de notre démarche de développement
+          technologique.
         </p>
 
-        <a href="../index.html" class="primary-link">
-          Retour aux domaines du LAB
+        <a href="../projets/" class="primary-link">
+          Découvrir les projets
           <span aria-hidden="true">→</span>
         </a>
 
@@ -495,12 +827,14 @@
     <p class="footer-tagline">Digital Independence</p>
 
     <nav class="footer-nav" aria-label="Navigation de pied de page">
+
+      <a href="../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../securite/">Cybersécurité</a>
       <a href="../systemes/">Systèmes</a>
-      <a href="../securite/">Sécurité</a>
-      <a href="../outils-solutions/">Outils & Solutions</a>
       <a href="../projets/">Projets</a>
+      <a href="../laboratoire/">Recherche</a>
       <a href="../ressources/">Ressources</a>
-      <a href="../laboratoire/">Laboratoire</a>
+
     </nav>
 
     <p class="footer-copy">
