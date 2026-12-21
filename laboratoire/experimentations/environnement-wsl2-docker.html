@@ -1,230 +1,888 @@
-
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Rapport technique de l'expérimentation TAKOUBAKOY LAB consacrée à WSL 2, Ubuntu et Docker Desktop.">
-    <title>Expérimentation 02 — WSL 2 & Docker | TAKOUBAKOY LAB</title>
-    <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
-    <link rel="stylesheet" href="../../assets/css/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Environnement Linux & Docker — Expérimentation 02 | TAKOUBAKOY LAB</title>
+
+  <meta name="description" content="Rapport technique consacré au déploiement et à la validation d'un environnement Linux sous Windows 11 avec WSL 2, Ubuntu et Docker Desktop.">
+
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#080b12">
+
+  <link rel="canonical" href="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/experimentations/environnement-wsl2-docker.html">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Expérimentation 02 — Environnement Linux & Docker">
+  <meta property="og:description" content="Déploiement, configuration et validation fonctionnelle de WSL 2, Ubuntu et Docker Desktop.">
+  <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/experimentations/environnement-wsl2-docker.html">
+  <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
+  <meta property="og:site_name" content="TAKOUBAKOY LAB">
+  <meta property="og:locale" content="fr_FR">
+
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+
+  <style>
+
+    .report-hero {
+      max-width: var(--content-width);
+      margin: 0 auto;
+      padding: 90px 24px 60px;
+    }
+
+    .report-hero h1 {
+      max-width: 900px;
+      margin-bottom: 24px;
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+    }
+
+    .report-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .report-meta span {
+      padding: 6px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--bg-card);
+      color: var(--accent-blue);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .report-page .content-section + .content-section {
+      border-top: 1px solid var(--border-color);
+    }
+
+    .report-note {
+      margin-top: 24px;
+      padding: 22px;
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 8px;
+      background: var(--bg-card);
+      color: var(--text-muted);
+    }
+
+    .report-note strong {
+      color: var(--text-main);
+    }
+
+    .report-list {
+      padding-left: 24px;
+      color: var(--text-muted);
+    }
+
+    .report-list li {
+      padding-left: 4px;
+      margin-bottom: 12px;
+    }
+
+    /* Configurations techniques */
+
+    .configuration-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    .configuration-card {
+      min-width: 0;
+      padding: 30px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    .configuration-card h3 {
+      margin-bottom: 20px;
+      font-size: 1.3rem;
+    }
+
+    .configuration-card dl {
+      display: grid;
+      gap: 8px;
+    }
+
+    .configuration-card dt {
+      color: var(--accent-blue);
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .configuration-card dd {
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .configuration-card dd:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    /* Procédure expérimentale */
+
+    .procedure-list {
+      display: grid;
+      gap: 18px;
+      list-style: none;
+    }
+
+    .procedure-step {
+      min-width: 0;
+      padding: 30px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    .step-number {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--accent-blue);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .procedure-step h3 {
+      margin-bottom: 14px;
+      font-size: 1.25rem;
+    }
+
+    .procedure-step p {
+      margin-bottom: 16px;
+      color: var(--text-muted);
+    }
+
+    .procedure-step p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Commandes techniques */
+
+    .terminal {
+      max-width: 100%;
+      margin: 18px 0;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: #070a10;
+    }
+
+    .terminal-label {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-secondary);
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .terminal pre {
+      max-width: 100%;
+      padding: 20px;
+      overflow-x: auto;
+      color: #b5e3ff;
+      font-family: Consolas, monospace;
+      font-size: 0.9rem;
+      line-height: 1.8;
+      white-space: pre;
+    }
+
+    /* Résultats */
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .result-card {
+      min-width: 0;
+      padding: 26px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    .result-status {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 5px 12px;
+      border: 1px solid rgba(74, 222, 128, 0.3);
+      border-radius: 6px;
+      color: #4ade80;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .result-card h3 {
+      margin-bottom: 12px;
+      font-size: 1.2rem;
+    }
+
+    .result-card p {
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    @media (max-width: 760px) {
+
+      .configuration-grid,
+      .result-grid {
+        grid-template-columns: 1fr;
+      }
+
+    }
+
+    @media (max-width: 600px) {
+
+      .report-hero {
+        padding: 55px 22px;
+      }
+
+      .report-hero h1 {
+        font-size: 2.4rem;
+      }
+
+      .configuration-card,
+      .procedure-step,
+      .result-card {
+        padding: 22px;
+      }
+
+      .terminal pre {
+        padding: 16px;
+        font-size: 0.8rem;
+      }
+
+      .report-actions {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+    }
+
+  </style>
+
+  <!-- JavaScript -->
+  <script src="../../assets/js/modules/browser-info.js" defer></script>
+  <script src="../../assets/js/main.js" defer></script>
+
 </head>
+
 <body>
 
-<header class="site-header">
-    <div class="container">
-        <a href="../../index.html" class="logo">
-            <img src="../../assets/images/takoubakoy-lab-logo.svg" alt="TAKOUBAKOY LAB">
+  <!-- EN-TÊTE -->
+  <header class="site-header">
+
+    <a href="../../index.html" class="brand"
+       aria-label="TAKOUBAKOY LAB - Accueil">
+
+      <img
+        src="../../assets/images/takoubakoy-lab-logo.svg"
+        alt="TAKOUBAKOY LAB — Digital Independence"
+        class="brand-logo">
+
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-label="Ouvrir le menu"
+      aria-expanded="false"
+      aria-controls="main-navigation">
+
+      <span class="menu-icon" aria-hidden="true"></span>
+
+    </button>
+
+    <nav
+      class="main-nav"
+      id="main-navigation"
+      aria-label="Navigation principale">
+
+      <a href="../../index.html">Accueil</a>
+      <a href="../../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../../securite/">Cybersécurité</a>
+      <a href="../../systemes/">Systèmes</a>
+      <a href="../../projets/">Projets</a>
+      <a href="../">Recherche</a>
+      <a href="../../ressources/">Ressources</a>
+
+    </nav>
+
+  </header>
+
+  <main class="report-page">
+
+    <!-- PRÉSENTATION -->
+    <section class="report-hero">
+
+      <p class="eyebrow">
+        EXPÉRIMENTATION 02 — RAPPORT TECHNIQUE
+      </p>
+
+      <h1>Environnement Linux &amp; Docker</h1>
+
+      <div class="report-meta">
+
+        <span>Documentation technique</span>
+        <span>Virtualisation</span>
+        <span>Conteneurisation</span>
+
+      </div>
+
+      <p class="hero-description">
+        Mise en place et validation fonctionnelle
+        d'un environnement Linux intégré à Windows 11
+        avec WSL 2, Ubuntu et Docker Desktop.
+      </p>
+
+      <div class="report-actions">
+
+        <a href="#procedure" class="primary-link">
+          Consulter la procédure
+          <span aria-hidden="true">→</span>
         </a>
 
-        <nav class="main-nav">
-            <a href="../../index.html">Accueil</a>
-            <a href="../../systemes/">Systèmes</a>
-            <a href="../../securite/">Sécurité</a>
-            <a href="../../outils-solutions/">Outils & Solutions</a>
-            <a href="../../projets/">Projets</a>
-            <a href="../../ressources/">Ressources</a>
-            <a href="../">Laboratoire</a>
-        </nav>
-    </div>
-</header>
+        <a href="#resultats" class="primary-link">
+          Consulter les résultats
+          <span aria-hidden="true">→</span>
+        </a>
 
-<main class="container">
+      </div>
 
-    <section class="page-hero">
-        <p class="eyebrow">TAKOUBAKOY LAB — EXPÉRIMENTATIONS DOCUMENTÉES</p>
-        <h1>Expérimentation 02 : WSL 2 & Docker</h1>
-        <p>
-            Mise en place et validation d'un environnement Linux virtualisé
-            sous Windows 11 avec Ubuntu et Docker Desktop.
-        </p>
     </section>
 
-    <section class="content-section">
-        <h2>1. Objectif de l'expérimentation</h2>
+    <!-- OBJECTIF -->
+    <section class="content-section" id="objectif">
+
+      <div class="section-heading">
+
+        <h2>Objectif de l'expérimentation</h2>
+
         <p>
-            Cette expérimentation consiste à installer et vérifier un environnement
-            de développement Linux sous Windows 11 à l'aide de WSL 2, puis à
-            intégrer Docker Desktop afin d'exécuter des conteneurs.
+          Installer et vérifier un environnement
+          de développement Linux sous Windows 11,
+          puis intégrer Docker Desktop
+          afin de permettre l'exécution de conteneurs.
         </p>
-        <p>Les objectifs techniques sont les suivants :</p>
-        <ul>
-            <li>Installer et configurer WSL 2.</li>
-            <li>Déployer Ubuntu comme distribution Linux.</li>
-            <li>Installer Docker Desktop avec le moteur WSL 2.</li>
-            <li>Vérifier l'accès à Docker depuis Windows PowerShell et Ubuntu.</li>
-            <li>Exécuter un conteneur de validation avec l'image officielle Hello World.</li>
-        </ul>
+
+      </div>
+
+      <ul class="report-list">
+
+        <li>Installer et configurer WSL 2.</li>
+
+        <li>Déployer Ubuntu comme distribution Linux.</li>
+
+        <li>Installer Docker Desktop avec le moteur WSL 2.</li>
+
+        <li>Vérifier Docker depuis PowerShell et Ubuntu.</li>
+
+        <li>
+          Exécuter un conteneur de validation
+          avec l'image officielle Hello World.
+        </li>
+
+      </ul>
+
     </section>
 
-    <section class="content-section">
-        <h2>2. Environnement de test</h2>
+    <!-- CONFIGURATION -->
+    <section class="content-section" id="environnement">
 
-        <h3>Configuration matérielle</h3>
-        <ul>
-            <li>Ordinateur : ASUS ROG Strix G16 (G614FM).</li>
-            <li>Processeur : AMD Ryzen 9 9955HX, 16 cœurs et 32 threads.</li>
-            <li>Mémoire vive : 32 Go DDR5.</li>
-            <li>Carte graphique : NVIDIA GeForce RTX 5060 Laptop GPU.</li>
-            <li>Système hôte : Windows 11 Famille.</li>
-        </ul>
+      <div class="section-heading">
 
-        <h3>Environnement logiciel</h3>
-        <ul>
-            <li>WSL : version par défaut 2.</li>
-            <li>Distribution Linux : Ubuntu 26.04.1 LTS.</li>
-            <li>Noyau Linux : 6.18.54.1-microsoft-standard-WSL2.</li>
-            <li>Docker Desktop : moteur utilisant WSL 2.</li>
-            <li>Docker Engine / CLI : Docker 29.9.2, build a82e528.</li>
-            <li>Docker Compose : version 5.6.1.</li>
-            <li>Architecture Linux : x86_64.</li>
-        </ul>
+        <h2>Environnement de test</h2>
+
+        <p>
+          Configuration matérielle et logicielle
+          enregistrée lors de l'expérimentation originale.
+        </p>
+
+      </div>
+
+      <div class="configuration-grid">
+
+        <article class="configuration-card">
+
+          <h3>Configuration matérielle</h3>
+
+          <dl>
+
+            <dt>Ordinateur</dt>
+            <dd>ASUS ROG Strix G16 (G614FM)</dd>
+
+            <dt>Processeur</dt>
+            <dd>AMD Ryzen 9 9955HX — 16 cœurs et 32 threads</dd>
+
+            <dt>Mémoire vive</dt>
+            <dd>32 Go DDR5</dd>
+
+            <dt>Carte graphique</dt>
+            <dd>NVIDIA GeForce RTX 5060 Laptop GPU</dd>
+
+            <dt>Système hôte</dt>
+            <dd>Windows 11 Famille</dd>
+
+          </dl>
+
+        </article>
+
+        <article class="configuration-card">
+
+          <h3>Configuration logicielle</h3>
+
+          <dl>
+
+            <dt>WSL</dt>
+            <dd>Version par défaut 2</dd>
+
+            <dt>Distribution Linux</dt>
+            <dd>Ubuntu 26.04.1 LTS</dd>
+
+            <dt>Noyau Linux</dt>
+            <dd>6.18.54.1-microsoft-standard-WSL2</dd>
+
+            <dt>Docker Desktop</dt>
+            <dd>Moteur utilisant WSL 2</dd>
+
+            <dt>Docker Engine / CLI</dt>
+            <dd>29.9.2 — build a82e528</dd>
+
+            <dt>Docker Compose</dt>
+            <dd>5.6.1</dd>
+
+            <dt>Architecture Linux</dt>
+            <dd>x86_64</dd>
+
+          </dl>
+
+        </article>
+
+      </div>
+
+      <div class="report-note">
+
+        <strong>Précision :</strong>
+        ces versions correspondent à l'environnement
+        documenté lors de la session originale.
+        Elles ne constituent pas un inventaire actualisé
+        de la machine du laboratoire.
+
+      </div>
+
     </section>
 
-    <section class="content-section">
-        <h2>3. Procédure de déploiement</h2>
+    <!-- PROCÉDURE -->
+    <section class="content-section" id="procedure">
 
-        <h3>Étape 1 — Installation de WSL 2</h3>
-        <p>
-            WSL a été installé depuis Windows avec la commande suivante,
-            exécutée dans PowerShell :
-        </p>
-        <pre><code>wsl --install -d Ubuntu</code></pre>
+      <div class="section-heading">
+
+        <h2>Procédure de déploiement</h2>
 
         <p>
-            Après le redémarrage de Windows, Ubuntu a été initialisé et
-            un compte utilisateur Linux local a été créé.
+          Étapes et commandes enregistrées
+          pendant l'expérimentation.
         </p>
 
-        <h3>Étape 2 — Vérification de WSL</h3>
-        <p>La configuration a été contrôlée avec :</p>
-        <pre><code>wsl --status
+      </div>
+
+      <ol class="procedure-list">
+
+        <li class="procedure-step">
+
+          <span class="step-number">ÉTAPE 01</span>
+
+          <h3>Installation de WSL 2</h3>
+
+          <p>
+            WSL a été installé depuis Windows
+            avec la commande suivante.
+          </p>
+
+          <div class="terminal">
+
+            <div class="terminal-label">
+              Windows PowerShell
+            </div>
+
+            <pre><code>wsl --install -d Ubuntu</code></pre>
+
+          </div>
+
+          <p>
+            Après le redémarrage de Windows,
+            Ubuntu a été initialisé
+            et un compte utilisateur Linux local
+            a été créé.
+          </p>
+
+        </li>
+
+        <li class="procedure-step">
+
+          <span class="step-number">ÉTAPE 02</span>
+
+          <h3>Vérification de WSL</h3>
+
+          <p>
+            La configuration WSL a été contrôlée
+            grâce aux commandes suivantes.
+          </p>
+
+          <div class="terminal">
+
+            <div class="terminal-label">
+              Windows PowerShell
+            </div>
+
+            <pre><code>wsl --status
 wsl --list --verbose</code></pre>
 
-        <p>
-            Ubuntu apparaît avec la version 2 de WSL. Docker Desktop utilise
-            également une distribution interne appelée docker-desktop.
-        </p>
+          </div>
 
-        <h3>Étape 3 — Installation de Docker Desktop</h3>
-        <p>
-            Docker Desktop a été installé sous Windows avec le moteur WSL 2.
-            L'installation a été réalisée en mode utilisateur, sans connexion
-            obligatoire à un compte Docker.
-        </p>
+          <p>
+            Ubuntu apparaît avec la version 2 de WSL.
+            Docker Desktop utilise également
+            une distribution interne appelée docker-desktop.
+          </p>
 
-        <h3>Étape 4 — Vérification des outils Docker</h3>
-        <p>Depuis PowerShell, les commandes suivantes ont été exécutées :</p>
-        <pre><code>docker --version
+        </li>
+
+        <li class="procedure-step">
+
+          <span class="step-number">ÉTAPE 03</span>
+
+          <h3>Installation de Docker Desktop</h3>
+
+          <p>
+            Docker Desktop a été installé sous Windows
+            avec le moteur WSL 2.
+          </p>
+
+          <p>
+            L'installation documentée a été réalisée
+            en mode utilisateur, sans connexion obligatoire
+            à un compte Docker.
+          </p>
+
+        </li>
+
+        <li class="procedure-step">
+
+          <span class="step-number">ÉTAPE 04</span>
+
+          <h3>Vérification des outils Docker</h3>
+
+          <p>
+            Les versions de Docker et Docker Compose
+            ont été vérifiées depuis PowerShell.
+          </p>
+
+          <div class="terminal">
+
+            <div class="terminal-label">
+              Windows PowerShell
+            </div>
+
+            <pre><code>docker --version
 docker compose version</code></pre>
 
-        <p>
-            La disponibilité de la commande Docker a ensuite été vérifiée
-            directement depuis le terminal Ubuntu :
-        </p>
-        <pre><code>docker --version</code></pre>
+          </div>
+
+          <p>
+            La disponibilité de Docker a ensuite
+            été vérifiée depuis Ubuntu.
+          </p>
+
+          <div class="terminal">
+
+            <div class="terminal-label">
+              Terminal Ubuntu
+            </div>
+
+            <pre><code>docker --version</code></pre>
+
+          </div>
+
+        </li>
+
+        <li class="procedure-step">
+
+          <span class="step-number">ÉTAPE 05</span>
+
+          <h3>Exécution du conteneur de validation</h3>
+
+          <p>
+            Le fonctionnement élémentaire du moteur Docker
+            a été vérifié en exécutant l'image Hello World.
+          </p>
+
+          <div class="terminal">
+
+            <div class="terminal-label">
+              Windows PowerShell
+            </div>
+
+            <pre><code>docker run hello-world</code></pre>
+
+          </div>
+
+          <p>
+            L'image hello-world:latest a été téléchargée
+            et le conteneur de validation a été exécuté.
+          </p>
+
+          <div class="terminal">
+
+            <div class="terminal-label">
+              Message de confirmation observé
+            </div>
+
+            <pre><code>Hello from Docker!</code></pre>
+
+          </div>
+
+        </li>
+
+      </ol>
+
     </section>
 
-    <section class="content-section">
-        <h2>4. Tests et résultats observés</h2>
+    <!-- RÉSULTATS -->
+    <section class="content-section" id="resultats">
 
-        <h3>Test 1 — Vérification de WSL 2</h3>
-        <p><strong>Résultat :</strong> validé.</p>
+      <div class="section-heading">
+
+        <h2>Tests &amp; résultats expérimentaux</h2>
+
         <p>
-            Ubuntu 26.04.1 LTS a démarré sous le noyau Linux
-            6.18.54.1-microsoft-standard-WSL2. La distribution est
-            configurée pour fonctionner avec WSL 2.
+          Les quatre résultats suivants reprennent
+          les validations consignées dans le rapport original.
         </p>
 
-        <h3>Test 2 — Disponibilité de Docker dans Windows</h3>
-        <p><strong>Résultat :</strong> validé.</p>
-        <p>
-            PowerShell a reconnu Docker 29.9.2 ainsi que Docker Compose 5.6.1.
-        </p>
+      </div>
 
-        <h3>Test 3 — Disponibilité de Docker dans Ubuntu</h3>
-        <p><strong>Résultat :</strong> validé.</p>
-        <p>
-            La commande <code>docker --version</code> a également fonctionné
-            dans le terminal Ubuntu.
-        </p>
+      <div class="result-grid">
 
-        <h3>Test 4 — Exécution d'un conteneur Hello World</h3>
-        <p>Commande exécutée depuis PowerShell :</p>
-        <pre><code>docker run hello-world</code></pre>
+        <article class="result-card">
 
-        <p><strong>Résultat :</strong> validé.</p>
-        <p>
-            Docker a téléchargé l'image <code>hello-world:latest</code>,
-            créé et exécuté le conteneur. Le message de confirmation
-            « Hello from Docker! » a été affiché.
-        </p>
+          <span class="result-status">
+            VALIDÉ LORS DU TEST
+          </span>
+
+          <h3>Vérification de WSL 2</h3>
+
+          <p>
+            Ubuntu 26.04.1 LTS a démarré
+            sous le noyau Linux
+            6.18.54.1-microsoft-standard-WSL2
+            avec WSL 2.
+          </p>
+
+        </article>
+
+        <article class="result-card">
+
+          <span class="result-status">
+            VALIDÉ LORS DU TEST
+          </span>
+
+          <h3>Docker depuis Windows</h3>
+
+          <p>
+            PowerShell a reconnu Docker 29.9.2
+            et Docker Compose 5.6.1.
+          </p>
+
+        </article>
+
+        <article class="result-card">
+
+          <span class="result-status">
+            VALIDÉ LORS DU TEST
+          </span>
+
+          <h3>Docker depuis Ubuntu</h3>
+
+          <p>
+            La commande docker --version
+            a fonctionné depuis le terminal Ubuntu.
+          </p>
+
+        </article>
+
+        <article class="result-card">
+
+          <span class="result-status">
+            VALIDÉ LORS DU TEST
+          </span>
+
+          <h3>Conteneur Hello World</h3>
+
+          <p>
+            Le téléchargement de l'image
+            et l'exécution du conteneur
+            ont abouti au message
+            « Hello from Docker! ».
+          </p>
+
+        </article>
+
+      </div>
+
+      <div class="report-note">
+
+        <strong>Portée de la validation :</strong>
+        ces résultats concernent la session
+        expérimentale documentée.
+        Ils ne constituent pas une nouvelle campagne
+        de tests ni une évaluation des performances.
+
+      </div>
+
     </section>
 
-    <section class="content-section">
-        <h2>5. Observations et limites techniques</h2>
-        <ul>
-            <li>
-                WSL 2 permet d'exécuter un environnement Linux intégré à Windows
-                sans remplacer le système hôte.
-            </li>
-            <li>
-                Docker Desktop fournit l'accès au moteur Docker depuis Windows
-                et depuis la distribution Ubuntu configurée.
-            </li>
-            <li>
-                La distribution Ubuntu peut apparaître à l'état « Stopped »
-                lorsqu'aucune session Linux n'est active. Cet état ne signifie
-                pas que l'installation est défectueuse.
-            </li>
-            <li>
-                Le test Hello World confirme le fonctionnement élémentaire
-                du moteur Docker, mais ne constitue pas un benchmark de
-                performances.
-            </li>
-            <li>
-                Aucun test de déploiement d'une application multi-conteneurs
-                avec Docker Compose n'a été réalisé dans cette expérimentation.
-            </li>
-        </ul>
+    <!-- OBSERVATIONS -->
+    <section class="content-section" id="observations">
+
+      <div class="section-heading">
+
+        <h2>Observations &amp; limites techniques</h2>
+
+      </div>
+
+      <ul class="report-list">
+
+        <li>
+          WSL 2 permet d'exécuter un environnement Linux
+          intégré à Windows sans remplacer le système hôte.
+        </li>
+
+        <li>
+          Docker Desktop a fourni un accès au moteur Docker
+          depuis Windows et Ubuntu.
+        </li>
+
+        <li>
+          La distribution Ubuntu peut apparaître
+          à l'état « Stopped » lorsqu'aucune session
+          Linux n'est active. Cet état ne signifie pas
+          nécessairement que l'installation est défectueuse.
+        </li>
+
+        <li>
+          Le conteneur Hello World vérifie le fonctionnement
+          élémentaire du moteur Docker, mais ne constitue pas
+          un benchmark de performances.
+        </li>
+
+        <li>
+          Aucun déploiement multi-conteneurs
+          avec Docker Compose n'a été testé
+          dans cette expérimentation.
+        </li>
+
+      </ul>
+
     </section>
 
-    <section class="content-section">
-        <h2>6. Conclusion</h2>
-        <p>
-            L'expérimentation 02 a permis de mettre en place un environnement
-            Linux fonctionnel sous Windows 11 avec WSL 2, Ubuntu et Docker Desktop.
-        </p>
-        <p>
-            Les vérifications réalisées confirment que Docker est accessible
-            depuis PowerShell et Ubuntu et qu'un conteneur de test peut être
-            téléchargé et exécuté correctement.
-        </p>
-        <p>
-            Cet environnement constitue une base technique pour de futurs
-            travaux sur les conteneurs, les services web, les infrastructures
-            locales et les environnements de développement isolés.
-        </p>
+    <!-- CONCLUSION -->
+    <section class="philosophy-section" id="conclusion">
+
+      <h2>Conclusion de l'expérimentation</h2>
+
+      <p>
+        L'expérimentation 02 a permis
+        de mettre en place un environnement Linux
+        fonctionnel sous Windows 11
+        avec WSL 2, Ubuntu et Docker Desktop.
+      </p>
+
+      <p>
+        Les vérifications documentées confirment
+        que Docker était accessible depuis PowerShell
+        et Ubuntu, et qu'un conteneur de test
+        pouvait être téléchargé et exécuté.
+      </p>
+
+      <p>
+        Cet environnement constitue une base technique
+        pour les expérimentations consacrées
+        aux conteneurs, aux services Web,
+        aux infrastructures locales et
+        aux environnements de développement isolés.
+      </p>
+
+      <div class="report-actions">
+
+        <a href="diagnostic-systeme.html"
+           class="primary-link">
+          ← Expérimentation 01
+        </a>
+
+        <a href="laboratoire-reseau-docker.html"
+           class="primary-link">
+          Expérimentation 03
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <a href="../../ressources/#bibliotheque"
+           class="primary-link">
+          Bibliothèque technique
+          <span aria-hidden="true">→</span>
+        </a>
+
+      </div>
+
     </section>
 
-    <section class="content-section">
-        <h2>Navigation</h2>
-        <p>
-            <a href="../">← Retour au Laboratoire</a>
-        </p>
-        <p>
-            <a href="diagnostic-systeme.html">Consulter l'expérimentation 01 — Diagnostic système</a>
-        </p>
-    </section>
+  </main>
 
-</main>
+  <!-- PIED DE PAGE -->
+  <footer class="site-footer">
 
-<footer class="site-footer">
-    <div class="container">
-        <p>© TAKOUBAKOY LAB — Digital Independence</p>
-    </div>
-</footer>
+    <p class="footer-brand">TAKOUBAKOY LAB</p>
+
+    <p class="footer-tagline">Digital Independence</p>
+
+    <nav class="footer-nav" aria-label="Navigation de pied de page">
+
+      <a href="../../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../../securite/">Cybersécurité</a>
+      <a href="../../systemes/">Systèmes</a>
+      <a href="../../projets/">Projets</a>
+      <a href="../">Recherche</a>
+      <a href="../../ressources/">Ressources</a>
+
+    </nav>
+
+    <p class="footer-copy">
+      © 2026 TAKOUBAKOY LAB — Tous droits réservés.
+    </p>
+
+  </footer>
 
 </body>
 </html>
-
