@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -6,31 +5,140 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="description" content="Consultez les guides informatiques, la documentation technique, les tutoriels, les ressources libres et la veille technologique pour développer vos compétences et votre autonomie numérique.">
+  <title>Ressources & Documentation — TAKOUBAKOY LAB</title>
+
+  <meta name="description" content="Bibliothèque technique, documentation informatique, fiches expérimentales, ressources d'apprentissage et connaissances au service de l'indépendance numérique.">
+
   <meta name="robots" content="index, follow">
-
   <meta name="theme-color" content="#080b12">
-  <link rel="canonical" href="https://takoubakoy90.github.io/takoubakoy-lab/ressources/">
-  <!-- Open Graph -->
-<meta property="og:type" content="website">
-<meta property="og:title" content="Ressources — TAKOUBAKOY LAB">
-<meta property="og:description" content="Documentation, guides pratiques, tutoriels et connaissances techniques.">
-<meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/ressources/">
-<meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="TAKOUBAKOY LAB — Digital Independence">
-<meta property="og:locale" content="fr_FR">
-<meta property="og:site_name" content="TAKOUBAKOY LAB">
 
-  <title>Ressources — TAKOUBAKOY LAB</title>
+  <link rel="canonical" href="https://takoubakoy90.github.io/takoubakoy-lab/ressources/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ressources & Documentation — TAKOUBAKOY LAB">
+  <meta property="og:description" content="Explorer les connaissances, consulter les documentations et développer son indépendance numérique.">
+  <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/ressources/">
+  <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TAKOUBAKOY LAB — Digital Independence">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="TAKOUBAKOY LAB">
 
   <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
   <link rel="stylesheet" href="../assets/css/style.css">
 
-  <!-- JavaScript TAKOUBAKOY LAB -->
+  <style>
+
+    .main-nav a[aria-current="page"] {
+      color: var(--accent-blue);
+    }
+
+    .knowledge-page .content-section + .content-section {
+      border-top: 1px solid var(--border-color);
+    }
+
+    .knowledge-page .domain-card {
+      min-height: 200px;
+    }
+
+    /* Bibliothèque technique */
+
+    .document-list {
+      display: grid;
+      gap: 14px;
+    }
+
+    .document-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 26px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+      transition: var(--transition);
+    }
+
+    .document-card:hover,
+    .document-card:focus-visible {
+      border-color: var(--accent-blue);
+      background: var(--bg-card-hover);
+    }
+
+    .document-content {
+      min-width: 0;
+    }
+
+    .document-category {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--accent-blue);
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .document-content h3 {
+      margin-bottom: 8px;
+      font-size: 1.15rem;
+      line-height: 1.4;
+    }
+
+    .document-content p {
+      color: var(--text-muted);
+      font-size: 0.93rem;
+    }
+
+    .document-arrow {
+      flex-shrink: 0;
+      color: var(--accent-blue);
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .knowledge-page .project-panel .primary-link {
+      margin-top: 24px;
+    }
+
+    .knowledge-page article.domain-card:hover {
+      transform: none;
+      border-color: var(--border-color);
+      background: var(--bg-card);
+    }
+
+    .knowledge-page article.domain-card p {
+      margin-bottom: 0;
+    }
+
+    @media (max-width: 600px) {
+
+      .knowledge-page .domain-card {
+        min-height: auto;
+      }
+
+      .document-card {
+        gap: 14px;
+        padding: 22px;
+      }
+
+      .document-content h3 {
+        font-size: 1.05rem;
+      }
+
+      .document-content p {
+        font-size: 0.9rem;
+      }
+
+    }
+
+  </style>
+
+  <!-- JavaScript -->
   <script src="../assets/js/modules/browser-info.js" defer></script>
   <script src="../assets/js/main.js" defer></script>
+
 </head>
 
 <body>
@@ -48,58 +156,314 @@
 
     </a>
 
- <nav class="main-nav" aria-label="Navigation principale">
-  <a href="../index.html">Accueil</a>
-  <a href="../systemes/">Systèmes</a>
-  <a href="../securite/">Sécurité</a>
-  <a href="../outils-solutions/">Outils & Solutions</a>
-  <a href="../projets/">Projets</a>
-  <a href="../ressources/">Ressources</a>
-  <a href="../laboratoire/">Laboratoire</a>
-</nav>
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-label="Ouvrir le menu"
+      aria-expanded="false"
+      aria-controls="main-navigation">
+
+      <span class="menu-icon" aria-hidden="true"></span>
+
+    </button>
+
+    <nav
+      class="main-nav"
+      id="main-navigation"
+      aria-label="Navigation principale">
+
+      <a href="../index.html">Accueil</a>
+      <a href="../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../securite/">Cybersécurité</a>
+      <a href="../systemes/">Systèmes</a>
+      <a href="../projets/">Projets</a>
+      <a href="../laboratoire/">Recherche</a>
+      <a href="../ressources/" aria-current="page">Ressources</a>
+
+    </nav>
 
   </header>
 
-  <main>
+  <main class="knowledge-page">
 
     <!-- INTRODUCTION -->
     <section class="hero">
 
-      <p class="eyebrow">05 — CONNAISSANCE & TRANSMISSION</p>
+      <p class="eyebrow">
+        CONNAISSANCES &amp; DOCUMENTATION TECHNIQUE
+      </p>
 
       <h1>
         Apprendre.<br>
-        <span>Comprendre.</span><br>
-        Transmettre.
+        Comprendre.<br>
+        <span>Transmettre.</span>
       </h1>
 
       <p class="hero-description">
-        L'indépendance numérique commence par la connaissance.
-        Explorer des ressources fiables, comprendre les technologies
-        et développer ses compétences permet de maîtriser
-        progressivement son environnement numérique.
+        Une bibliothèque de connaissances
+        pour explorer les technologies,
+        comprendre les systèmes et développer
+        son indépendance numérique.
       </p>
 
-      <a href="#explorer" class="primary-link">
-        Explorer les ressources
+      <a href="#bibliotheque" class="primary-link">
+        Consulter la documentation
         <span aria-hidden="true">→</span>
       </a>
 
     </section>
 
-    <!-- EXPLORATION -->
+    <!-- BIBLIOTHÈQUE TECHNIQUE -->
+    <section class="content-section" id="bibliotheque">
+
+      <div class="section-heading">
+
+        <h2>Bibliothèque technique</h2>
+
+        <p>
+          Retrouvez les fiches techniques issues
+          des expérimentations documentées
+          par TAKOUBAKOY LAB.
+        </p>
+
+      </div>
+
+      <div class="document-list">
+
+        <a
+          href="../laboratoire/experimentations/diagnostic-systeme.html"
+          class="document-card">
+
+          <div class="document-content">
+
+            <span class="document-category">
+              DIAGNOSTIC INFORMATIQUE
+            </span>
+
+            <h3>Diagnostic système</h3>
+
+            <p>
+              Analyse du navigateur, informations système,
+              capacités graphiques et tests réseau.
+            </p>
+
+          </div>
+
+          <span class="document-arrow" aria-hidden="true">→</span>
+
+        </a>
+
+        <a
+          href="../laboratoire/experimentations/environnement-wsl2-docker.html"
+          class="document-card">
+
+          <div class="document-content">
+
+            <span class="document-category">
+              SYSTÈMES &amp; VIRTUALISATION
+            </span>
+
+            <h3>Environnement Linux &amp; Docker</h3>
+
+            <p>
+              Mise en place d'un environnement
+              WSL 2, Ubuntu et Docker Desktop.
+            </p>
+
+          </div>
+
+          <span class="document-arrow" aria-hidden="true">→</span>
+
+        </a>
+
+        <a
+          href="../laboratoire/experimentations/laboratoire-reseau-docker.html"
+          class="document-card">
+
+          <div class="document-content">
+
+            <span class="document-category">
+              RÉSEAUX &amp; INFRASTRUCTURES
+            </span>
+
+            <h3>Laboratoire réseau Docker &amp; Nginx</h3>
+
+            <p>
+              Communication entre conteneurs,
+              réseau privé Docker et serveur Nginx.
+            </p>
+
+          </div>
+
+          <span class="document-arrow" aria-hidden="true">→</span>
+
+        </a>
+
+        <a
+          href="../laboratoire/experimentations/deploiement-multi-conteneurs-docker-compose.html"
+          class="document-card">
+
+          <div class="document-content">
+
+            <span class="document-category">
+              CONTENEURISATION
+            </span>
+
+            <h3>Déploiement multi-conteneurs Docker Compose</h3>
+
+            <p>
+              Déploiement d'une application WordPress
+              et d'une base de données MariaDB.
+            </p>
+
+          </div>
+
+          <span class="document-arrow" aria-hidden="true">→</span>
+
+        </a>
+
+        <a
+          href="../laboratoire/experimentations/sauvegarde-restauration-volumes-docker.html"
+          class="document-card">
+
+          <div class="document-content">
+
+            <span class="document-category">
+              SAUVEGARDE &amp; RESTAURATION
+            </span>
+
+            <h3>Sauvegarde et restauration des volumes Docker</h3>
+
+            <p>
+              Archivage, restauration
+              et vérification des données persistantes.
+            </p>
+
+          </div>
+
+          <span class="document-arrow" aria-hidden="true">→</span>
+
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- DOMAINES DE CONNAISSANCES -->
     <section class="content-section" id="explorer">
 
       <div class="section-heading">
 
-        <p class="eyebrow">BIBLIOTHÈQUE DE CONNAISSANCES</p>
-
-        <h2>Apprendre pour mieux maîtriser</h2>
+        <h2>Explorer les connaissances</h2>
 
         <p>
-          Cette bibliothèque rassemble progressivement
-          des connaissances, des références et des supports
-          pour apprendre, expérimenter et progresser.
+          Accédez aux domaines techniques
+          et aux travaux du laboratoire.
+        </p>
+
+      </div>
+
+      <div class="domain-grid">
+
+        <a href="../outils-solutions/#intelligence-artificielle"
+           class="domain-card">
+
+          <h3>Intelligence artificielle</h3>
+
+          <p>
+            Modèles d'IA, intelligence artificielle locale,
+            agents intelligents et automatisation.
+          </p>
+
+          <span class="card-arrow">Explorer →</span>
+
+        </a>
+
+        <a href="../outils-solutions/#applications"
+           class="domain-card">
+
+          <h3>Développement logiciel</h3>
+
+          <p>
+            Programmation, applications mobiles,
+            logiciels de bureau et technologies Web.
+          </p>
+
+          <span class="card-arrow">Explorer →</span>
+
+        </a>
+
+        <a href="../securite/" class="domain-card">
+
+          <h3>Cybersécurité</h3>
+
+          <p>
+            Protection des systèmes,
+            confidentialité, sécurité logicielle
+            et gestion des risques.
+          </p>
+
+          <span class="card-arrow">Explorer →</span>
+
+        </a>
+
+        <a href="../systemes/" class="domain-card">
+
+          <h3>Systèmes &amp; infrastructures</h3>
+
+          <p>
+            Architecture informatique,
+            Windows, Linux, virtualisation
+            et infrastructures de calcul.
+          </p>
+
+          <span class="card-arrow">Explorer →</span>
+
+        </a>
+
+        <a href="../systemes/#reseaux" class="domain-card">
+
+          <h3>Réseaux informatiques</h3>
+
+          <p>
+            Protocoles, communication numérique,
+            serveurs et infrastructures réseau.
+          </p>
+
+          <span class="card-arrow">Explorer →</span>
+
+        </a>
+
+        <a href="../laboratoire/#experimentations-documentees"
+           class="domain-card">
+
+          <h3>Recherche &amp; expérimentations</h3>
+
+          <p>
+            Travaux techniques,
+            prototypes, observations et
+            méthodes expérimentales.
+          </p>
+
+          <span class="card-arrow">Découvrir →</span>
+
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- FUTURES PUBLICATIONS -->
+    <section class="content-section" id="publications">
+
+      <div class="section-heading">
+
+        <h2>Orientations éditoriales</h2>
+
+        <p>
+          La bibliothèque a vocation à s'enrichir
+          progressivement de nouvelles ressources
+          et publications techniques.
         </p>
 
       </div>
@@ -107,56 +471,56 @@
       <div class="domain-grid">
 
         <article class="domain-card">
-          <span class="card-number">01.01</span>
-          <h3>Guides pratiques</h3>
+          <h3>Guides &amp; tutoriels</h3>
           <p>
-            Des explications structurées et des procédures concrètes
-            pour configurer, utiliser et maîtriser ses outils numériques.
+            Procédures documentées,
+            apprentissage pratique
+            et prise en main des technologies.
           </p>
         </article>
 
         <article class="domain-card">
-          <span class="card-number">01.02</span>
-          <h3>Documentation technique</h3>
+          <h3>Rapports de recherche</h3>
           <p>
-            Les références nécessaires pour comprendre les systèmes,
-            les composants, les logiciels et les technologies.
+            Analyses techniques,
+            résultats expérimentaux
+            et études de faisabilité.
           </p>
         </article>
 
         <article class="domain-card">
-          <span class="card-number">01.03</span>
           <h3>Veille technologique</h3>
           <p>
-            Les évolutions du numérique, les innovations
-            et les tendances qui façonnent notre environnement technologique.
+            Observation des innovations,
+            évolution des technologies
+            et analyse des nouvelles solutions.
           </p>
         </article>
 
         <article class="domain-card">
-          <span class="card-number">02.01</span>
-          <h3>Outils d'apprentissage</h3>
-          <p>
-            Des logiciels, plateformes et supports permettant
-            de développer ses connaissances et ses compétences.
-          </p>
-        </article>
-
-        <article class="domain-card">
-          <span class="card-number">02.02</span>
           <h3>Références libres</h3>
           <p>
-            Des ressources ouvertes et des connaissances accessibles
-            pour favoriser le partage et l'indépendance numérique.
+            Documentation ouverte,
+            logiciels libres, standards
+            et ressources techniques accessibles.
           </p>
         </article>
 
         <article class="domain-card">
-          <span class="card-number">02.03</span>
+          <h3>Outils d'apprentissage</h3>
+          <p>
+            Environnements de pratique,
+            supports pédagogiques
+            et développement des compétences.
+          </p>
+        </article>
+
+        <article class="domain-card">
           <h3>Culture numérique</h3>
           <p>
-            Les principes, les enjeux et les bonnes pratiques
-            pour devenir un utilisateur numérique éclairé.
+            Compréhension des enjeux technologiques,
+            autonomie informatique
+            et utilisation responsable des outils.
           </p>
         </article>
 
@@ -164,60 +528,21 @@
 
     </section>
 
-    <!-- MÉTHODE -->
-    <section class="content-section">
-
-      <div class="section-heading">
-
-        <p class="eyebrow">NOTRE APPROCHE</p>
-
-        <h2>Comprendre avant d'utiliser</h2>
-
-        <p>
-          Une connaissance utile doit permettre de comprendre
-          le fonctionnement d'une technologie, de vérifier
-          les informations et de reproduire une démarche.
-        </p>
-
-      </div>
+    <!-- OUTILS -->
+    <section class="content-section" id="outils">
 
       <div class="project-panel">
 
-        <span class="project-status">
-          MÉTHODE DU LABORATOIRE
-        </span>
-
-        <h3>Rechercher. Vérifier. Appliquer.</h3>
+        <h3>Apprendre par la pratique</h3>
 
         <p>
-          TAKOUBAKOY LAB privilégie les connaissances vérifiables,
-          la documentation accessible et l'apprentissage par la pratique.
-          Chaque ressource doit apporter une compréhension réelle,
-          encourager l'expérimentation et renforcer l'autonomie.
+          Utilisez l'outil de diagnostic du laboratoire
+          pour explorer les informations techniques
+          accessibles depuis votre navigateur.
         </p>
 
-      </div>
-
-    </section>
-
-    <!-- CONCLUSION -->
-    <section class="content-section">
-
-      <div class="section-heading">
-
-        <p class="eyebrow">DE LA CONNAISSANCE À L'AUTONOMIE</p>
-
-        <h2>La connaissance est un outil d'indépendance.</h2>
-
-        <p>
-          Explorer les systèmes, comprendre la sécurité
-          et construire des solutions : chaque connaissance
-          renforce notre capacité à agir et à maîtriser
-          notre environnement numérique.
-        </p>
-
-        <a href="../index.html" class="primary-link">
-          Retour aux domaines du LAB
+        <a href="../diagnostic/" class="primary-link">
+          Accéder au diagnostic
           <span aria-hidden="true">→</span>
         </a>
 
@@ -225,29 +550,59 @@
 
     </section>
 
+    <!-- PHILOSOPHIE -->
+    <section class="philosophy-section">
+
+      <p class="eyebrow">NOTRE APPROCHE</p>
+
+      <h2>
+        La connaissance est un outil d'indépendance.
+      </h2>
+
+      <p>
+        TAKOUBAKOY LAB privilégie les connaissances
+        vérifiables, la documentation accessible
+        et l'apprentissage par l'expérimentation.
+      </p>
+
+      <p>
+        Comprendre les technologies,
+        vérifier les informations et transmettre
+        les connaissances permet de construire
+        une autonomie numérique durable.
+      </p>
+
+      <p class="philosophy-signature">
+        TAKOUBAKOY LAB — Digital Independence.
+      </p>
+
+    </section>
+
   </main>
 
   <!-- PIED DE PAGE -->
- <footer class="site-footer">
+  <footer class="site-footer">
 
-  <p class="footer-brand">TAKOUBAKOY LAB</p>
+    <p class="footer-brand">TAKOUBAKOY LAB</p>
 
-  <p class="footer-tagline">Digital Independence</p>
+    <p class="footer-tagline">Digital Independence</p>
 
-  <nav class="footer-nav" aria-label="Navigation de pied de page">
-    <a href="../systemes/">Systèmes</a>
-    <a href="../securite/">Sécurité</a>
-    <a href="../outils-solutions/">Outils & Solutions</a>
-    <a href="../projets/">Projets</a>
-    <a href="../ressources/">Ressources</a>
-    <a href="../laboratoire/">Laboratoire</a>
-  </nav>
+    <nav class="footer-nav" aria-label="Navigation de pied de page">
 
-  <p class="footer-copy">
-    © 2026 TAKOUBAKOY LAB — Tous droits réservés.
-  </p>
+      <a href="../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../securite/">Cybersécurité</a>
+      <a href="../systemes/">Systèmes</a>
+      <a href="../projets/">Projets</a>
+      <a href="../laboratoire/">Recherche</a>
+      <a href="../ressources/">Ressources</a>
 
-</footer>
+    </nav>
+
+    <p class="footer-copy">
+      © 2026 TAKOUBAKOY LAB — Tous droits réservés.
+    </p>
+
+  </footer>
 
 </body>
 </html>
