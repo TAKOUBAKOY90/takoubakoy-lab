@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -6,31 +5,74 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="description" content="Découvrez la cybersécurité, la protection Windows et Linux, le chiffrement, les VPN, la confidentialité des données et les méthodes pour sécuriser votre identité numérique.">
+  <title>Cybersécurité — TAKOUBAKOY LAB</title>
+
+  <meta name="description" content="Recherche en cybersécurité défensive, protection des systèmes, confidentialité des données, sécurité logicielle et prévention des risques numériques.">
+
   <meta name="robots" content="index, follow">
-
   <meta name="theme-color" content="#080b12">
-  <link rel="canonical" href="https://takoubakoy90.github.io/takoubakoy-lab/securite/">
-  <!-- Open Graph -->
-<meta property="og:type" content="website">
-<meta property="og:title" content="Sécurité — TAKOUBAKOY LAB">
-<meta property="og:description" content="Cybersécurité, confidentialité, protection des données et maîtrise des risques numériques.">
-<meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/securite/">
-<meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="TAKOUBAKOY LAB — Digital Independence">
-<meta property="og:locale" content="fr_FR">
-<meta property="og:site_name" content="TAKOUBAKOY LAB">
 
-  <title>Sécurité — TAKOUBAKOY LAB</title>
+  <link rel="canonical" href="https://takoubakoy90.github.io/takoubakoy-lab/securite/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Cybersécurité — TAKOUBAKOY LAB">
+  <meta property="og:description" content="Comprendre les menaces, protéger les systèmes et concevoir des technologies sécurisées.">
+  <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/securite/">
+  <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TAKOUBAKOY LAB — Digital Independence">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="TAKOUBAKOY LAB">
 
   <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
   <link rel="stylesheet" href="../assets/css/style.css">
 
-  <!-- JavaScript TAKOUBAKOY LAB -->
+  <style>
+
+    .security-page .domain-card {
+      min-height: 190px;
+    }
+
+    .security-page .domain-card:hover {
+      transform: none;
+      border-color: var(--border-color);
+      background: var(--bg-card);
+    }
+
+    .security-page .domain-card p {
+      margin-bottom: 0;
+    }
+
+    .security-page .content-section + .content-section {
+      border-top: 1px solid var(--border-color);
+    }
+
+    .main-nav a[aria-current="page"] {
+      color: var(--accent-blue);
+    }
+
+    .security-page .project-panel p + p {
+      margin-top: 18px;
+    }
+
+    .security-page .project-panel .primary-link {
+      margin-top: 24px;
+    }
+
+    @media (max-width: 600px) {
+      .security-page .domain-card {
+        min-height: auto;
+      }
+    }
+
+  </style>
+
+  <!-- JavaScript -->
   <script src="../assets/js/modules/browser-info.js" defer></script>
   <script src="../assets/js/main.js" defer></script>
+
 </head>
 
 <body>
@@ -48,40 +90,58 @@
 
     </a>
 
-    <nav class="main-nav" aria-label="Navigation principale">
-  <a href="../index.html">Accueil</a>
-  <a href="../systemes/">Systèmes</a>
-  <a href="../securite/">Sécurité</a>
-  <a href="../outils-solutions/">Outils & Solutions</a>
-  <a href="../projets/">Projets</a>
-  <a href="../ressources/">Ressources</a>
-  <a href="../laboratoire/">Laboratoire</a>
-</nav>
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-label="Ouvrir le menu"
+      aria-expanded="false"
+      aria-controls="main-navigation">
+
+      <span class="menu-icon" aria-hidden="true"></span>
+
+    </button>
+
+    <nav
+      class="main-nav"
+      id="main-navigation"
+      aria-label="Navigation principale">
+
+      <a href="../index.html">Accueil</a>
+      <a href="../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../securite/" aria-current="page">Cybersécurité</a>
+      <a href="../systemes/">Systèmes</a>
+      <a href="../projets/">Projets</a>
+      <a href="../laboratoire/">Recherche</a>
+      <a href="../ressources/">Ressources</a>
+
+    </nav>
 
   </header>
 
-  <main>
+  <main class="security-page">
 
     <!-- INTRODUCTION -->
     <section class="hero">
 
-      <p class="eyebrow">02 — MAÎTRISER LA SÉCURITÉ NUMÉRIQUE</p>
+      <p class="eyebrow">
+        CYBERSÉCURITÉ &amp; PROTECTION NUMÉRIQUE
+      </p>
 
       <h1>
-        Protéger.<br>
-        <span>Prévenir.</span><br>
-        Contrôler.
+        Comprendre.<br>
+        Prévenir.<br>
+        <span>Protéger.</span>
       </h1>
 
       <p class="hero-description">
-        La sécurité numérique ne repose pas uniquement sur
-        des logiciels. Elle commence par la compréhension
-        des risques, la maîtrise des systèmes et les bons
-        réflexes.
+        Explorer les mécanismes de défense numérique,
+        renforcer la sécurité des systèmes et concevoir
+        des technologies respectueuses de la confidentialité
+        et de l'indépendance des utilisateurs.
       </p>
 
       <a href="#cybersecurite" class="primary-link">
-        Explorer la sécurité
+        Explorer nos domaines
         <span aria-hidden="true">→</span>
       </a>
 
@@ -92,14 +152,12 @@
 
       <div class="section-heading">
 
-        <p class="eyebrow">COMPRENDRE LES MENACES</p>
-
-        <h2>Cybersécurité</h2>
+        <h2>Cybersécurité défensive</h2>
 
         <p>
-          Identifier les principales menaces numériques,
-          comprendre les vulnérabilités et connaître
-          les mécanismes de défense.
+          Étudier les menaces, comprendre les vulnérabilités
+          et explorer les mécanismes de protection
+          des environnements numériques.
         </p>
 
       </div>
@@ -107,31 +165,29 @@
       <div class="domain-grid">
 
         <article class="domain-card">
-          <span class="card-number">01.01</span>
           <h3>Menaces numériques</h3>
           <p>
-            Logiciels malveillants, rançongiciels,
-            hameçonnage, ingénierie sociale
-            et autres formes d'attaques.
+            Analyse des logiciels malveillants,
+            du hameçonnage, des rançongiciels
+            et des risques liés à l'ingénierie sociale.
           </p>
         </article>
 
         <article class="domain-card">
-          <span class="card-number">01.02</span>
-          <h3>Vulnérabilités</h3>
+          <h3>Gestion des vulnérabilités</h3>
           <p>
-            Failles de sécurité, mauvaises configurations,
-            logiciels obsolètes et surfaces d'attaque.
+            Identification des faiblesses,
+            évaluation des risques et recherche
+            de mesures correctives.
           </p>
         </article>
 
         <article class="domain-card">
-          <span class="card-number">01.03</span>
-          <h3>Défense numérique</h3>
+          <h3>Défense en profondeur</h3>
           <p>
-            Principes de défense en profondeur,
-            réduction des risques et bonnes pratiques
-            de sécurité.
+            Stratégies de protection multicouches,
+            réduction des risques et renforcement
+            des mécanismes de défense.
           </p>
         </article>
 
@@ -144,14 +200,12 @@
 
       <div class="section-heading">
 
-        <p class="eyebrow">SÉCURISER LES ENVIRONNEMENTS</p>
-
         <h2>Protection des systèmes</h2>
 
         <p>
-          Renforcer la sécurité des appareils,
-          contrôler les accès et maîtriser
-          les mécanismes de protection.
+          Étudier les mécanismes de protection
+          des systèmes informatiques et renforcer
+          leur résilience.
         </p>
 
       </div>
@@ -159,30 +213,77 @@
       <div class="domain-grid">
 
         <article class="domain-card">
-          <span class="card-number">02.01</span>
-          <h3>Windows & Linux</h3>
+          <h3>Windows &amp; Linux</h3>
           <p>
             Configuration sécurisée, mises à jour,
-            permissions, comptes utilisateurs
-            et services système.
+            permissions et administration
+            des environnements informatiques.
           </p>
         </article>
 
         <article class="domain-card">
-          <span class="card-number">02.02</span>
-          <h3>Protection matérielle</h3>
+          <h3>Sécurité matérielle</h3>
           <p>
-            TPM, Secure Boot, UEFI, chiffrement
-            des disques et protection du démarrage.
+            TPM, UEFI, Secure Boot,
+            protection du démarrage
+            et chiffrement des supports.
           </p>
         </article>
 
         <article class="domain-card">
-          <span class="card-number">02.03</span>
-          <h3>Défense des appareils</h3>
+          <h3>Protection des appareils</h3>
           <p>
-            Antivirus, pare-feu, contrôle des applications,
-            sauvegardes et gestion des périphériques.
+            Pare-feu, antivirus, contrôle
+            des applications, sauvegardes
+            et gestion des périphériques.
+          </p>
+        </article>
+
+      </div>
+
+    </section>
+
+    <!-- SÉCURITÉ LOGICIELLE -->
+    <section class="content-section" id="securite-logicielle">
+
+      <div class="section-heading">
+
+        <h2>Sécurité logicielle</h2>
+
+        <p>
+          Intégrer la sécurité dès la conception,
+          pendant le développement et tout au long
+          du cycle de vie des applications.
+        </p>
+
+      </div>
+
+      <div class="domain-grid">
+
+        <article class="domain-card">
+          <h3>Security by Design</h3>
+          <p>
+            Architecture sécurisée, modélisation
+            des menaces et maîtrise des risques
+            dès les premières étapes du développement.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Audit du code</h3>
+          <p>
+            Analyse du code source,
+            contrôle des dépendances et recherche
+            de vulnérabilités dans un cadre autorisé.
+          </p>
+        </article>
+
+        <article class="domain-card">
+          <h3>Isolation &amp; contrôle</h3>
+          <p>
+            Environnements isolés, limitation
+            des privilèges, contrôle des accès
+            et validation des opérations sensibles.
           </p>
         </article>
 
@@ -195,14 +296,11 @@
 
       <div class="section-heading">
 
-        <p class="eyebrow">PRÉSERVER SES INFORMATIONS</p>
-
-        <h2>Confidentialité & données</h2>
+        <h2>Confidentialité &amp; données</h2>
 
         <p>
-          Comprendre quelles informations sont collectées,
-          comment elles sont utilisées et comment
-          reprendre le contrôle de ses données.
+          Préserver la vie privée et favoriser
+          une maîtrise durable des informations numériques.
         </p>
 
       </div>
@@ -210,29 +308,29 @@
       <div class="domain-grid">
 
         <article class="domain-card">
-          <span class="card-number">03.01</span>
           <h3>Vie privée</h3>
           <p>
-            Traçage en ligne, cookies, permissions
-            des applications et collecte des données.
+            Collecte des données, traçage en ligne,
+            permissions des applications et
+            confidentialité des usages numériques.
           </p>
         </article>
 
         <article class="domain-card">
-          <span class="card-number">03.02</span>
           <h3>Chiffrement</h3>
           <p>
-            Chiffrement des fichiers, des disques,
-            des communications et protection des clés.
+            Protection des fichiers,
+            des communications, des supports
+            de stockage et des clés cryptographiques.
           </p>
         </article>
 
         <article class="domain-card">
-          <span class="card-number">03.03</span>
           <h3>Maîtrise des données</h3>
           <p>
-            Sauvegarde, conservation, suppression
-            et contrôle des informations personnelles.
+            Conservation, sauvegarde,
+            restauration et contrôle
+            des informations personnelles.
           </p>
         </article>
 
@@ -240,18 +338,17 @@
 
     </section>
 
-    <!-- RÉSEAUX ET COMMUNICATIONS -->
+    <!-- RÉSEAUX -->
     <section class="content-section" id="reseaux">
 
       <div class="section-heading">
 
-        <p class="eyebrow">SÉCURISER LES ÉCHANGES</p>
-
-        <h2>Réseaux & communications</h2>
+        <h2>Réseaux &amp; communications</h2>
 
         <p>
-          Comprendre les mécanismes qui protègent
-          les connexions et les échanges de données.
+          Comprendre et étudier les technologies
+          qui protègent les connexions,
+          les infrastructures et les échanges.
         </p>
 
       </div>
@@ -259,17 +356,15 @@
       <div class="domain-grid">
 
         <article class="domain-card">
-          <span class="card-number">04.01</span>
-          <h3>VPN</h3>
+          <h3>VPN &amp; connexions privées</h3>
           <p>
             Tunnels chiffrés, protocoles VPN,
-            limites de protection et confiance
-            accordée aux fournisseurs.
+            confidentialité des communications
+            et limites des mécanismes de protection.
           </p>
         </article>
 
         <article class="domain-card">
-          <span class="card-number">04.02</span>
           <h3>Protocoles sécurisés</h3>
           <p>
             HTTPS, TLS, DNS sécurisé,
@@ -279,11 +374,11 @@
         </article>
 
         <article class="domain-card">
-          <span class="card-number">04.03</span>
-          <h3>Sécurité réseau</h3>
+          <h3>Sécurité des réseaux</h3>
           <p>
-            Pare-feu, Wi-Fi sécurisé, segmentation,
-            surveillance et contrôle des connexions.
+            Segmentation, pare-feu, sécurité Wi-Fi,
+            surveillance et contrôle
+            des connexions réseau.
           </p>
         </article>
 
@@ -296,14 +391,11 @@
 
       <div class="section-heading">
 
-        <p class="eyebrow">PROTÉGER SES ACCÈS</p>
-
-        <h2>Identité numérique</h2>
+        <h2>Identité &amp; contrôle des accès</h2>
 
         <p>
-          Maîtriser les mécanismes d'authentification
-          et protéger les comptes qui donnent accès
-          à nos services numériques.
+          Étudier les mécanismes d'authentification
+          et de protection des identités numériques.
         </p>
 
       </div>
@@ -311,32 +403,28 @@
       <div class="domain-grid">
 
         <article class="domain-card">
-          <span class="card-number">05.01</span>
-          <h3>Mots de passe</h3>
+          <h3>Gestion des mots de passe</h3>
           <p>
-            Création de secrets robustes,
+            Protection des identifiants,
             gestionnaires de mots de passe
-            et prévention des réutilisations.
+            et prévention de leur réutilisation.
           </p>
         </article>
 
         <article class="domain-card">
-          <span class="card-number">05.02</span>
-          <h3>Authentification MFA</h3>
+          <h3>Authentification renforcée</h3>
           <p>
-            Double authentification, applications
-            d'authentification, clés de sécurité
-            et passkeys.
+            Authentification multifacteur,
+            clés de sécurité et passkeys.
           </p>
         </article>
 
         <article class="domain-card">
-          <span class="card-number">05.03</span>
-          <h3>Comptes & accès</h3>
+          <h3>Gestion des identités</h3>
           <p>
-            Gestion des sessions, récupération
-            des comptes, permissions et contrôle
-            des accès.
+            Permissions, sessions,
+            contrôle des accès et gestion
+            du cycle de vie des comptes.
           </p>
         </article>
 
@@ -349,55 +437,91 @@
 
       <div class="section-heading">
 
-        <p class="eyebrow">ANTICIPER ET RÉAGIR</p>
-
-        <h2>Analyse & prévention</h2>
+        <h2>Analyse &amp; prévention</h2>
 
         <p>
-          Développer une approche méthodique
-          de la surveillance, de la détection
-          et de la réponse aux incidents.
+          Explorer les méthodes de surveillance,
+          de détection et de réponse
+          aux incidents informatiques.
         </p>
 
       </div>
 
-      <div class="project-panel">
+      <div class="domain-grid">
 
-        <span class="project-status">
-          MÉTHODE DU LABORATOIRE
-        </span>
+        <article class="domain-card">
+          <h3>Surveillance des systèmes</h3>
+          <p>
+            Analyse des journaux,
+            observation des événements
+            et identification des anomalies.
+          </p>
+        </article>
 
-        <h3>Détecter. Comprendre. Réagir.</h3>
+        <article class="domain-card">
+          <h3>Réponse aux incidents</h3>
+          <p>
+            Évaluation des incidents,
+            limitation des conséquences,
+            récupération et documentation.
+          </p>
+        </article>
 
-        <p>
-          Une démarche de sécurité commence par
-          l'observation des événements, l'analyse
-          des alertes et l'évaluation des risques.
-          Toute intervention doit être documentée,
-          vérifiable et adaptée à la situation.
-        </p>
+        <article class="domain-card">
+          <h3>Audits de sécurité</h3>
+          <p>
+            Évaluation méthodique des protections,
+            tests dans des environnements autorisés
+            et recommandations correctives.
+          </p>
+        </article>
 
       </div>
 
     </section>
 
     <!-- PRINCIPES -->
+    <section class="philosophy-section">
+
+      <p class="eyebrow">NOTRE APPROCHE</p>
+
+      <h2>
+        La sécurité est une exigence fondamentale.
+      </h2>
+
+      <p>
+        TAKOUBAKOY LAB privilégie une approche
+        défensive, responsable et méthodique
+        de la cybersécurité.
+      </p>
+
+      <p>
+        Les recherches et expérimentations doivent
+        respecter la confidentialité, l'intégrité
+        des systèmes et les autorisations nécessaires.
+      </p>
+
+      <p class="philosophy-signature">
+        TAKOUBAKOY LAB — Digital Independence.
+      </p>
+
+    </section>
+
+    <!-- RECHERCHE -->
     <section class="content-section">
 
-      <div class="section-heading">
+      <div class="project-panel">
 
-        <p class="eyebrow">LA SÉCURITÉ PAR LA CONNAISSANCE</p>
-
-        <h2>La maîtrise vaut mieux que la dépendance.</h2>
+        <h3>Recherche en sécurité informatique</h3>
 
         <p>
-          Un environnement numérique plus sûr repose
-          sur des choix éclairés, des outils compris
-          et des pratiques que chacun peut contrôler.
+          Le laboratoire souhaite développer progressivement
+          des méthodes, des prototypes et des solutions
+          consacrés à la protection des environnements numériques.
         </p>
 
-        <a href="../index.html#domaines" class="primary-link">
-          Retour aux domaines du LAB
+        <a href="../laboratoire/" class="primary-link">
+          Explorer la recherche
           <span aria-hidden="true">→</span>
         </a>
 
@@ -408,26 +532,28 @@
   </main>
 
   <!-- PIED DE PAGE -->
-<footer class="site-footer">
+  <footer class="site-footer">
 
-  <p class="footer-brand">TAKOUBAKOY LAB</p>
+    <p class="footer-brand">TAKOUBAKOY LAB</p>
 
-  <p class="footer-tagline">Digital Independence</p>
+    <p class="footer-tagline">Digital Independence</p>
 
-  <nav class="footer-nav" aria-label="Navigation de pied de page">
-    <a href="../systemes/">Systèmes</a>
-    <a href="../securite/">Sécurité</a>
-    <a href="../outils-solutions/">Outils & Solutions</a>
-    <a href="../projets/">Projets</a>
-    <a href="../ressources/">Ressources</a>
-    <a href="../laboratoire/">Laboratoire</a>
-  </nav>
+    <nav class="footer-nav" aria-label="Navigation de pied de page">
 
-  <p class="footer-copy">
-    © 2026 TAKOUBAKOY LAB — Tous droits réservés.
-  </p>
+      <a href="../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../securite/">Cybersécurité</a>
+      <a href="../systemes/">Systèmes</a>
+      <a href="../projets/">Projets</a>
+      <a href="../laboratoire/">Recherche</a>
+      <a href="../ressources/">Ressources</a>
 
-</footer>
+    </nav>
+
+    <p class="footer-copy">
+      © 2026 TAKOUBAKOY LAB — Tous droits réservés.
+    </p>
+
+  </footer>
 
 </body>
 </html>
