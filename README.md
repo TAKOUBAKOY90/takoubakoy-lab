@@ -2,25 +2,55 @@
 
 **Digital Independence**
 
-TAKOUBAKOY LAB est un espace consacré à la compréhension des systèmes numériques, à la maîtrise de son environnement informatique et à la construction de solutions avec méthode.
+TAKOUBAKOY LAB est un laboratoire indépendant
+consacré à la recherche informatique, à
+l'intelligence artificielle, à la cybersécurité,
+à l'innovation et au développement logiciel.
 
-## Objectif
+## Vision
 
-Comprendre les technologies, reprendre le contrôle de ses outils numériques et développer des solutions fiables, utiles et maîtrisées.
+Développer une indépendance numérique durable
+par la connaissance, la maîtrise des technologies
+et la conception de solutions fiables.
+
+## Domaines stratégiques
+
+- Intelligence artificielle
+- Développement logiciel
+- Cybersécurité défensive
+- Systèmes et infrastructures informatiques
+- Recherche et innovation
+- Indépendance numérique
 
 ## Principes
 
 - Comprendre avant d'utiliser.
 - Privilégier la maîtrise et l'autonomie.
-- Construire avec méthode.
+- Concevoir avec méthode et rigueur.
+- Intégrer la sécurité dès la conception.
 - Documenter les choix techniques.
+- Tester et valider avant publication.
 
-## Environnement
+## Ambitions
 
-- **Site prévu :** `lab.takoubakoy.com`
-- **Branche de développement :** `lab-dev`
-- **Point d'entrée :** `index.html`
+- Concevoir des applications multiplateformes.
+- Développer des solutions numériques indépendantes.
+- Expérimenter de nouvelles technologies.
+- Constituer un catalogue de logiciels.
+- Proposer progressivement des solutions
+  adaptées aux particuliers et aux entreprises.
+
+## Environnement technique
+
+- Domaine prévu : lab.takoubakoy.com
+- Branche principale : main
+- Branche de développement : lab-dev
+- Point d'entrée : index.html
 
 ## Statut
 
-Projet en cours de construction.
+Laboratoire en cours de développement.
+
+---
+
+TAKOUBAKOY LAB — Digital Independence.
