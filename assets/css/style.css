@@ -861,7 +861,138 @@ body {
   .domain-card h3 {
     font-size: 1.2rem;
   }
+/* ========================================
+   DESIGN SYSTEM 3.1
+   NAVIGATION MOBILE
+======================================== */
 
+.menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  padding: 10px;
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-main);
+  cursor: pointer;
+}
+
+.menu-toggle:hover {
+  border-color: var(--accent-blue);
+  background: var(--bg-card-hover);
+}
+
+/* Icône du menu */
+
+.menu-icon {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition: background var(--transition);
+}
+
+.menu-icon::before,
+.menu-icon::after {
+  position: absolute;
+  left: 0;
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  content: "";
+  transition: transform var(--transition);
+}
+
+.menu-icon::before {
+  transform: translateY(-7px);
+}
+
+.menu-icon::after {
+  transform: translateY(7px);
+}
+
+/* Transformation en croix */
+
+.menu-open .menu-icon {
+  background: transparent;
+}
+
+.menu-open .menu-icon::before {
+  transform: rotate(45deg);
+}
+
+.menu-open .menu-icon::after {
+  transform: rotate(-45deg);
+}
+
+/* Navigation responsive */
+
+@media (max-width: 900px) {
+
+  .js .site-header.has-mobile-menu {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 80px;
+    padding: 16px 22px;
+  }
+
+  .js .has-mobile-menu .brand {
+    min-width: 0;
+  }
+
+  .js .has-mobile-menu .brand-logo {
+    width: 240px;
+    max-width: 100%;
+    max-height: 60px;
+  }
+
+  .js .has-mobile-menu .menu-toggle {
+    display: inline-flex;
+  }
+
+  .js .has-mobile-menu .main-nav {
+    display: none;
+    grid-column: 1 / -1;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    gap: 4px;
+    margin-top: 6px;
+    padding: 12px;
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    background: var(--bg-card);
+  }
+
+  .js .has-mobile-menu.menu-open .main-nav {
+    display: flex;
+  }
+
+  .js .has-mobile-menu .main-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 12px 16px;
+    border-radius: 7px;
+    font-size: 0.95rem;
+  }
+
+  .js .has-mobile-menu .main-nav a:hover,
+  .js .has-mobile-menu .main-nav a:focus-visible {
+    color: var(--accent-blue);
+    background: var(--bg-card-hover);
+  }
+
+}
   .domain-card p {
     font-size: 0.95rem;
   }
