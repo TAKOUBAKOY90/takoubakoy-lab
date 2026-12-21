@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -6,22 +5,222 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <meta name="description" content="Fiche technique de l'expérimentation 01 de TAKOUBAKOY LAB : conception, méthode de test et résultats du diagnostic système.">
+  <title>Diagnostic système — Expérimentation 01 | TAKOUBAKOY LAB</title>
+
+  <meta name="description" content="Rapport technique de l'expérimentation 01 de TAKOUBAKOY LAB : développement, méthodologie, mesures réseau et validation fonctionnelle du diagnostic système.">
+
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
 
   <link rel="canonical" href="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/experimentations/diagnostic-systeme.html">
 
+  <!-- Open Graph -->
   <meta property="og:type" content="article">
   <meta property="og:title" content="Expérimentation 01 — Diagnostic système">
-  <meta property="og:description" content="Documentation technique du développement et de la validation de l'outil Diagnostic système.">
+  <meta property="og:description" content="Documentation technique, méthodologie expérimentale et résultats observés du diagnostic système.">
+  <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/experimentations/diagnostic-systeme.html">
+  <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:site_name" content="TAKOUBAKOY LAB">
   <meta property="og:locale" content="fr_FR">
 
-  <title>Expérimentation 01 — Diagnostic système | TAKOUBAKOY LAB</title>
-
   <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
   <link rel="stylesheet" href="../../assets/css/style.css">
+
+  <style>
+
+    .report-hero {
+      max-width: var(--content-width);
+      margin: 0 auto;
+      padding: 90px 24px 60px;
+    }
+
+    .report-hero h1 {
+      max-width: 900px;
+      margin-bottom: 24px;
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+    }
+
+    .report-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .report-meta span {
+      padding: 6px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--bg-card);
+      color: var(--accent-blue);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .report-page .content-section + .content-section {
+      border-top: 1px solid var(--border-color);
+    }
+
+    .report-page .domain-card {
+      min-height: 190px;
+    }
+
+    .report-page .domain-card:hover {
+      transform: none;
+      border-color: var(--border-color);
+      background: var(--bg-card);
+    }
+
+    .report-page .domain-card p {
+      margin-bottom: 8px;
+    }
+
+    .report-note {
+      margin-top: 24px;
+      padding: 22px;
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 8px;
+      background: var(--bg-card);
+      color: var(--text-muted);
+    }
+
+    .report-note strong {
+      color: var(--text-main);
+    }
+
+    /* Résultats expérimentaux */
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 32px;
+    }
+
+    .metric-card {
+      padding: 26px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    .metric-label {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .metric-value {
+      display: block;
+      color: var(--accent-blue);
+      font-size: clamp(1.7rem, 4vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    /* Tableau des mesures */
+
+    .table-container {
+      overflow-x: auto;
+      margin-bottom: 30px;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-card);
+      font-size: 0.95rem;
+    }
+
+    .report-table caption {
+      padding: 18px;
+      text-align: left;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .report-table th,
+    .report-table td {
+      padding: 16px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: left;
+    }
+
+    .report-table thead th {
+      background: var(--bg-secondary);
+      color: var(--accent-blue);
+    }
+
+    .report-table td {
+      color: var(--text-muted);
+    }
+
+    .report-table tbody tr:last-child td,
+    .report-table tbody tr:last-child th {
+      border-bottom: none;
+    }
+
+    .report-page .project-panel p + p {
+      margin-top: 16px;
+    }
+
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    @media (max-width: 600px) {
+
+      .report-hero {
+        padding: 55px 22px;
+      }
+
+      .report-hero h1 {
+        font-size: 2.4rem;
+      }
+
+      .report-page .domain-card {
+        min-height: auto;
+      }
+
+      .metrics-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .metric-card {
+        padding: 22px;
+      }
+
+      .report-table {
+        font-size: 0.86rem;
+      }
+
+      .report-table th,
+      .report-table td {
+        padding: 12px;
+      }
+
+      .report-actions {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+    }
+
+  </style>
+
+  <!-- JavaScript -->
+  <script src="../../assets/js/modules/browser-info.js" defer></script>
+  <script src="../../assets/js/main.js" defer></script>
+
 </head>
 
 <body>
@@ -39,74 +238,102 @@
 
     </a>
 
-    <nav class="main-nav" aria-label="Navigation principale">
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-label="Ouvrir le menu"
+      aria-expanded="false"
+      aria-controls="main-navigation">
+
+      <span class="menu-icon" aria-hidden="true"></span>
+
+    </button>
+
+    <nav
+      class="main-nav"
+      id="main-navigation"
+      aria-label="Navigation principale">
+
       <a href="../../index.html">Accueil</a>
+      <a href="../../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../../securite/">Cybersécurité</a>
       <a href="../../systemes/">Systèmes</a>
-      <a href="../../securite/">Sécurité</a>
-      <a href="../../outils-solutions/">Outils & Solutions</a>
       <a href="../../projets/">Projets</a>
+      <a href="../">Recherche</a>
       <a href="../../ressources/">Ressources</a>
-      <a href="../">Laboratoire</a>
+
     </nav>
 
   </header>
 
-  <main>
+  <main class="report-page">
 
-    <!-- INTRODUCTION -->
-    <section class="hero">
+    <!-- PRÉSENTATION DU RAPPORT -->
+    <section class="report-hero">
 
-      <p class="eyebrow">EXPÉRIMENTATION 01 — FICHE TECHNIQUE</p>
-
-      <h1>
-        Diagnostic.<br>
-        <span>Mesurer.</span><br>
-        Documenter.
-      </h1>
-
-      <p class="hero-description">
-        Étude technique d'un outil de diagnostic permettant
-        d'observer les informations système accessibles
-        depuis un navigateur web et de réaliser des tests
-        de connexion réseau.
+      <p class="eyebrow">
+        EXPÉRIMENTATION 01 — RAPPORT TECHNIQUE
       </p>
 
-      <a href="../../diagnostic/" class="primary-link">
-        Accéder à l'outil de diagnostic
-        <span aria-hidden="true">→</span>
-      </a>
+      <h1>Diagnostic système</h1>
+
+      <div class="report-meta">
+
+        <span>Documentation technique</span>
+        <span>Diagnostic informatique</span>
+        <span>Résultats documentés</span>
+
+      </div>
+
+      <p class="hero-description">
+        Étude technique d'un outil Web permettant
+        d'observer les informations système accessibles
+        depuis un navigateur et de réaliser
+        des mesures de connexion réseau.
+      </p>
+
+      <div class="report-actions">
+
+        <a href="../../diagnostic/" class="primary-link">
+          Accéder à l'outil
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <a href="#resultats" class="primary-link">
+          Consulter les résultats
+          <span aria-hidden="true">→</span>
+        </a>
+
+      </div>
 
     </section>
 
     <!-- OBJECTIF -->
-    <section class="content-section">
+    <section class="content-section" id="objectif">
 
       <div class="section-heading">
 
-        <p class="eyebrow">01 — OBJECTIF</p>
-
-        <h2>Présentation de l'expérimentation</h2>
+        <h2>Objectif de l'expérimentation</h2>
 
         <p>
-          Cette expérimentation consiste à développer un outil
-          web capable de collecter et de présenter les informations
-          techniques exposées par le navigateur, puis de mesurer
-          certains paramètres de la connexion réseau.
+          Développer une interface de diagnostic Web
+          capable de collecter et présenter
+          les informations techniques exposées
+          par le navigateur, puis de mesurer
+          certains paramètres réseau.
         </p>
 
       </div>
 
       <div class="project-panel">
 
-        <span class="project-status">OBJECTIF TECHNIQUE</span>
-
         <h3>Observer un environnement numérique</h3>
 
         <p>
-          L'objectif est de proposer une interface de diagnostic
-          accessible, sans installation de logiciel supplémentaire,
-          pour mieux comprendre les caractéristiques disponibles
-          d'un environnement informatique.
+          L'objectif consiste à proposer un outil
+          accessible sans installation supplémentaire,
+          afin de mieux comprendre les caractéristiques
+          disponibles d'un environnement informatique.
         </p>
 
       </div>
@@ -114,18 +341,16 @@
     </section>
 
     <!-- ENVIRONNEMENT -->
-    <section class="content-section">
+    <section class="content-section" id="environnement">
 
       <div class="section-heading">
 
-        <p class="eyebrow">02 — ENVIRONNEMENT DE TEST</p>
-
-        <h2>Configuration utilisée</h2>
+        <h2>Environnement de test</h2>
 
         <p>
-          La validation fonctionnelle a été réalisée depuis
-          un ordinateur portable sous Windows 11, avec
-          Microsoft Edge.
+          La session de validation fonctionnelle
+          documentée a été réalisée sur un ordinateur
+          portable sous Windows 11 avec Microsoft Edge.
         </p>
 
       </div>
@@ -133,50 +358,57 @@
       <div class="domain-grid">
 
         <article class="domain-card">
-          <span class="card-number">ENVIRONNEMENT 01</span>
+
           <h3>Système</h3>
+
           <p>Windows 11</p>
           <p>Microsoft Edge</p>
+
         </article>
 
         <article class="domain-card">
-          <span class="card-number">ENVIRONNEMENT 02</span>
-          <h3>Processeur et mémoire</h3>
-          <p>32 processeurs logiques exposés au navigateur.</p>
-          <p>32 Go de mémoire estimée exposée.</p>
+
+          <h3>Processeur &amp; mémoire</h3>
+
+          <p>32 processeurs logiques indiqués.</p>
+          <p>32 Go de mémoire estimée indiqués.</p>
+
         </article>
 
         <article class="domain-card">
-          <span class="card-number">ENVIRONNEMENT 03</span>
-          <h3>Graphisme</h3>
+
+          <h3>Environnement graphique</h3>
+
           <p>NVIDIA GeForce RTX 5060 Laptop GPU.</p>
           <p>WebGL 2.0 disponible.</p>
+
         </article>
 
       </div>
 
-      <p>
-        <strong>Précision :</strong> les informations relatives
-        au nombre de processeurs logiques et à la mémoire sont
-        celles exposées par le navigateur. Elles ne constituent
-        pas une mesure exhaustive des ressources réellement
-        disponibles pour le système.
-      </p>
+      <div class="report-note">
+
+        <strong>Limite des informations :</strong>
+        les caractéristiques indiquées correspondent
+        aux informations enregistrées lors de la session.
+        Elles ne constituent pas une mesure exhaustive
+        des ressources matérielles réellement disponibles
+        ni une lecture directe de tous les composants.
+
+      </div>
 
     </section>
 
     <!-- MÉTHODOLOGIE -->
-    <section class="content-section">
+    <section class="content-section" id="methodologie">
 
       <div class="section-heading">
-
-        <p class="eyebrow">03 — MÉTHODOLOGIE</p>
 
         <h2>Procédure de validation</h2>
 
         <p>
-          Les essais ont été organisés autour de plusieurs
-          fonctions indépendantes de l'outil.
+          Les essais documentés ont été organisés
+          autour de six fonctions indépendantes.
         </p>
 
       </div>
@@ -184,61 +416,76 @@
       <div class="domain-grid">
 
         <article class="domain-card">
-          <span class="card-number">TEST 01</span>
+
           <h3>Informations système</h3>
+
           <p>
-            Vérification des informations accessibles concernant
-            le navigateur, la plateforme, le processeur logique,
-            la mémoire estimée et l'affichage.
+            Vérification du navigateur,
+            de la plateforme, des processeurs logiques,
+            de la mémoire estimée et de l'affichage.
           </p>
+
         </article>
 
         <article class="domain-card">
-          <span class="card-number">TEST 02</span>
+
           <h3>Capacités graphiques</h3>
+
           <p>
-            Vérification de la disponibilité de WebGL 2.0
+            Vérification de WebGL 2.0
             et des informations graphiques accessibles.
           </p>
+
         </article>
 
         <article class="domain-card">
-          <span class="card-number">TEST 03</span>
+
           <h3>Latence HTTP</h3>
+
           <p>
-            Exécution de requêtes HTTP successives vers
-            une ressource du site, avec mesure du temps
-            de réponse à l'aide de l'API Performance.
+            Requêtes HTTP successives
+            vers une ressource du site
+            et mesure des temps de réponse
+            avec l'API Performance.
           </p>
+
         </article>
 
         <article class="domain-card">
-          <span class="card-number">TEST 04</span>
-          <h3>Débit réseau</h3>
+
+          <h3>Débit descendant</h3>
+
           <p>
-            Téléchargement volontaire d'un échantillon
-            de données pouvant atteindre environ 1 Mo,
-            avec mesure du débit descendant.
+            Téléchargement volontaire
+            d'un échantillon de données
+            pouvant atteindre environ 1 Mo
+            et mesure du débit.
           </p>
+
         </article>
 
         <article class="domain-card">
-          <span class="card-number">TEST 05</span>
-          <h3>Historique et export</h3>
+
+          <h3>Historique &amp; export</h3>
+
           <p>
-            Vérification de l'enregistrement local des mesures,
-            de leur affichage dans l'interface et de l'export
-            d'un rapport de diagnostic.
+            Vérification de l'enregistrement local,
+            de l'affichage des mesures
+            et de l'export du rapport.
           </p>
+
         </article>
 
         <article class="domain-card">
-          <span class="card-number">TEST 06</span>
+
           <h3>Gestion des données</h3>
+
           <p>
-            Vérification de la suppression de l'historique
-            et de son absence après actualisation de la page.
+            Vérification de la suppression
+            de l'historique et de son absence
+            après actualisation de la page.
           </p>
+
         </article>
 
       </div>
@@ -246,69 +493,201 @@
     </section>
 
     <!-- RÉSULTATS -->
-    <section class="content-section">
+    <section class="content-section" id="resultats">
 
       <div class="section-heading">
 
-        <p class="eyebrow">04 — RÉSULTATS OBSERVÉS</p>
-
-        <h2>Mesures de la session de validation</h2>
+        <h2>Résultats expérimentaux</h2>
 
         <p>
-          Les valeurs ci-dessous correspondent à une session
-          de test réalisée avec l'outil. Elles décrivent
-          les observations de cette session et ne constituent
-          pas des performances garanties.
+          Les valeurs suivantes correspondent
+          à la session de validation historique.
+          Elles ne représentent ni des performances
+          garanties ni des mesures actualisées.
         </p>
 
       </div>
 
-      <div class="domain-grid">
+      <div class="metrics-grid">
 
-        <article class="domain-card">
-          <span class="card-number">RÉSULTAT 01</span>
-          <h3>Latence HTTP</h3>
-          <p>Première mesure observée : environ 53 ms.</p>
-          <p>Seconde mesure observée : environ 99 ms.</p>
+        <article class="metric-card">
+
+          <span class="metric-label">
+            Latence HTTP la plus basse observée
+          </span>
+
+          <strong class="metric-value">
+            53 ms
+          </strong>
+
         </article>
 
-        <article class="domain-card">
-          <span class="card-number">RÉSULTAT 02</span>
-          <h3>Débit descendant</h3>
-          <p>Mesure 1 : 15,38 Mbit/s.</p>
-          <p>Mesure 2 : 4,46 Mbit/s.</p>
-          <p>Mesure 3 : 18,39 Mbit/s.</p>
-          <p>Moyenne observée : 12,74 Mbit/s.</p>
+        <article class="metric-card">
+
+          <span class="metric-label">
+            Débit descendant maximal observé
+          </span>
+
+          <strong class="metric-value">
+            18,39 Mbit/s
+          </strong>
+
         </article>
 
-        <article class="domain-card">
-          <span class="card-number">RÉSULTAT 03</span>
-          <h3>Informations réseau</h3>
-          <p>Débit estimé exposé : 10 Mbit/s.</p>
-          <p>Latence estimée : 100 ms.</p>
-          <p>Profil réseau exposé : 4G.</p>
+        <article class="metric-card">
+
+          <span class="metric-label">
+            Débit descendant moyen observé
+          </span>
+
+          <strong class="metric-value">
+            12,74 Mbit/s
+          </strong>
+
         </article>
+
+      </div>
+
+      <!-- MESURES HTTP -->
+      <div class="table-container">
+
+        <table class="report-table">
+
+          <caption>Mesures de latence HTTP</caption>
+
+          <thead>
+            <tr>
+              <th scope="col">Essai</th>
+              <th scope="col">Résultat observé</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <th scope="row">Mesure 1</th>
+              <td>Environ 53 ms</td>
+            </tr>
+            <tr>
+              <th scope="row">Mesure 2</th>
+              <td>Environ 99 ms</td>
+            </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- MESURES DE DÉBIT -->
+      <div class="table-container">
+
+        <table class="report-table">
+
+          <caption>Mesures du débit descendant</caption>
+
+          <thead>
+            <tr>
+              <th scope="col">Essai</th>
+              <th scope="col">Débit observé</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <th scope="row">Mesure 1</th>
+              <td>15,38 Mbit/s</td>
+            </tr>
+            <tr>
+              <th scope="row">Mesure 2</th>
+              <td>4,46 Mbit/s</td>
+            </tr>
+            <tr>
+              <th scope="row">Mesure 3</th>
+              <td>18,39 Mbit/s</td>
+            </tr>
+            <tr>
+              <th scope="row">Moyenne</th>
+              <td>12,74 Mbit/s</td>
+            </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- ESTIMATIONS DU NAVIGATEUR -->
+      <div class="table-container">
+
+        <table class="report-table">
+
+          <caption>Estimations exposées par le navigateur</caption>
+
+          <thead>
+            <tr>
+              <th scope="col">Paramètre</th>
+              <th scope="col">Valeur</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr>
+              <th scope="row">Débit estimé</th>
+              <td>10 Mbit/s</td>
+            </tr>
+            <tr>
+              <th scope="row">Latence estimée</th>
+              <td>100 ms</td>
+            </tr>
+            <tr>
+              <th scope="row">Profil réseau exposé</th>
+              <td>4G</td>
+            </tr>
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="report-note">
+
+        <strong>Précision :</strong>
+        les estimations du navigateur sont distinctes
+        des mesures effectuées par l'outil.
+        Le profil 4G indiqué ne confirme pas à lui seul
+        l'utilisation d'une connexion mobile physique.
+
+      </div>
+
+    </section>
+
+    <!-- ANALYSE -->
+    <section class="content-section" id="analyse">
+
+      <div class="section-heading">
+
+        <h2>Analyse des résultats</h2>
 
       </div>
 
       <div class="project-panel">
 
-        <span class="project-status">OBSERVATION</span>
-
         <h3>Interprétation des mesures</h3>
 
         <p>
-          Les mesures de débit présentent des variations
-          entre les essais. Cette différence peut dépendre
-          des conditions réseau au moment du test, de la charge
-          de la connexion et des caractéristiques de la ressource
-          téléchargée.
+          Les mesures du débit descendant
+          présentent des variations importantes
+          entre les trois essais.
         </p>
 
         <p>
-          Les estimations fournies par le navigateur et les
-          mesures réalisées par l'outil sont deux informations
-          distinctes. Elles ne doivent pas être confondues.
+          Ces variations peuvent dépendre
+          des conditions réseau, de la charge
+          de la connexion, du serveur et
+          des caractéristiques de la ressource téléchargée.
+        </p>
+
+        <p>
+          Les résultats constituent des observations
+          propres aux conditions de la session expérimentale.
         </p>
 
       </div>
@@ -316,18 +695,16 @@
     </section>
 
     <!-- LIMITES -->
-    <section class="content-section">
+    <section class="content-section" id="limites">
 
       <div class="section-heading">
 
-        <p class="eyebrow">05 — LIMITES TECHNIQUES</p>
-
-        <h2>Comprendre la portée des résultats</h2>
+        <h2>Limites techniques</h2>
 
         <p>
-          Un diagnostic réalisé dans un navigateur reste
-          dépendant des interfaces et des permissions
-          exposées par celui-ci.
+          Un diagnostic Web dépend des interfaces,
+          des restrictions et des informations
+          accessibles au navigateur.
         </p>
 
       </div>
@@ -335,29 +712,40 @@
       <div class="domain-grid">
 
         <article class="domain-card">
+
           <h3>Accès matériel limité</h3>
+
           <p>
-            Le navigateur ne donne pas nécessairement accès
-            à toutes les informations physiques du processeur,
+            Le navigateur ne fournit pas nécessairement
+            toutes les informations physiques du processeur,
             de la mémoire ou de la carte graphique.
           </p>
+
         </article>
 
         <article class="domain-card">
-          <h3>Mesures variables</h3>
+
+          <h3>Variabilité des mesures</h3>
+
           <p>
-            La latence et le débit évoluent selon les conditions
-            réseau, la charge du serveur et le moment de la mesure.
+            La latence et le débit dépendent
+            des conditions réseau,
+            du serveur et du moment de la mesure.
           </p>
+
         </article>
 
         <article class="domain-card">
-          <h3>Portée du test</h3>
+
+          <h3>Portée du diagnostic</h3>
+
           <p>
-            Les résultats ne remplacent pas un diagnostic
-            matériel spécialisé ni une mesure réseau
-            réalisée dans des conditions de laboratoire.
+            Les résultats ne remplacent pas
+            un diagnostic matériel spécialisé
+            ni une mesure réseau réalisée
+            dans des conditions de laboratoire.
           </p>
+
         </article>
 
       </div>
@@ -365,34 +753,39 @@
     </section>
 
     <!-- CONCLUSION -->
-    <section class="content-section">
+    <section class="philosophy-section" id="conclusion">
 
-      <div class="section-heading">
+      <h2>Conclusion de l'expérimentation</h2>
 
-        <p class="eyebrow">06 — CONCLUSION</p>
+      <p>
+        Selon le rapport de validation initial,
+        les fonctions principales de collecte,
+        de mesure, d'historique, d'export
+        et de suppression des données ont été vérifiées.
+      </p>
 
-        <h2>Une première expérimentation validée</h2>
+      <p>
+        Cette réalisation constitue une base
+        pour de futures expérimentations consacrées
+        aux systèmes, aux réseaux et aux infrastructures.
+      </p>
 
-        <p>
-          L'outil Diagnostic système a été testé sur un
-          environnement réel. Les fonctions principales
-          de collecte, de mesure, d'historique, d'export
-          et de suppression des données ont été vérifiées.
-        </p>
-
-        <p>
-          Cette première réalisation établit une base technique
-          pour de futures expérimentations consacrées
-          aux systèmes, aux réseaux et aux infrastructures.
-        </p>
+      <div class="report-actions">
 
         <a href="../../diagnostic/" class="primary-link">
-          Ouvrir le diagnostic système
+          Ouvrir le diagnostic
           <span aria-hidden="true">→</span>
         </a>
 
-        <a href="../" class="primary-link">
-          Retour au laboratoire
+        <a href="../#experimentations-documentees"
+           class="primary-link">
+          Toutes les expérimentations
+          <span aria-hidden="true">→</span>
+        </a>
+
+        <a href="../../ressources/#bibliotheque"
+           class="primary-link">
+          Bibliothèque technique
           <span aria-hidden="true">→</span>
         </a>
 
@@ -410,12 +803,14 @@
     <p class="footer-tagline">Digital Independence</p>
 
     <nav class="footer-nav" aria-label="Navigation de pied de page">
+
+      <a href="../../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../../securite/">Cybersécurité</a>
       <a href="../../systemes/">Systèmes</a>
-      <a href="../../securite/">Sécurité</a>
-      <a href="../../outils-solutions/">Outils & Solutions</a>
       <a href="../../projets/">Projets</a>
+      <a href="../">Recherche</a>
       <a href="../../ressources/">Ressources</a>
-      <a href="../">Laboratoire</a>
+
     </nav>
 
     <p class="footer-copy">
@@ -426,4 +821,3 @@
 
 </body>
 </html>
-
