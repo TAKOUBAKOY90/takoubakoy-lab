@@ -235,13 +235,17 @@
 
     // Identification du navigateur.
     const getBrowserName = userAgent => {
-      if (/Edg\//.test(userAgent)) return "Microsoft Edge";
-      if (/Firefox\//.test(userAgent)) return "Mozilla Firefox";
-      if (/Chrome\//.test(userAgent)) return "Google Chrome";
-      if (/Safari\//.test(userAgent)) return "Apple Safari";
+  const ua = String(userAgent || "");
 
-      return "Navigateur non identifié";
-    };
+  if (/SamsungBrowser\//i.test(ua)) return "Samsung Internet";
+  if (/(Edg|EdgA|EdgiOS)\//i.test(ua)) return "Microsoft Edge";
+  if (/(OPR|Opera)\//i.test(ua)) return "Opera";
+  if (/(Firefox|FxiOS)\//i.test(ua)) return "Mozilla Firefox";
+  if (/(Chrome|CriOS)\//i.test(ua)) return "Google Chrome";
+  if (/Safari\//i.test(ua)) return "Apple Safari";
+
+  return "Navigateur non identifié";
+};
 
     // Actualisation des informations système.
     const updateDiagnostic = () => {
