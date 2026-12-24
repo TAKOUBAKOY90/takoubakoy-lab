@@ -1,8 +1,7 @@
-
 /* ========================================
    TAKOUBAKOY LAB — System Diagnostic
    Module : Diagnostic environnement
-   Version : 1.7.0
+   Version : 1.7.1
 ======================================== */
 
 (() => {
@@ -17,7 +16,7 @@
     const LATENCY_HISTORY_KEY = "takoubakoy_latency_history";
     const MAX_HISTORY = 3;
 
-    // Lecture sécurisée de l'historique des latences.
+    // Lecture de l'historique des latences.
     const readLatencyHistory = () => {
       try {
         const stored = localStorage.getItem(LATENCY_HISTORY_KEY);
@@ -31,17 +30,81 @@
             typeof item.date === "string"
           )
           .slice(0, MAX_HISTORY);
+
       } catch (error) {
         return [];
       }
     };
 
+    // Lecture de l'historique des débits.
+    const readSpeedHistory = () => {
+      try {
+        const stored = localStorage.getItem(HISTORY_KEY);
+        const history = stored ? JSON.parse(stored) : [];
+
+        if (!Array.isArray(history)) return [];
+
+        return history
+          .filter(item =>
+            Number.isFinite(item.speed) &&
+            Number.isFinite(item.bytes) &&
+            typeof item.date === "string"
+          )
+          .slice(0, MAX_HISTORY);
+
+      } catch (error) {
+        return [];
+      }
+    };
+
+    // Mise à jour sécurisée des éléments HTML.
+    const setValue = (id, value) => {
+      const element = document.getElementById(id);
+
+      if (element) {
+        element.textContent = String(value);
+      }
+    };
+
+    // Identification du navigateur.
+    const getBrowserName = userAgent => {
+      const ua = String(userAgent || "");
+
+      if (/SamsungBrowser\//i.test(ua)) {
+        return "Samsung Internet";
+      }
+
+      if (/(Edg|EdgA|EdgiOS)\//i.test(ua)) {
+        return "Microsoft Edge";
+      }
+
+      if (/(OPR|Opera)\//i.test(ua)) {
+        return "Opera";
+      }
+
+      if (/(Firefox|FxiOS)\//i.test(ua)) {
+        return "Mozilla Firefox";
+      }
+
+      if (/(Chrome|CriOS)\//i.test(ua)) {
+        return "Google Chrome";
+      }
+
+      if (/Safari\//i.test(ua)) {
+        return "Apple Safari";
+      }
+
+      return "Navigateur non identifié";
+    };
+
     // Affichage des graphiques Canvas.
     const drawChart = (canvasId, values, unit, color) => {
       const canvas = document.getElementById(canvasId);
+
       if (!canvas) return;
 
       const context = canvas.getContext("2d");
+
       if (!context) return;
 
       const width = canvas.width;
@@ -50,12 +113,12 @@
       const rightPadding = 100;
 
       context.clearRect(0, 0, width, height);
+
       context.font = "13px Arial";
       context.fillStyle = "#a3afc2";
       context.strokeStyle = "#344054";
       context.lineWidth = 1;
 
-      // Axes du graphique.
       context.beginPath();
       context.moveTo(padding, 15);
       context.lineTo(padding, height - padding);
@@ -68,6 +131,7 @@
           padding + 10,
           height / 2
         );
+
         return;
       }
 
@@ -105,7 +169,6 @@
         };
       });
 
-      // Tracé de la courbe.
       context.strokeStyle = color;
       context.lineWidth = 3;
       context.beginPath();
@@ -120,7 +183,6 @@
 
       context.stroke();
 
-      // Points et libellés.
       points.forEach((point, index) => {
         context.fillStyle = color;
         context.beginPath();
@@ -143,6 +205,7 @@
         );
 
         context.fillStyle = "#a3afc2";
+
         context.fillText(
           `Test ${index + 1}`,
           point.x - 20,
@@ -151,7 +214,7 @@
       });
     };
 
-    // Mise à jour du tableau de bord réseau.
+    // Tableau de bord réseau.
     const renderNetworkDashboard = () => {
       const speeds = readSpeedHistory();
       const latencies = readLatencyHistory();
@@ -178,6 +241,7 @@
           "diag-speed-best",
           `${Math.max(...values).toFixed(2)} Mbit/s`
         );
+
       } else {
         setValue("diag-speed-latest", "Non disponible");
         setValue("diag-speed-average", "Non disponible");
@@ -203,7 +267,7 @@
       );
     };
 
-    // Enregistrement de l'historique des latences.
+    // Enregistrement des latences.
     const saveLatencyHistory = latency => {
       try {
         const history = readLatencyHistory();
@@ -217,37 +281,15 @@
           LATENCY_HISTORY_KEY,
           JSON.stringify(history.slice(0, MAX_HISTORY))
         );
+
       } catch (error) {
         // Le stockage local peut être indisponible.
-             }
+      }
 
       renderNetworkDashboard();
     };
 
-    // Mise à jour sécurisée d'un élément HTML.
-    const setValue = (id, value) => {
-      const element = document.getElementById(id);
-
-      if (element) {
-        element.textContent = String(value);
-      }
-    };
-
-    // Identification du navigateur.
-    const getBrowserName = userAgent => {
-  const ua = String(userAgent || "");
-
-  if (/SamsungBrowser\//i.test(ua)) return "Samsung Internet";
-  if (/(Edg|EdgA|EdgiOS)\//i.test(ua)) return "Microsoft Edge";
-  if (/(OPR|Opera)\//i.test(ua)) return "Opera";
-  if (/(Firefox|FxiOS)\//i.test(ua)) return "Mozilla Firefox";
-  if (/(Chrome|CriOS)\//i.test(ua)) return "Google Chrome";
-  if (/Safari\//i.test(ua)) return "Apple Safari";
-
-  return "Navigateur non identifié";
-};
-
-    // Actualisation des informations système.
+    // Actualisation du diagnostic système.
     const updateDiagnostic = () => {
       const info = getInfo();
 
@@ -357,29 +399,12 @@
       return "Connexion rapide";
     };
 
-    // Lecture sécurisée de l'historique des débits.
-    const readSpeedHistory = () => {
-      try {
-        const stored = localStorage.getItem(HISTORY_KEY);
-        const history = stored ? JSON.parse(stored) : [];
-
-        if (!Array.isArray(history)) return [];
-
-        return history
-          .filter(item =>
-            Number.isFinite(item.speed) &&
-            Number.isFinite(item.bytes) &&
-            typeof item.date === "string"
-          )
-          .slice(0, MAX_HISTORY);
-      } catch (error) {
-        return [];
-      }
-    };
-
-    // Affichage de l'historique des tests de débit.
+    // Affichage de l'historique des débits.
     const renderSpeedHistory = () => {
-      const list = document.getElementById("diag-speed-history");
+      const list = document.getElementById(
+        "diag-speed-history"
+      );
+
       if (!list) return;
 
       const history = readSpeedHistory();
@@ -388,8 +413,10 @@
 
       if (history.length === 0) {
         const item = document.createElement("li");
+
         item.textContent = "Aucun test enregistré.";
         list.appendChild(item);
+
         return;
       }
 
@@ -405,7 +432,8 @@
         list.appendChild(item);
       });
     };
-         // Enregistrement d'un résultat de débit.
+
+    // Enregistrement des résultats de débit.
     const saveSpeedHistory = (speed, bytes) => {
       try {
         const history = readSpeedHistory();
@@ -423,6 +451,7 @@
 
         renderSpeedHistory();
         renderNetworkDashboard();
+
       } catch (error) {
         const status = document.getElementById(
           "diag-speed-status"
@@ -435,7 +464,7 @@
       }
     };
 
-    // Test de latence HTTP.
+    // Test de latence HTTP sécurisé.
     const runHttpLatencyTest = async () => {
       const resultElement = document.getElementById(
         "diag-http-latency"
@@ -449,28 +478,46 @@
         "diag-http-test"
       );
 
-      if (!resultElement || !statusElement || !testButton) return;
+      if (!resultElement || !statusElement || !testButton) {
+        return;
+      }
+
+      if (testButton.disabled) return;
 
       if (!navigator.onLine) {
         resultElement.textContent = "Indisponible";
+
         statusElement.textContent =
           "Aucune connexion Internet détectée.";
+
         return;
       }
 
       testButton.disabled = true;
+
       resultElement.textContent = "Mesure en cours...";
+
       statusElement.textContent =
         "Exécution de trois requêtes HTTP.";
 
       const samples = [];
+      const controller = new AbortController();
 
-      const target = new URL(
-        "../assets/images/favicon.svg",
-        document.baseURI
-      );
+      // Délai maximal visé : 15 secondes.
+      const timeout = setTimeout(() => {
+        controller.abort();
+      }, 15000);
 
       try {
+        const target = new URL(
+          "../assets/images/favicon.svg",
+          document.baseURI
+        );
+
+        if (target.origin !== window.location.origin) {
+          throw new Error("Origine non autorisée.");
+        }
+
         for (let i = 0; i < 3; i += 1) {
           target.searchParams.set(
             "diagnostic",
@@ -482,7 +529,9 @@
           const response = await fetch(target.href, {
             method: "GET",
             cache: "no-store",
-            credentials: "same-origin"
+            credentials: "omit",
+            redirect: "error",
+            signal: controller.signal
           });
 
           if (!response.ok) {
@@ -508,17 +557,21 @@
 
         statusElement.textContent =
           "Moyenne de trois requêtes HTTP vers le serveur TAKOUBAKOY LAB.";
+
       } catch (error) {
         resultElement.textContent = "Échec du test";
 
-        statusElement.textContent =
-          "Impossible de mesurer la latence HTTP. Vérifiez la connexion et réessayez.";
+        statusElement.textContent = controller.signal.aborted
+          ? "Délai maximal dépassé. Veuillez réessayer."
+          : "Impossible de mesurer la latence HTTP. Vérifiez la connexion.";
+
       } finally {
+        clearTimeout(timeout);
         testButton.disabled = false;
       }
     };
 
-    // Test de débit avec limite de téléchargement.
+    // Test de débit Internet.
     const runSpeedTest = async () => {
       const consent = document.getElementById(
         "diag-speed-consent"
@@ -545,6 +598,7 @@
       if (!consent.checked) {
         status.textContent =
           "Autorisation nécessaire avant le test.";
+
         return;
       }
 
@@ -553,6 +607,7 @@
 
         status.textContent =
           "Aucune connexion Internet détectée.";
+
         return;
       }
 
@@ -651,6 +706,7 @@
           megabitsPerSecond,
           transferred
         );
+
       } catch (error) {
         result.textContent = "Échec du test";
 
@@ -661,24 +717,33 @@
 
         status.textContent =
           "Le téléchargement n'a pas pu être mesuré. Vérifiez la connexion et réessayez.";
+
       } finally {
         button.disabled = !consent.checked;
         consent.disabled = false;
       }
     };
-         // Exportation locale du rapport système.
-    const exportButton = document.getElementById("diag-export");
+
+    // Exportation locale du rapport.
+    const exportButton = document.getElementById(
+      "diag-export"
+    );
 
     if (exportButton) {
       exportButton.addEventListener("click", () => {
         const info = getInfo();
         const network = info.network || {};
         const graphics = info.graphics || {};
+
         const speedHistory = readSpeedHistory();
         const latencyHistory = readLatencyHistory();
 
         const formatValue = value => {
-          if (value === undefined || value === null || value === "") {
+          if (
+            value === undefined ||
+            value === null ||
+            value === ""
+          ) {
             return "Non disponible";
           }
 
@@ -751,7 +816,7 @@
           "",
           "========================================",
           "Rapport généré localement par TAKOUBAKOY LAB.",
-          "Les informations n'ont pas été envoyées à un serveur."
+          "Le contenu de ce rapport n'est pas transmis au serveur par la fonction d'export."
         ].join("\n");
 
         const blob = new Blob(
@@ -773,7 +838,7 @@
       });
     }
 
-    // Actualisation manuelle du diagnostic.
+    // Actualisation manuelle.
     const refreshButton = document.getElementById(
       "diag-refresh"
     );
@@ -785,7 +850,7 @@
       );
     }
 
-    // Activation du test HTTP.
+    // Activation du test de latence.
     const httpTestButton = document.getElementById(
       "diag-http-test"
     );
@@ -797,7 +862,7 @@
       );
     }
 
-    // Gestion du consentement pour le test de débit.
+    // Consentement au test de débit.
     const speedConsent = document.getElementById(
       "diag-speed-consent"
     );
@@ -819,7 +884,7 @@
       );
     }
 
-    // Effacement des historiques locaux.
+    // Effacement des historiques.
     const clearHistoryButton = document.getElementById(
       "diag-speed-history-clear"
     );
@@ -829,8 +894,9 @@
         try {
           localStorage.removeItem(HISTORY_KEY);
           localStorage.removeItem(LATENCY_HISTORY_KEY);
+
         } catch (error) {
-          // Le stockage local peut être désactivé.
+          // Le stockage local peut être indisponible.
         }
 
         renderSpeedHistory();
@@ -838,7 +904,7 @@
       });
     }
 
-    // Initialisation du diagnostic.
+    // Initialisation générale.
     updateDiagnostic();
     renderSpeedHistory();
     renderNetworkDashboard();
@@ -850,7 +916,9 @@
       initSystemDiagnostic,
       { once: true }
     );
+
   } else {
     initSystemDiagnostic();
   }
+
 })();
