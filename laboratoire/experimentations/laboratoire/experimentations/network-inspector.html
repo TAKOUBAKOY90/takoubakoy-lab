@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Expérimentation 06 — Network Inspector | TAKOUBAKOY LAB</title>
+
+  <meta name="description" content="Rapport technique de l'expérimentation 06 de TAKOUBAKOY LAB : analyse locale des URL, adresses IPv4 et IPv6, encodage, décodage et confidentialité des données.">
+
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#080b12">
+
+  <link rel="canonical" href="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/experimentations/network-inspector.html">
+
+  <!-- OPEN GRAPH -->
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Expérimentation 06 — Network Inspector">
+  <meta property="og:description" content="Conception et validation d'un outil local d'analyse syntaxique des adresses réseau et des composants d'URL.">
+  <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/experimentations/network-inspector.html">
+  <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="TAKOUBAKOY LAB">
+
+  <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
+  <link rel="stylesheet" href="../../assets/css/style.css">
+
+  <script src="../../assets/js/main.js" defer></script>
+
+</head>
+
+<body>
+
+  <!-- EN-TÊTE -->
+
+  <header class="site-header">
+
+    <a
+      href="../../index.html"
+      class="brand"
+      aria-label="TAKOUBAKOY LAB — Accueil">
+
+      <img
+        src="../../assets/images/takoubakoy-lab-logo.svg"
+        alt="TAKOUBAKOY LAB — Digital Independence"
+        class="brand-logo">
+
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-label="Ouvrir le menu"
+      aria-expanded="false"
+      aria-controls="main-navigation">
+
+      <span class="menu-icon" aria-hidden="true"></span>
+
+    </button>
+
+    <nav
+      class="main-nav"
+      id="main-navigation"
+      aria-label="Navigation principale">
+
+      <a href="../../index.html">Accueil</a>
+      <a href="../../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../../securite/">Cybersécurité</a>
+      <a href="../../systemes/">Systèmes</a>
+      <a href="../../projets/">Projets</a>
+      <a href="../">Recherche</a>
+      <a href="../../ressources/">Ressources</a>
+
+    </nav>
+
+  </header>
+
+  <main>
+
+    <!-- PRÉSENTATION -->
+
+    <section class="hero">
+
+      <p class="eyebrow">
+        TAKOUBAKOY LAB — EXPÉRIMENTATION 06
+      </p>
+
+      <h1>
+        Network Inspector<br>
+        <span>Analyse des adresses réseau</span>
+      </h1>
+
+      <p class="hero-description">
+        Conception et développement d'un outil web
+        d'analyse syntaxique des URL HTTP et HTTPS,
+        des adresses IPv4 et IPv6 et des composants
+        encodés d'URL.
+      </p>
+
+      <p>
+        Version du module : 0.1.0<br>
+        Date de l'expérimentation :
+        25 décembre 2026.
+      </p>
+
+      <a
+        href="../../network-inspector/"
+        class="primary-link">
+
+        Ouvrir Network Inspector
+        <span aria-hidden="true">→</span>
+
+      </a>
+
+    </section>
+
+    <!-- OBJECTIF -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">OBJECTIF</p>
+
+        <h2>1. Objectif de l'expérimentation</h2>
+
+      </div>
+
+      <p>
+        Cette expérimentation vise à concevoir
+        un outil accessible depuis un navigateur
+        permettant d'étudier la structure des adresses
+        utilisées dans les communications numériques.
+      </p>
+
+      <p>
+        Le projet complète System Diagnostic,
+        premier outil développé par TAKOUBAKOY LAB.
+      </p>
+
+      <p>
+        Alors que System Diagnostic observe
+        l'environnement informatique de l'utilisateur
+        et mesure les performances de sa connexion,
+        Network Inspector analyse les caractéristiques
+        syntaxiques des adresses fournies par l'utilisateur.
+      </p>
+
+      <ul>
+
+        <li>Interpréter les adresses URL HTTP et HTTPS.</li>
+
+        <li>Identifier les protocoles et les ports.</li>
+
+        <li>Décomposer les noms d'hôtes et les chemins.</li>
+
+        <li>Identifier les paramètres et les fragments.</li>
+
+        <li>Reconnaître les adresses IPv4 et IPv6.</li>
+
+        <li>Normaliser les adresses IP reconnues.</li>
+
+        <li>Encoder et décoder des composants d'URL.</li>
+
+        <li>Générer un rapport technique local.</li>
+
+      </ul>
+
+    </section>
+
+    <!-- ENVIRONNEMENT -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">ENVIRONNEMENT</p>
+
+        <h2>2. Configuration technique</h2>
+
+      </div>
+
+      <ul>
+
+        <li>Interface : HTML5 et CSS.</li>
+
+        <li>Logique applicative : JavaScript natif.</li>
+
+        <li>Analyse des adresses web : URL API.</li>
+
+        <li>Analyse des paramètres : URLSearchParams.</li>
+
+        <li>Encodage : encodeURIComponent.</li>
+
+        <li>Décodage : decodeURIComponent.</li>
+
+        <li>Exportation : Blob et URL.createObjectURL.</li>
+
+        <li>Design : système visuel TAKOUBAKOY LAB.</li>
+
+        <li>Hébergement : GitHub Pages.</li>
+
+        <li>Environnement de validation : smartphone Android.</li>
+
+        <li>Navigateur utilisé : Samsung Internet.</li>
+
+      </ul>
+
+      <p>
+        Aucun serveur applicatif supplémentaire
+        ni aucune bibliothèque JavaScript externe
+        ne sont nécessaires au fonctionnement
+        du moteur d'analyse.
+      </p>
+
+    </section>
+
+    <!-- ARCHITECTURE -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">ARCHITECTURE</p>
+
+        <h2>3. Architecture applicative</h2>
+
+      </div>
+
+      <pre><code>NETWORK INSPECTOR
+    |
+    +-- Interface utilisateur
+    |     network-inspector/index.html
+    |
+    +-- Design System
+    |     assets/css/style.css
+    |
+    +-- Navigation générale
+    |     assets/js/main.js
+    |
+    +-- Moteur JavaScript
+          network-inspector.js
+          |
+          +-- URL Inspector
+          |
+          +-- IPv4 Inspector
+          |
+          +-- IPv6 Inspector
+          |
+          +-- URL Encoder / Decoder
+          |
+          +-- Exportation TXT
+          |
+          +-- Réinitialisation</code></pre>
+
+      <h3>3.1 — Interface utilisateur</h3>
+
+      <p>
+        L'interface est divisée en trois modules
+        fonctionnels indépendants et une section
+        consacrée à l'exportation du rapport.
+      </p>
+
+      <p>
+        Les formulaires permettent à l'utilisateur
+        de saisir des informations, de lancer
+        les analyses et de consulter les résultats
+        sans rechargement normal de la page.
+      </p>
+
+      <h3>3.2 — Moteur d'analyse</h3>
+
+      <p>
+        Le moteur JavaScript interprète les saisies,
+        applique les règles de validation,
+        organise les résultats et met à jour
+        l'interface utilisateur.
+      </p>
+
+      <h3>3.3 — Versionnement</h3>
+
+      <p>
+        L'adresse du module JavaScript contient
+        son numéro de version afin de limiter
+        les problèmes liés au cache du navigateur.
+      </p>
+
+      <pre><code>&lt;script
+  src="../assets/js/modules/network-inspector.js?v=0.1.0"
+  defer&gt;
+&lt;/script&gt;</code></pre>
+
+    </section>
+
+    <!-- URL INSPECTOR -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">ANALYSE URL</p>
+
+        <h2>4. URL Inspector</h2>
+
+      </div>
+
+      <p>
+        Ce module analyse les adresses HTTP et HTTPS
+        à partir de leur structure.
+        L'adresse est interprétée avec l'interface URL
+        disponible dans le navigateur.
+      </p>
+
+      <pre><code>https://example.com:8443/recherche?q=linux&amp;lang=fr#resultats
+
+Protocole :
+HTTPS
+
+Nom d'hôte :
+example.com
+
+Port :
+8443
+
+Chemin :
+/recherche
+
+Paramètres :
+q = linux
+lang = fr
+
+Fragment :
+resultats</code></pre>
+
+      <p>
+        Le module affiche la présence ou l'absence
+        d'un fragment sans exposer son contenu
+        dans les résultats présentés.
+      </p>
+
+      <p>
+        Lorsque le port normalisé par le navigateur
+        correspond au port standard du protocole,
+        l'outil affiche 80 pour HTTP ou 443 pour HTTPS.
+      </p>
+
+      <p>
+        La normalisation effectuée par le navigateur
+        peut modifier la représentation initiale
+        du nom d'hôte, du chemin ou du port.
+      </p>
+
+      <p>
+        L'analyse syntaxique ne confirme ni l'existence
+        du domaine, ni la disponibilité du serveur,
+        ni la validité d'un certificat HTTPS.
+      </p>
+
+    </section>
+
+    <!-- IP INSPECTOR -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">ANALYSE IP</p>
+
+        <h2>5. IP Inspector</h2>
+
+      </div>
+
+      <h3>5.1 — Analyse IPv4</h3>
+
+      <p>
+        Le module vérifie qu'une adresse IPv4
+        comprend quatre composantes numériques
+        séparées par des points.
+      </p>
+
+      <p>
+        Chaque composante doit être comprise
+        entre 0 et 255.
+        Les représentations ambiguës contenant
+        des zéros initiaux sont refusées.
+      </p>
+
+      <pre><code>192.168.1.1
+
+Version : IPv4
+Catégorie : Adresse privée IPv4</code></pre>
+
+      <h3>5.2 — Analyse IPv6</h3>
+
+      <p>
+        Le module utilise l'interprétation des adresses
+        IPv6 fournie par le navigateur afin de vérifier
+        leur syntaxe et de produire une représentation
+        normalisée.
+      </p>
+
+      <pre><code>Adresse initiale :
+
+2001:0db8:0000:0000:0000:0000:0000:0001
+
+Adresse normalisée :
+
+2001:db8::1</code></pre>
+
+      <h3>5.3 — Catégories particulières</h3>
+
+      <p>
+        Le moteur reconnaît plusieurs catégories
+        d'adresses selon des règles de classification
+        intégrées au module.
+      </p>
+
+      <ul>
+
+        <li>Adresses privées IPv4.</li>
+
+        <li>Adresses de boucle locale.</li>
+
+        <li>Adresses de liaison locale.</li>
+
+        <li>Adresses locales uniques IPv6.</li>
+
+        <li>Adresses multicast.</li>
+
+        <li>Adresses réservées à la documentation.</li>
+
+        <li>Espace d'adressage partagé IPv4.</li>
+
+        <li>Adresses non spécifiées.</li>
+
+      </ul>
+
+      <p>
+        Cette classification n'est pas exhaustive.
+        Une adresse non reconnue dans ces catégories
+        est présentée sans conclusion définitive
+        sur sa portée réseau.
+      </p>
+
+      <p>
+        Les préfixes CIDR, les numéros de port
+        associés aux adresses IP et les identifiants
+        de zone IPv6 ne sont pas pris en charge
+        dans ce module d'analyse IP.
+      </p>
+
+    </section>
+
+    <!-- ENCODAGE -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">ENCODAGE</p>
+
+        <h2>6. URL Encoder / Decoder</h2>
+
+      </div>
+
+      <p>
+        Ce module transforme une chaîne de caractères
+        en une représentation adaptée à un composant
+        d'URL, puis permet de réaliser l'opération inverse.
+      </p>
+
+      <p>Exemple de texte initial :</p>
+
+      <pre><code>TAKOUBAKOY LAB &amp; Sécurité</code></pre>
+
+      <p>Résultat de l'encodage :</p>
+
+      <pre><code>TAKOUBAKOY%20LAB%20%26%20S%C3%A9curit%C3%A9</code></pre>
+
+      <p>
+        Les espaces, caractères spéciaux
+        et caractères accentués sont représentés
+        par les séquences d'encodage appropriées
+        lorsque cela est nécessaire.
+      </p>
+
+      <p>
+        Le décodage permet de restituer
+        la chaîne initiale pour les séquences valides.
+      </p>
+
+      <p>
+        L'outil travaille sur un composant d'URL.
+        L'encodage d'une URL complète avec ce module
+        peut modifier ses séparateurs et sa structure.
+      </p>
+
+    </section>
+
+    <!-- PROTECTIONS -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">SÉCURITÉ</p>
+
+        <h2>7. Protections et validation des saisies</h2>
+
+      </div>
+
+      <ul>
+
+        <li>Limite de saisie de 4 096 caractères.</li>
+
+        <li>Restriction des URL aux protocoles HTTP et HTTPS.</li>
+
+        <li>Refus des URL contenant des identifiants.</li>
+
+        <li>Validation syntaxique des adresses IP.</li>
+
+        <li>Gestion des chaînes d'encodage invalides.</li>
+
+        <li>Affichage des résultats sous forme de texte.</li>
+
+        <li>Limitation de l'affichage à 50 paramètres d'URL.</li>
+
+        <li>Invalidation des résultats lorsque la saisie est modifiée.</li>
+
+        <li>Réinitialisation générale des champs et résultats.</li>
+
+      </ul>
+
+      <p>
+        Les informations saisies par l'utilisateur
+        sont affichées au moyen de propriétés textuelles
+        du document et ne sont pas interprétées
+        comme du contenu HTML exécutable.
+      </p>
+
+      <p>
+        Le moteur analyse les adresses sans effectuer
+        de requête réseau vers les destinations saisies.
+      </p>
+
+      <p>
+        Ces mécanismes sont intégrés dans le code.
+        Les protections qui n'ont pas encore fait l'objet
+        d'un test spécifique restent à vérifier.
+      </p>
+
+    </section>
+
+    <!-- CONFIDENTIALITÉ -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">CONFIDENTIALITÉ</p>
+
+        <h2>8. Traitement local des données</h2>
+
+      </div>
+
+      <p>
+        Les analyses sont réalisées dans le navigateur.
+        Le module ne met pas en place de stockage
+        persistant des saisies ou des résultats.
+      </p>
+
+      <p>
+        Les informations nécessaires au rapport
+        sont conservées dans l'état temporaire
+        de l'application.
+      </p>
+
+      <p>Le rapport peut contenir :</p>
+
+      <ul>
+
+        <li>Le protocole de l'URL.</li>
+
+        <li>Le nom d'hôte normalisé.</li>
+
+        <li>Le port.</li>
+
+        <li>La longueur du chemin.</li>
+
+        <li>Le nombre de paramètres.</li>
+
+        <li>La présence d'un fragment.</li>
+
+        <li>L'adresse IP normalisée.</li>
+
+        <li>La catégorie d'adresse.</li>
+
+      </ul>
+
+      <p>
+        Les chemins complets, noms et valeurs
+        des paramètres, contenus des fragments
+        et résultats d'encodage ne sont pas exportés.
+      </p>
+
+      <p>
+        Les noms d'hôtes et adresses IP peuvent néanmoins
+        être sensibles. L'utilisateur doit examiner
+        le rapport avant de le partager.
+      </p>
+
+      <pre><code>Fichier généré :
+
+takoubakoy-network-inspector.txt</code></pre>
+
+    </section>
+
+    <!-- TESTS EXPÉRIMENTAUX -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">VALIDATION</p>
+
+        <h2>9. Résultats des tests fonctionnels</h2>
+
+      </div>
+
+      <p>
+        Les tests ont été réalisés sur smartphone
+        le 25 décembre 2026 après publication
+        de Network Inspector v0.1.0.
+      </p>
+
+      <h3>Test 01 — Analyse d'une URL HTTPS</h3>
+
+      <pre><code>https://example.com:8443/recherche?q=linux&amp;lang=fr#resultats</code></pre>
+
+      <p>Résultats observés :</p>
+
+      <ul>
+
+        <li>Protocole : HTTPS.</li>
+
+        <li>Nom d'hôte : example.com.</li>
+
+        <li>Type d'hôte : nom de domaine.</li>
+
+        <li>Port : 8443.</li>
+
+        <li>Chemin : /recherche.</li>
+
+        <li>Nombre de paramètres : 2.</li>
+
+        <li>Fragment : présent.</li>
+
+      </ul>
+
+      <p>
+        Résultat : décomposition syntaxique de l'URL
+        validée pour cet exemple.
+      </p>
+
+      <h3>Test 02 — Analyse d'une adresse IPv4</h3>
+
+      <pre><code>192.168.1.1</code></pre>
+
+      <ul>
+
+        <li>Version : IPv4.</li>
+
+        <li>Catégorie : adresse privée IPv4.</li>
+
+        <li>Adresse normalisée : 192.168.1.1.</li>
+
+      </ul>
+
+      <p>
+        Résultat : reconnaissance et classification
+        de l'adresse IPv4 validées.
+      </p>
+
+      <h3>Test 03 — Analyse et normalisation IPv6</h3>
+
+      <pre><code>2001:0db8:0000:0000:0000:0000:0000:0001</code></pre>
+
+      <p>
+        Adresse obtenue :
+      </p>
+
+      <pre><code>2001:db8::1</code></pre>
+
+      <ul>
+
+        <li>Version : IPv6.</li>
+
+        <li>Catégorie : adresse réservée à la documentation.</li>
+
+      </ul>
+
+      <p>
+        Résultat : reconnaissance et compression
+        de la représentation IPv6 validées.
+      </p>
+
+      <h3>Test 04 — Rejet d'une adresse invalide</h3>
+
+      <pre><code>256.168.1.1</code></pre>
+
+      <p>
+        Le module a refusé la saisie et affiché
+        un message d'erreur indiquant
+        que l'adresse n'était pas reconnue.
+      </p>
+
+      <p>
+        Résultat : contrôle syntaxique
+        et gestion de l'erreur validés.
+      </p>
+
+      <h3>Test 05 — Encodage UTF-8</h3>
+
+      <p>Texte saisi :</p>
+
+      <pre><code>TAKOUBAKOY LAB &amp; Sécurité</code></pre>
+
+      <p>Résultat obtenu :</p>
+
+      <pre><code>TAKOUBAKOY%20LAB%20%26%20S%C3%A9curit%C3%A9</code></pre>
+
+      <p>
+        Résultat : encodage des espaces,
+        caractères spéciaux et caractères accentués validé.
+      </p>
+
+      <h3>Test 06 — Décodage UTF-8</h3>
+
+      <p>
+        La chaîne encodée lors du test précédent
+        a été saisie dans le décodeur.
+      </p>
+
+      <p>Résultat obtenu :</p>
+
+      <pre><code>TAKOUBAKOY LAB &amp; Sécurité</code></pre>
+
+      <p>
+        Résultat : restitution de la chaîne
+        initiale validée.
+      </p>
+
+      <h3>Test 07 — Exportation du rapport</h3>
+
+      <p>
+        Un rapport technique a été généré
+        puis téléchargé après les analyses URL
+        et IPv6.
+      </p>
+
+      <p>
+        Le contenu a été examiné et comportait
+        la version 0.1.0, les métadonnées URL,
+        les informations IPv6 et les limites techniques.
+      </p>
+
+      <p>
+        Les valeurs des paramètres, le chemin complet,
+        le contenu du fragment et les résultats
+        d'encodage étaient absents du rapport.
+      </p>
+
+      <p>
+        Résultat : génération du rapport local
+        et exclusion des composants prévus validées.
+      </p>
+
+    </section>
+
+    <!-- BILAN -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">BILAN</p>
+
+        <h2>10. État de validation</h2>
+
+      </div>
+
+      <div class="project-panel">
+
+        <h3>Sept tests fonctionnels réussis</h3>
+
+        <p>
+          Les scénarios testés couvrent
+          les fonctionnalités principales
+          de Network Inspector v0.1.0.
+        </p>
+
+        <ul>
+
+          <li>Analyse URL : réussie.</li>
+
+          <li>Analyse IPv4 : réussie.</li>
+
+          <li>Analyse IPv6 : réussie.</li>
+
+          <li>Rejet d'adresse IP invalide : réussi.</li>
+
+          <li>Encodage UTF-8 : réussi.</li>
+
+          <li>Décodage UTF-8 : réussi.</li>
+
+          <li>Exportation TXT : réussie.</li>
+
+        </ul>
+
+        <p>
+          L'outil a également été intégré
+          au catalogue des solutions numériques
+          de TAKOUBAKOY LAB.
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- LIMITES -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">ANALYSE</p>
+
+        <h2>11. Limites et perspectives d'évolution</h2>
+
+      </div>
+
+      <p>
+        Network Inspector v0.1.0 est un outil
+        d'analyse syntaxique, et non un scanner réseau.
+      </p>
+
+      <p>
+        Cette première version ne réalise pas :
+      </p>
+
+      <ul>
+
+        <li>De résolution DNS.</li>
+
+        <li>De scan de ports distants.</li>
+
+        <li>De vérification de disponibilité des serveurs.</li>
+
+        <li>D'analyse des certificats TLS.</li>
+
+        <li>De recherche géographique des adresses IP.</li>
+
+        <li>De vérification de la réputation des domaines.</li>
+
+        <li>De calcul des sous-réseaux CIDR.</li>
+
+      </ul>
+
+      <h3>Vérifications complémentaires prévues</h3>
+
+      <ul>
+
+        <li>Validation sur les navigateurs de bureau.</li>
+
+        <li>Vérification des URL contenant des identifiants.</li>
+
+        <li>Tests des protocoles non autorisés.</li>
+
+        <li>Tests des séquences d'encodage invalides.</li>
+
+        <li>Tests de réinitialisation complète.</li>
+
+        <li>Vérification des limites de saisie.</li>
+
+        <li>Audit de l'interface et de son accessibilité.</li>
+
+        <li>Vérification indépendante des échanges réseau.</li>
+
+      </ul>
+
+      <h3>Perspectives fonctionnelles</h3>
+
+      <p>
+        Les futures versions pourront étudier
+        le calcul des sous-réseaux IPv4,
+        la représentation binaire et hexadécimale
+        des adresses IP et l'analyse approfondie
+        des composants d'URL.
+      </p>
+
+      <p>
+        Ces évolutions seront envisagées
+        après validation de leur architecture
+        et de leurs implications en matière
+        de confidentialité et de sécurité.
+      </p>
+
+    </section>
+
+    <!-- CONCLUSION -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">CONCLUSION</p>
+
+        <h2>12. Conclusion technique</h2>
+
+      </div>
+
+      <p>
+        L'expérimentation 06 aboutit au développement
+        du deuxième outil numérique de TAKOUBAKOY LAB.
+      </p>
+
+      <p>
+        Network Inspector permet d'étudier
+        la structure des URL, d'analyser les adresses
+        IPv4 et IPv6, de transformer les composants
+        d'URL et de générer un rapport local.
+      </p>
+
+      <p>
+        Les sept tests réalisés confirment
+        le fonctionnement des principales
+        fonctionnalités dans l'environnement
+        mobile utilisé pour l'expérimentation.
+      </p>
+
+      <p>
+        Le développement de Network Inspector
+        contribue à la constitution d'un catalogue
+        de solutions numériques indépendantes
+        et à la maîtrise progressive
+        des technologies web et réseau.
+      </p>
+
+      <div class="project-panel">
+
+        <h3>Network Inspector</h3>
+
+        <p>
+          Version 0.1.0 disponible publiquement.
+          Fonctionnalités principales validées sur mobile.
+        </p>
+
+        <a
+          href="../../network-inspector/"
+          class="primary-link">
+
+          Ouvrir Network Inspector
+          <span aria-hidden="true">→</span>
+
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- NAVIGATION -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">NAVIGATION</p>
+
+        <h2>Autres travaux du laboratoire</h2>
+
+      </div>
+
+      <p>
+
+        <a href="../" class="primary-link">
+          Retour à la recherche →
+        </a>
+
+      </p>
+
+      <p>
+
+        <a
+          href="diagnostic-systeme.html"
+          class="primary-link">
+
+          Expérimentation 01 — System Diagnostic →
+
+        </a>
+
+      </p>
+
+      <p>
+
+        <a
+          href="laboratoire-reseau-docker.html"
+          class="primary-link">
+
+          Expérimentation 03 — Laboratoire réseau Docker →
+
+        </a>
+
+      </p>
+
+      <p>
+
+        <a
+          href="../../outils-solutions/#catalogue-outils"
+          class="primary-link">
+
+          Catalogue des outils numériques →
+
+        </a>
+
+      </p>
+
+    </section>
+
+  </main>
+
+  <!-- PIED DE PAGE -->
+
+  <footer class="site-footer">
+
+    <p class="footer-brand">
+      TAKOUBAKOY LAB
+    </p>
+
+    <p class="footer-tagline">
+      Digital Independence
+    </p>
+
+    <nav
+      class="footer-nav"
+      aria-label="Navigation de pied de page">
+
+      <a href="../../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../../securite/">Cybersécurité</a>
+      <a href="../../systemes/">Systèmes</a>
+      <a href="../../projets/">Projets</a>
+      <a href="../">Recherche</a>
+      <a href="../../ressources/">Ressources</a>
+
+    </nav>
+
+    <p class="footer-copy">
+      © 2026 TAKOUBAKOY LAB — Tous droits réservés.
+    </p>
+
+  </footer>
+
+</body>
+</html>
