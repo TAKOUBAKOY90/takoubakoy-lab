@@ -9,7 +9,6 @@
   <title>System Diagnostic — TAKOUBAKOY LAB</title>
 
   <meta name="description" content="Tableau de bord de diagnostic informatique : navigateur, processeur, mémoire, affichage, GPU, connexion réseau et mesures de performances.">
-
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
 
@@ -33,7 +32,7 @@
     /* ========================================
        TAKOUBAKOY LAB
        SYSTEM DIAGNOSTIC DASHBOARD
-       Interface 1.8.0
+       Interface 1.8.1
     ======================================== */
 
     .diagnostic-page [hidden] {
@@ -252,7 +251,7 @@
       margin-bottom: 0;
     }
 
-    /* STATISTIQUES RÉSEAU */
+    /* STATISTIQUES */
 
     .network-dashboard {
       min-width: 0;
@@ -446,7 +445,6 @@
       .network-history-grid {
         grid-template-columns: 1fr;
       }
-
     }
 
     /* SMARTPHONES */
@@ -507,7 +505,6 @@
       .network-test-result strong {
         font-size: 1.6rem;
       }
-
     }
 
   </style>
@@ -515,7 +512,10 @@
   <!-- JAVASCRIPT TAKOUBAKOY LAB -->
 
   <script src="../assets/js/modules/browser-info.js" defer></script>
-  <script src="../assets/js/modules/system-diagnostic.js" defer></script>
+
+  <!-- Révision versionnée du module de diagnostic -->
+  <script src="../assets/js/modules/system-diagnostic.js?v=1.8.0" defer></script>
+
   <script src="../assets/js/main.js" defer></script>
 
 </head>
@@ -665,12 +665,8 @@
 
           <p>Processeurs logiques exposés</p>
 
-          <strong
-            id="diag-cores"
-            class="system-value">
-
+          <strong id="diag-cores" class="system-value">
             En attente
-
           </strong>
 
         </article>
@@ -681,12 +677,8 @@
 
           <p>Valeur exposée par le navigateur</p>
 
-          <strong
-            id="diag-memory"
-            class="system-value">
-
+          <strong id="diag-memory" class="system-value">
             En attente
-
           </strong>
 
         </article>
@@ -825,9 +817,7 @@
       id="test-debit">
 
       <div class="section-heading">
-
         <h2>Test de débit Internet</h2>
-
       </div>
 
       <div class="diagnostic-panel speed-test-panel">
@@ -884,12 +874,8 @@
 
           <h4>Évaluation indicative du débit</h4>
 
-          <p
-            id="diag-speed-quality"
-            aria-live="polite">
-
+          <p id="diag-speed-quality" aria-live="polite">
             En attente d'un test.
-
           </p>
 
         </div>
@@ -1109,16 +1095,14 @@
 
     </section>
 
-    <!-- CONFIDENTIALITÉ ET LIMITES -->
+    <!-- CONFIDENTIALITÉ -->
 
     <section
       class="diagnostic-section"
       id="confidentialite">
 
       <div class="section-heading">
-
         <h2>Informations &amp; limites techniques</h2>
-
       </div>
 
       <div class="diagnostic-note">
