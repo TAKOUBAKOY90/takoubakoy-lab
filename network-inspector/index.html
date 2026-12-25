@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Network Inspector — TAKOUBAKOY LAB</title>
+
+  <meta name="description" content="Analysez les URL HTTP et HTTPS, les adresses IPv4 et IPv6, les noms d'hôtes, les ports et les paramètres d'URL directement depuis votre navigateur.">
+
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#080b12">
+
+  <link rel="canonical" href="https://takoubakoy90.github.io/takoubakoy-lab/network-inspector/">
+
+  <!-- OPEN GRAPH -->
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Network Inspector — TAKOUBAKOY LAB">
+  <meta property="og:description" content="Un outil local d'analyse syntaxique des adresses réseau et des composants d'URL.">
+  <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/network-inspector/">
+  <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="TAKOUBAKOY LAB">
+
+  <link rel="icon" type="image/svg+xml" href="../assets/images/favicon.svg">
+  <link rel="stylesheet" href="../assets/css/style.css">
+
+  <style>
+
+    /* ========================================
+       TAKOUBAKOY LAB
+       NETWORK INSPECTOR
+       Interface 0.1.0
+    ======================================== */
+
+    .inspector-page [hidden] {
+      display: none !important;
+    }
+
+    /* PRÉSENTATION */
+
+    .inspector-hero {
+      max-width: var(--content-width);
+      margin: 0 auto;
+      padding: 75px 24px 40px;
+    }
+
+    .inspector-hero h1 {
+      margin-bottom: 20px;
+      font-size: clamp(2.4rem, 6vw, 4.5rem);
+      line-height: 1.08;
+      letter-spacing: -0.045em;
+    }
+
+    .inspector-hero h1 span {
+      color: var(--accent-blue);
+    }
+
+    .inspector-section {
+      max-width: var(--content-width);
+      margin: 0 auto;
+      padding: 36px 24px;
+      scroll-margin-top: 24px;
+    }
+
+    .inspector-version {
+      margin-top: 18px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* NAVIGATION INTERNE */
+
+    .inspector-navigation {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .inspector-navigation a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 12px 18px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      text-decoration: none;
+      font-size: 0.9rem;
+      transition: border-color 0.2s ease;
+    }
+
+    .inspector-navigation a:hover {
+      border-color: var(--accent-blue);
+    }
+
+    /* PANNEAUX */
+
+    .inspector-panel {
+      min-width: 0;
+      padding: 28px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    .inspector-panel h3 {
+      margin-bottom: 18px;
+      font-size: 1.2rem;
+    }
+
+    .inspector-panel p {
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    /* FORMULAIRES */
+
+    .inspector-form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .inspector-form label {
+      color: var(--text-main);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .inspector-page input,
+    .inspector-page textarea {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+      padding: 15px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      background: var(--bg-secondary, #0c1522);
+      color: var(--text-main);
+      font: inherit;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .inspector-page input {
+      min-height: 50px;
+    }
+
+    .inspector-page textarea {
+      min-height: 130px;
+      resize: vertical;
+    }
+
+    .inspector-page input::placeholder,
+    .inspector-page textarea::placeholder {
+      color: var(--text-muted);
+      opacity: 0.75;
+    }
+
+    .inspector-page textarea[readonly] {
+      background: var(--bg-secondary, #0c1522);
+    }
+
+    .inspector-page input:focus,
+    .inspector-page textarea:focus {
+      border-color: var(--accent-blue);
+    }
+
+    .inspector-page button {
+      font: inherit;
+      min-height: 44px;
+      cursor: pointer;
+    }
+
+    .inspector-page button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .inspector-page button:disabled:hover {
+      background: rgba(59, 150, 255, 0.09);
+      color: var(--text-main);
+    }
+
+    .inspector-page input:focus-visible,
+    .inspector-page textarea:focus-visible,
+    .inspector-page button:focus-visible,
+    .inspector-page a:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 4px;
+    }
+
+    .inspector-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .inspector-help {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+
+    .inspector-status {
+      margin-top: 20px;
+      margin-bottom: 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    /* RÉSULTATS */
+
+    .inspector-results {
+      margin-top: 26px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .inspector-results h3 {
+      margin-bottom: 20px;
+    }
+
+    .inspector-result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 0;
+    }
+
+    .inspector-result {
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      background: var(--bg-secondary, #0c1522);
+    }
+
+    .inspector-result dt {
+      margin-bottom: 8px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    .inspector-result dd {
+      margin: 0;
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .inspector-result-highlight dd {
+      color: var(--accent-blue);
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .inspector-result-wide {
+      grid-column: 1 / -1;
+    }
+
+    /* PARAMÈTRES D'URL */
+
+    .inspector-parameters {
+      margin-top: 24px;
+    }
+
+    .inspector-parameters h4 {
+      margin-bottom: 14px;
+      font-size: 1rem;
+    }
+
+    .inspector-parameter-list {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .inspector-parameter-list li {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-secondary, #0c1522);
+      color: var(--text-main);
+      font-family: monospace;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    /* RAPPORT */
+
+    .inspector-reset {
+      border-color: var(--accent-red);
+      background: rgba(255, 83, 100, 0.06);
+    }
+
+    /* INFORMATIONS ET LIMITES */
+
+    .inspector-note {
+      padding: 24px;
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 8px;
+      background: var(--bg-card);
+    }
+
+    .inspector-note h3 {
+      margin-bottom: 14px;
+    }
+
+    .inspector-note p {
+      color: var(--text-muted);
+    }
+
+    .inspector-note p + p {
+      margin-top: 16px;
+    }
+
+    .inspector-note .primary-link {
+      margin-top: 22px;
+    }
+
+    /* SMARTPHONES */
+
+    @media (max-width: 600px) {
+
+      .inspector-hero {
+        padding: 50px 20px 30px;
+      }
+
+      .inspector-hero h1 {
+        font-size: clamp(2rem, 9vw, 2.5rem);
+      }
+
+      .inspector-section {
+        padding: 26px 20px;
+      }
+
+      .inspector-panel,
+      .inspector-note {
+        padding: 22px;
+      }
+
+      .inspector-result-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .inspector-result-wide {
+        grid-column: auto;
+      }
+
+      .inspector-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .inspector-actions button {
+        justify-content: center;
+        width: 100%;
+      }
+
+      .inspector-navigation {
+        gap: 8px;
+      }
+
+      .inspector-navigation a {
+        padding: 10px 12px;
+        font-size: 0.85rem;
+      }
+
+      .inspector-page input,
+      .inspector-page textarea {
+        padding: 12px;
+      }
+
+    }
+
+  </style>
+
+  <!-- JAVASCRIPT TAKOUBAKOY LAB -->
+
+  <script src="../assets/js/modules/network-inspector.js?v=0.1.0" defer></script>
+  <script src="../assets/js/main.js" defer></script>
+
+</head>
+
+<body>
+
+  <!-- EN-TÊTE -->
+
+  <header class="site-header">
+
+    <a
+      href="../index.html"
+      class="brand"
+      aria-label="TAKOUBAKOY LAB — Accueil">
+
+      <img
+        src="../assets/images/takoubakoy-lab-logo.svg"
+        alt="TAKOUBAKOY LAB — Digital Independence"
+        class="brand-logo">
+
+    </a>
+
+    <button
+      type="button"
+      class="menu-toggle"
+      aria-label="Ouvrir le menu"
+      aria-expanded="false"
+      aria-controls="main-navigation">
+
+      <span class="menu-icon" aria-hidden="true"></span>
+
+    </button>
+
+    <nav
+      class="main-nav"
+      id="main-navigation"
+      aria-label="Navigation principale">
+
+      <a href="../index.html">Accueil</a>
+      <a href="../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../securite/">Cybersécurité</a>
+      <a href="../systemes/">Systèmes</a>
+      <a href="../projets/">Projets</a>
+      <a href="../laboratoire/">Recherche</a>
+      <a href="../ressources/">Ressources</a>
+
+    </nav>
+
+  </header>
+
+  <main
+    id="network-inspector"
+    class="inspector-page">
+
+    <!-- PRÉSENTATION -->
+
+    <section class="inspector-hero">
+
+      <p class="eyebrow">
+        OUTIL D'ANALYSE RÉSEAU
+      </p>
+
+      <h1>Network <span>Inspector</span></h1>
+
+      <p class="hero-description">
+        Analysez la structure des adresses web,
+        identifiez les caractéristiques des adresses IP
+        et explorez les composants des URL
+        directement dans votre navigateur.
+      </p>
+
+      <nav
+        class="inspector-navigation"
+        aria-label="Modules de Network Inspector">
+
+        <a href="#url-inspector">Analyse URL</a>
+
+        <a href="#ip-inspector">Analyse IP</a>
+
+        <a href="#url-codec">Encodage</a>
+
+        <a href="#inspector-report">Rapport</a>
+
+      </nav>
+
+      <p class="inspector-version">
+
+        Version du module :
+        <span id="ni-version">En attente</span>
+
+      </p>
+
+      <noscript>
+
+        <p class="report-note">
+          JavaScript doit être activé pour utiliser
+          les fonctionnalités de Network Inspector.
+        </p>
+
+      </noscript>
+
+    </section>
+
+    <!-- URL INSPECTOR -->
+
+    <section
+      class="inspector-section"
+      id="url-inspector">
+
+      <div class="section-heading">
+
+        <h2>URL Inspector</h2>
+
+        <p>
+          Analysez le protocole, le nom d'hôte,
+          le port, le chemin et les paramètres
+          d'une adresse HTTP ou HTTPS.
+        </p>
+
+      </div>
+
+      <div class="inspector-panel">
+
+        <form
+          id="ni-url-form"
+          class="inspector-form"
+          autocomplete="off">
+
+          <label for="ni-url-input">
+            Adresse URL
+          </label>
+
+          <input
+            type="text"
+            inputmode="url"
+            id="ni-url-input"
+            placeholder="https://example.com/page?q=test"
+            maxlength="4096"
+            autocapitalize="none"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="ni-url-help"
+            required>
+
+          <p
+            class="inspector-help"
+            id="ni-url-help">
+
+            Saisissez une adresse complète commençant
+            par http:// ou https://.
+            Évitez les URL contenant des données confidentielles.
+
+          </p>
+
+          <div class="inspector-actions">
+
+            <button
+              type="submit"
+              class="primary-link">
+
+              Analyser l'URL
+              <span aria-hidden="true">→</span>
+
+            </button>
+
+          </div>
+
+        </form>
+
+        <p
+          id="ni-url-status"
+          class="inspector-status"
+          role="status">
+
+          En attente d'une adresse URL.
+
+        </p>
+
+        <!-- RÉSULTATS URL -->
+
+        <div
+          id="ni-url-results"
+          class="inspector-results"
+          hidden>
+
+          <h3>Résultats de l'analyse</h3>
+
+          <dl class="inspector-result-grid">
+
+            <div class="inspector-result inspector-result-highlight">
+
+              <dt>Protocole</dt>
+
+              <dd id="ni-url-protocol">
+                Non disponible
+              </dd>
+
+            </div>
+
+            <div class="inspector-result">
+
+              <dt>Port normalisé</dt>
+
+              <dd id="ni-url-port">
+                Non disponible
+              </dd>
+
+            </div>
+
+            <div class="inspector-result inspector-result-wide">
+
+              <dt>Nom d'hôte normalisé</dt>
+
+              <dd id="ni-url-host">
+                Non disponible
+              </dd>
+
+            </div>
+
+            <div class="inspector-result inspector-result-wide">
+
+              <dt>Type d'hôte</dt>
+
+              <dd id="ni-url-host-type">
+                Non disponible
+              </dd>
+
+            </div>
+
+            <div class="inspector-result inspector-result-wide">
+
+              <dt>Chemin de l'URL</dt>
+
+              <dd id="ni-url-path">
+                Non disponible
+              </dd>
+
+            </div>
+
+            <div class="inspector-result">
+
+              <dt>Nombre de paramètres</dt>
+
+              <dd id="ni-url-query-count">
+                Non disponible
+              </dd>
+
+            </div>
+
+            <div class="inspector-result">
+
+              <dt>Fragment</dt>
+
+              <dd id="ni-url-fragment">
+                Non disponible
+              </dd>
+
+            </div>
+
+          </dl>
+
+          <div class="inspector-parameters">
+
+            <h4>Paramètres détectés</h4>
+
+            <ul
+              id="ni-url-parameters"
+              class="inspector-parameter-list">
+
+            </ul>
+
+            <p class="inspector-help">
+
+              Les valeurs sont affichées localement.
+              Elles ne sont pas incluses dans le rapport exporté.
+
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- IP INSPECTOR -->
+
+    <section
+      class="inspector-section"
+      id="ip-inspector">
+
+      <div class="section-heading">
+
+        <h2>IP Inspector</h2>
+
+        <p>
+          Vérifiez la syntaxe d'une adresse IPv4 ou IPv6
+          et identifiez certaines catégories d'adresses réseau.
+        </p>
+
+      </div>
+
+      <div class="inspector-panel">
+
+        <form
+          id="ni-ip-form"
+          class="inspector-form"
+          autocomplete="off">
+
+          <label for="ni-ip-input">
+            Adresse IP
+          </label>
+
+          <input
+            type="text"
+            id="ni-ip-input"
+            placeholder="192.168.1.1 ou 2001:db8::1"
+            maxlength="4096"
+            autocapitalize="none"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="ni-ip-help"
+            required>
+
+          <p
+            id="ni-ip-help"
+            class="inspector-help">
+
+            Saisissez une adresse IP sans port,
+            sans préfixe CIDR et sans identifiant de zone.
+
+          </p>
+
+          <div class="inspector-actions">
+
+            <button
+              type="submit"
+              class="primary-link">
+
+              Analyser l'adresse IP
+              <span aria-hidden="true">→</span>
+
+            </button>
+
+          </div>
+
+        </form>
+
+        <p
+          id="ni-ip-status"
+          class="inspector-status"
+          role="status">
+
+          En attente d'une adresse IP.
+
+        </p>
+
+        <!-- RÉSULTATS IP -->
+
+        <div
+          id="ni-ip-results"
+          class="inspector-results"
+          hidden>
+
+          <h3>Résultats de l'analyse</h3>
+
+          <dl class="inspector-result-grid">
+
+            <div class="inspector-result inspector-result-highlight">
+
+              <dt>Version IP</dt>
+
+              <dd id="ni-ip-version">
+                Non disponible
+              </dd>
+
+            </div>
+
+            <div class="inspector-result">
+
+              <dt>Catégorie d'adresse</dt>
+
+              <dd id="ni-ip-scope">
+                Non disponible
+              </dd>
+
+            </div>
+
+            <div class="inspector-result inspector-result-wide">
+
+              <dt>Adresse normalisée</dt>
+
+              <dd id="ni-ip-normalized">
+                Non disponible
+              </dd>
+
+            </div>
+
+          </dl>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- URL ENCODER / DECODER -->
+
+    <section
+      class="inspector-section"
+      id="url-codec">
+
+      <div class="section-heading">
+
+        <h2>URL Encoder / Decoder</h2>
+
+        <p>
+          Encodez et décodez les caractères utilisés
+          dans les composants d'une URL.
+        </p>
+
+      </div>
+
+      <div class="inspector-panel">
+
+        <form
+          id="ni-codec-form"
+          class="inspector-form"
+          autocomplete="off">
+
+          <label for="ni-codec-input">
+            Texte à traiter
+          </label>
+
+          <textarea
+            id="ni-codec-input"
+            placeholder="Saisissez un texte ou une chaîne encodée..."
+            maxlength="4096"
+            autocapitalize="none"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="ni-codec-help"
+            required></textarea>
+
+          <p
+            id="ni-codec-help"
+            class="inspector-help">
+
+            L'encodage concerne un composant d'URL,
+            par exemple une valeur de paramètre.
+            Il ne préserve pas la structure d'une URL complète.
+
+          </p>
+
+          <div class="inspector-actions">
+
+            <button
+              type="submit"
+              class="primary-link">
+
+              Encoder
+
+            </button>
+
+            <button
+              type="button"
+              id="ni-codec-decode"
+              class="primary-link">
+
+              Décoder
+
+            </button>
+
+          </div>
+
+          <label for="ni-codec-output">
+            Résultat
+          </label>
+
+          <textarea
+            id="ni-codec-output"
+            placeholder="Le résultat apparaîtra ici."
+            spellcheck="false"
+            readonly></textarea>
+
+        </form>
+
+        <p
+          id="ni-codec-status"
+          class="inspector-status"
+          role="status">
+
+          En attente d'une chaîne à traiter.
+
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- RAPPORT TECHNIQUE -->
+
+    <section
+      class="inspector-section"
+      id="inspector-report">
+
+      <div class="section-heading">
+
+        <h2>Rapport technique</h2>
+
+        <p>
+          Exportez les résultats des analyses URL et IP
+          dans un fichier texte généré localement.
+        </p>
+
+      </div>
+
+      <div class="inspector-panel">
+
+        <p>
+
+          Le rapport contient les informations principales
+          des analyses réalisées.
+          Les chemins d'URL, paramètres, fragments et résultats
+          d'encodage ne sont pas inclus dans le fichier.
+
+        </p>
+
+        <p class="inspector-help">
+
+          Effectuez au moins une analyse URL ou IP
+          pour activer le téléchargement.
+
+        </p>
+
+        <div class="inspector-actions">
+
+          <button
+            type="button"
+            id="ni-export"
+            class="primary-link"
+            disabled>
+
+            Télécharger le rapport
+            <span aria-hidden="true">↓</span>
+
+          </button>
+
+          <button
+            type="button"
+            id="ni-reset"
+            class="primary-link inspector-reset">
+
+            Effacer toutes les analyses
+
+          </button>
+
+        </div>
+
+        <p class="inspector-help">
+
+          Le fichier peut contenir des noms d'hôtes
+          et des adresses IP.
+          Vérifiez son contenu avant de le partager.
+
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- CONFIDENTIALITÉ ET LIMITES -->
+
+    <section
+      class="inspector-section"
+      id="inspector-privacy">
+
+      <div class="section-heading">
+
+        <h2>Informations &amp; limites techniques</h2>
+
+      </div>
+
+      <div class="inspector-note">
+
+        <h3>Analyse locale des adresses</h3>
+
+        <p>
+          Network Inspector analyse la structure
+          des informations saisies directement
+          dans votre navigateur.
+        </p>
+
+        <p>
+          Le module ne transmet pas les adresses saisies
+          à un service distant et ne réalise pas
+          de requête réseau vers ces adresses.
+        </p>
+
+        <p>
+          La reconnaissance d'un protocole HTTPS
+          ne garantit ni la validité d'un certificat,
+          ni la fiabilité du site concerné.
+        </p>
+
+        <p>
+          L'analyse d'un nom de domaine ou d'une adresse IP
+          ne confirme pas son existence, son accessibilité,
+          sa localisation ou sa sécurité.
+        </p>
+
+        <p>
+          Le module ne conserve pas d'historique persistant.
+          Les données saisies peuvent être effacées
+          à l'aide de la commande de réinitialisation.
+        </p>
+
+        <p>
+          Pour consulter les informations de votre appareil
+          ou mesurer les performances de votre connexion,
+          utilisez System Diagnostic.
+        </p>
+
+        <a
+          href="../diagnostic/"
+          class="primary-link">
+
+          Ouvrir System Diagnostic
+          <span aria-hidden="true">→</span>
+
+        </a>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- PIED DE PAGE -->
+
+  <footer class="site-footer">
+
+    <p class="footer-brand">TAKOUBAKOY LAB</p>
+
+    <p class="footer-tagline">
+      Digital Independence
+    </p>
+
+    <nav
+      class="footer-nav"
+      aria-label="Navigation de pied de page">
+
+      <a href="../outils-solutions/">IA &amp; Solutions</a>
+      <a href="../securite/">Cybersécurité</a>
+      <a href="../systemes/">Systèmes</a>
+      <a href="../projets/">Projets</a>
+      <a href="../laboratoire/">Recherche</a>
+      <a href="../ressources/">Ressources</a>
+
+    </nav>
+
+    <p class="footer-copy">
+      © 2026 TAKOUBAKOY LAB — Tous droits réservés.
+    </p>
+
+  </footer>
+
+</body>
+</html>
