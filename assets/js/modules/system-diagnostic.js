@@ -1,8 +1,8 @@
 /* ========================================
    TAKOUBAKOY LAB — System Diagnostic
    Module : Diagnostic environnement
-   Version : 1.7.2
-   Network Test Hardening
+   Version : 1.8.0
+   Responsive Network Dashboard
 ======================================== */
 
 (() => {
@@ -14,7 +14,7 @@
 
     if (typeof getInfo !== "function") return;
 
-    const VERSION = "1.7.2";
+    const VERSION = "1.8.0";
 
     const HISTORY_KEY = "takoubakoy_speed_history";
     const LATENCY_HISTORY_KEY = "takoubakoy_latency_history";
@@ -26,6 +26,7 @@
     const SPEED_TIMEOUT = 20000;
 
     let activeNetworkTest = false;
+    let chartFrame = null;
 
     /* ========================================
        UTILITAIRES
@@ -55,7 +56,20 @@
       return String(value);
     };
 
+    const formatNumber = (value, digits = 2) => {
+
+      if (!Number.isFinite(value)) {
+        return "Non disponible";
+      }
+
+      return value.toLocaleString("fr-FR", {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+    };
+
     const formatBoolean = value => {
+
       if (typeof value !== "boolean") {
         return "Non disponible";
       }
@@ -94,12 +108,44 @@
       return "Navigateur non identifié";
     };
 
+    const getNetworkType = type => {
+
+      const types = {
+        bluetooth: "Bluetooth",
+        cellular: "Réseau mobile",
+        ethernet: "Ethernet",
+        wifi: "Wi-Fi",
+        wimax: "WiMAX",
+        none: "Aucune connexion",
+        other: "Autre connexion",
+        unknown: "Non déterminé"
+      };
+
+      if (!type) return "Non disponible";
+
+      return Object.prototype.hasOwnProperty.call(
+        types,
+        type
+      )
+        ? types[type]
+        : String(type);
+    };
+
+    const getNetworkProfile = profile => {
+
+      if (!profile) return "Non disponible";
+
+      return String(profile).toUpperCase();
+    };
+
     /* ========================================
        GESTION DES HISTORIQUES
     ======================================== */
 
     const readHistory = (key, validator) => {
+
       try {
+
         const stored = localStorage.getItem(key);
 
         const history = stored
@@ -115,11 +161,13 @@
           .slice(0, MAX_HISTORY);
 
       } catch (error) {
+
         return [];
       }
     };
 
     const readSpeedHistory = () => {
+
       return readHistory(
         HISTORY_KEY,
         item =>
@@ -134,6 +182,7 @@
     };
 
     const readLatencyHistory = () => {
+
       return readHistory(
         LATENCY_HISTORY_KEY,
         item =>
@@ -144,51 +193,47 @@
       );
     };
 
-    const saveSpeedHistory = (speed, bytes) => {
-      try {
-        const history = readSpeedHistory();
+    const saveHistory = (key, history, entry) => {
 
-        history.unshift({
-          speed,
-          bytes,
-          date: new Date().toISOString()
-        });
+      try {
+
+        const entries = [
+          {
+            ...entry,
+            date: new Date().toISOString()
+          },
+          ...history
+        ].slice(0, MAX_HISTORY);
 
         localStorage.setItem(
-          HISTORY_KEY,
-          JSON.stringify(
-            history.slice(0, MAX_HISTORY)
-          )
+          key,
+          JSON.stringify(entries)
         );
 
         return true;
 
       } catch (error) {
+
         return false;
       }
     };
 
+    const saveSpeedHistory = (speed, bytes) => {
+
+      return saveHistory(
+        HISTORY_KEY,
+        readSpeedHistory(),
+        { speed, bytes }
+      );
+    };
+
     const saveLatencyHistory = latency => {
-      try {
-        const history = readLatencyHistory();
 
-        history.unshift({
-          latency,
-          date: new Date().toISOString()
-        });
-
-        localStorage.setItem(
-          LATENCY_HISTORY_KEY,
-          JSON.stringify(
-            history.slice(0, MAX_HISTORY)
-          )
-        );
-
-        return true;
-
-      } catch (error) {
-        return false;
-      }
+      return saveHistory(
+        LATENCY_HISTORY_KEY,
+        readLatencyHistory(),
+        { latency }
+      );
     };
 
     /* ========================================
@@ -225,7 +270,7 @@
 
       setValue(
         "diag-memory",
-        typeof info.memory === "number"
+        Number.isFinite(info.memory)
           ? `${info.memory} Go (estimation)`
           : formatValue(info.memory)
       );
@@ -241,7 +286,7 @@
       setValue(
         "diag-pixel-ratio",
         Number.isFinite(screen.pixelRatio)
-          ? `${screen.pixelRatio}x`
+          ? `${formatNumber(screen.pixelRatio, 2)}×`
           : "Non disponible"
       );
 
@@ -252,25 +297,25 @@
 
       setValue(
         "diag-network-type",
-        network.type || "Non disponible"
+        getNetworkType(network.type)
       );
 
       setValue(
         "diag-network-profile",
-        network.effectiveType || "Non disponible"
+        getNetworkProfile(network.effectiveType)
       );
 
       setValue(
         "diag-network-downlink",
         Number.isFinite(network.downlink)
-          ? `${network.downlink} Mbit/s (estimation)`
+          ? `${formatNumber(network.downlink, 1)} Mbit/s (estimation)`
           : "Non disponible"
       );
 
       setValue(
         "diag-network-rtt",
         Number.isFinite(network.rtt)
-          ? `${network.rtt} ms (estimation)`
+          ? `${network.rtt} ms (estimation du navigateur)`
           : "Non disponible"
       );
 
@@ -307,7 +352,94 @@
     };
 
     /* ========================================
-       GRAPHIQUES CANVAS
+       CALCUL DES STATISTIQUES
+    ======================================== */
+
+    const calculateStatistics = values => {
+
+      if (!values.length) return null;
+
+      return {
+        latest: values[0],
+
+        minimum: Math.min(...values),
+
+        maximum: Math.max(...values),
+
+        average: values.reduce(
+          (sum, value) => sum + value,
+          0
+        ) / values.length
+      };
+    };
+
+    const renderStatistics = () => {
+
+      const speedStats = calculateStatistics(
+        readSpeedHistory().map(
+          item => item.speed
+        )
+      );
+
+      const latencyStats = calculateStatistics(
+        readLatencyHistory().map(
+          item => item.latency
+        )
+      );
+
+      setValue(
+        "diag-speed-latest",
+        speedStats
+          ? `${formatNumber(speedStats.latest)} Mbit/s`
+          : "Non disponible"
+      );
+
+      setValue(
+        "diag-speed-average",
+        speedStats
+          ? `${formatNumber(speedStats.average)} Mbit/s`
+          : "Non disponible"
+      );
+
+      setValue(
+        "diag-speed-best",
+        speedStats
+          ? `${formatNumber(speedStats.maximum)} Mbit/s`
+          : "Non disponible"
+      );
+
+      setValue(
+        "diag-latency-min",
+        latencyStats
+          ? `${formatNumber(latencyStats.minimum, 1)} ms`
+          : "Non disponible"
+      );
+
+      setValue(
+        "diag-latency-average",
+        latencyStats
+          ? `${formatNumber(latencyStats.average, 1)} ms`
+          : "Non disponible"
+      );
+
+      setValue(
+        "diag-latency-max",
+        latencyStats
+          ? `${formatNumber(latencyStats.maximum, 1)} ms`
+          : "Non disponible"
+      );
+
+      const latencyDetails = getElement(
+        "diag-latency-details"
+      );
+
+      if (latencyDetails) {
+        latencyDetails.hidden = false;
+      }
+    };
+
+    /* ========================================
+       GRAPHIQUES RESPONSIVE
     ======================================== */
 
     const drawChart = (
@@ -321,102 +453,232 @@
 
       if (!canvas) return;
 
+      const description = values.length
+        ? values.map(
+            (value, index) =>
+              `Test ${index + 1} : ` +
+              `${formatNumber(value, 1)} ${unit}`
+          ).join(" ; ")
+        : "Aucune mesure disponible";
+
+      canvas.setAttribute(
+        "aria-label",
+        description
+      );
+
+      const width = Math.floor(
+        canvas.getBoundingClientRect().width
+      );
+
+      if (width < 100) return;
+
+      const height = 220;
+
+      const ratio = Math.min(
+        Math.max(window.devicePixelRatio || 1, 1),
+        3
+      );
+
+      canvas.style.height = `${height}px`;
+
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+
       const context = canvas.getContext("2d");
 
       if (!context) return;
 
-      const width = canvas.width;
-      const height = canvas.height;
+      context.setTransform(
+        canvas.width / width,
+        0,
+        0,
+        canvas.height / height,
+        0,
+        0
+      );
 
-      const padding = 42;
-      const rightPadding = 100;
+      context.clearRect(
+        0,
+        0,
+        width,
+        height
+      );
 
-      context.clearRect(0, 0, width, height);
+      const left = 44;
+      const right = 18;
+      const top = 38;
+      const bottom = 38;
 
-      context.font = "13px Arial";
+      const plotWidth =
+        width - left - right;
+
+      const plotHeight =
+        height - top - bottom;
+
+      const baseline =
+        height - bottom;
+
+      context.font = "12px Arial";
       context.fillStyle = "#a3afc2";
+
+      context.textAlign = "left";
+
+      context.fillText(
+        unit,
+        5,
+        15
+      );
+
       context.strokeStyle = "#344054";
       context.lineWidth = 1;
 
       context.beginPath();
 
-      context.moveTo(padding, 15);
-
-      context.lineTo(
-        padding,
-        height - padding
-      );
-
-      context.lineTo(
-        width - rightPadding,
-        height - padding
-      );
+      context.moveTo(left, top);
+      context.lineTo(left, baseline);
+      context.lineTo(width - right, baseline);
 
       context.stroke();
 
-      if (values.length === 0) {
+      /* État vide */
+
+      if (!values.length) {
+
+        context.textAlign = "center";
 
         context.fillText(
           "Aucune mesure disponible",
-          padding + 10,
-          height / 2
+          width / 2,
+          height / 2,
+          width - 18
         );
 
         return;
       }
 
+      /* Échelle verticale */
+
       const maximum = Math.max(
-        ...values.map(item => item.value),
+        ...values,
         1
       );
 
-      const minimum = 0;
-
-      const range = Math.max(
-        maximum - minimum,
-        1
+      const magnitude = Math.pow(
+        10,
+        Math.floor(Math.log10(maximum))
       );
 
-      const chartWidth =
-        width - padding - rightPadding;
+      const scaleMaximum =
+        Math.ceil(maximum / magnitude) *
+        magnitude;
+
+      const ticks = [
+        0,
+        scaleMaximum / 2,
+        scaleMaximum
+      ];
+
+      ticks.forEach(value => {
+
+        const y =
+          baseline -
+          (value / scaleMaximum) *
+          plotHeight;
+
+        context.strokeStyle = "#293548";
+
+        context.beginPath();
+
+        context.moveTo(left, y);
+
+        context.lineTo(
+          width - right,
+          y
+        );
+
+        context.stroke();
+
+        context.font = "10px Arial";
+        context.fillStyle = "#a3afc2";
+        context.textAlign = "right";
+
+        const label = formatNumber(
+          value,
+          Number.isInteger(value) ? 0 : 1
+        );
+
+        context.fillText(
+          label,
+          left - 6,
+          y + 3,
+          left - 9
+        );
+
+      });
+
+      /* Positionnement des points */
+
+      const inset = Math.min(
+        16,
+        plotWidth / 6
+      );
+
+      const usableWidth =
+        plotWidth - inset * 2;
 
       const points = values.map(
-        (item, index) => {
+        (value, index) => {
 
           const x = values.length === 1
-            ? padding + chartWidth / 2
-            : padding +
-              index * chartWidth /
+            ? left + plotWidth / 2
+            : left + inset +
+              index * usableWidth /
               (values.length - 1);
 
-          const y = height - padding -
-            ((item.value - minimum) / range) *
-            (height - padding - 35);
+          const y =
+            baseline -
+            (value / scaleMaximum) *
+            plotHeight;
 
           return {
             x,
             y,
-            value: item.value
+            value
           };
         }
       );
 
+      /* Courbe */
+
       context.strokeStyle = color;
-      context.lineWidth = 3;
+      context.lineWidth = 2.5;
+      context.lineJoin = "round";
+      context.lineCap = "round";
 
       context.beginPath();
 
       points.forEach((point, index) => {
 
         if (index === 0) {
-          context.moveTo(point.x, point.y);
+
+          context.moveTo(
+            point.x,
+            point.y
+          );
+
         } else {
-          context.lineTo(point.x, point.y);
+
+          context.lineTo(
+            point.x,
+            point.y
+          );
         }
 
       });
 
       context.stroke();
+
+      /* Points et valeurs */
 
       points.forEach((point, index) => {
 
@@ -427,132 +689,143 @@
         context.arc(
           point.x,
           point.y,
-          5,
+          4.5,
           0,
           Math.PI * 2
         );
 
         context.fill();
 
+        context.font = "bold 12px Arial";
         context.fillStyle = "#f2f5fa";
+        context.textAlign = "center";
 
-        const label =
-          `${point.value.toFixed(1)} ${unit}`;
+        const label = formatNumber(
+          point.value,
+          1
+        );
 
         const labelWidth =
           context.measureText(label).width;
 
-        const labelX =
-          point.x + labelWidth + 14 > width - 8
-            ? point.x - labelWidth - 8
-            : point.x + 7;
+        const labelX = Math.min(
+          width - labelWidth / 2 - 4,
+          Math.max(
+            4 + labelWidth / 2,
+            point.x
+          )
+        );
 
         context.fillText(
           label,
-          Math.max(4, labelX),
-          Math.max(point.y - 12, 15)
+          labelX,
+          Math.max(27, point.y - 12)
         );
 
+        context.font = "11px Arial";
         context.fillStyle = "#a3afc2";
 
         context.fillText(
           `Test ${index + 1}`,
-          point.x - 20,
+          point.x,
           height - 12
         );
 
       });
     };
 
-    /* ========================================
-       TABLEAU DE BORD RÉSEAU
-    ======================================== */
-
-    const renderNetworkDashboard = () => {
-
-      const speeds = readSpeedHistory();
-      const latencies = readLatencyHistory();
-
-      if (speeds.length > 0) {
-
-        const values = speeds.map(
-          item => item.speed
-        );
-
-        const average = values.reduce(
-          (sum, value) => sum + value,
-          0
-        ) / values.length;
-
-        setValue(
-          "diag-speed-latest",
-          `${values[0].toFixed(2)} Mbit/s`
-        );
-
-        setValue(
-          "diag-speed-average",
-          `${average.toFixed(2)} Mbit/s`
-        );
-
-        setValue(
-          "diag-speed-best",
-          `${Math.max(...values).toFixed(2)} Mbit/s`
-        );
-
-      } else {
-
-        setValue(
-          "diag-speed-latest",
-          "Non disponible"
-        );
-
-        setValue(
-          "diag-speed-average",
-          "Non disponible"
-        );
-
-        setValue(
-          "diag-speed-best",
-          "Non disponible"
-        );
-      }
+    const renderCharts = () => {
 
       drawChart(
         "diag-speed-chart",
-        speeds.slice().reverse().map(
-          item => ({
-            value: item.speed
-          })
-        ),
+        readSpeedHistory()
+          .slice()
+          .reverse()
+          .map(item => item.speed),
         "Mbit/s",
         "#2788f5"
       );
 
       drawChart(
         "diag-latency-chart",
-        latencies.slice().reverse().map(
-          item => ({
-            value: item.latency
-          })
-        ),
+        readLatencyHistory()
+          .slice()
+          .reverse()
+          .map(item => item.latency),
         "ms",
         "#ed3548"
       );
     };
 
-    const renderSpeedHistory = () => {
+    const scheduleCharts = () => {
 
-      const list = getElement(
-        "diag-speed-history"
+      if (chartFrame !== null) {
+        window.cancelAnimationFrame(
+          chartFrame
+        );
+      }
+
+      chartFrame = window.requestAnimationFrame(
+        () => {
+
+          chartFrame = null;
+
+          renderCharts();
+
+        }
       );
+    };
+
+    const observeChartSize = () => {
+
+      if (typeof ResizeObserver === "function") {
+
+        const observer = new ResizeObserver(
+          scheduleCharts
+        );
+
+        [
+          "diag-speed-chart",
+          "diag-latency-chart"
+        ].forEach(id => {
+
+          const canvas = getElement(id);
+
+          if (canvas?.parentElement) {
+
+            observer.observe(
+              canvas.parentElement
+            );
+          }
+
+        });
+
+      } else {
+
+        window.addEventListener(
+          "resize",
+          scheduleCharts
+        );
+      }
+    };
+
+    /* ========================================
+       AFFICHAGE DES HISTORIQUES
+    ======================================== */
+
+    const renderHistoryList = (
+      id,
+      entries,
+      formatter
+    ) => {
+
+      const list = getElement(id);
 
       if (!list) return;
 
-      const history = readSpeedHistory();
-
       list.replaceChildren();
 
-      if (history.length === 0) {
+      if (!entries.length) {
 
         const item = document.createElement("li");
 
@@ -564,24 +837,56 @@
         return;
       }
 
-      history.forEach(test => {
+      entries.forEach(entry => {
 
         const item = document.createElement("li");
 
-        const date = new Date(test.date);
-
-        item.textContent =
-          `${date.toLocaleString("fr-FR")} — ` +
-          `${test.speed.toFixed(2)} Mbit/s — ` +
-          `${(test.bytes / 1000000).toFixed(3)} Mo`;
+        item.textContent = formatter(entry);
 
         list.appendChild(item);
 
       });
     };
 
+    const renderHistories = () => {
+
+      renderHistoryList(
+        "diag-speed-history",
+        readSpeedHistory(),
+        item =>
+          `${new Date(item.date).toLocaleString("fr-FR")} — ` +
+          `${formatNumber(item.speed)} Mbit/s — ` +
+          `${formatNumber(item.bytes / 1000000, 3)} Mo`
+      );
+
+      renderHistoryList(
+        "diag-latency-history",
+        readLatencyHistory(),
+        item =>
+          `${new Date(item.date).toLocaleString("fr-FR")} — ` +
+          `${formatNumber(item.latency, 1)} ms`
+      );
+
+      const latencyPanel = getElement(
+        "diag-latency-history-panel"
+      );
+
+      if (latencyPanel) {
+        latencyPanel.hidden = false;
+      }
+    };
+
+    const renderNetworkDashboard = () => {
+
+      renderStatistics();
+
+      renderHistories();
+
+      scheduleCharts();
+    };
+
     /* ========================================
-       PROTECTION DES TESTS RÉSEAU
+       PROTECTIONS RÉSEAU
     ======================================== */
 
     const updateNetworkControls = () => {
@@ -603,20 +908,28 @@
       );
 
       if (httpButton) {
-        httpButton.disabled = activeNetworkTest;
+
+        httpButton.disabled =
+          activeNetworkTest;
       }
 
       if (consent) {
-        consent.disabled = activeNetworkTest;
+
+        consent.disabled =
+          activeNetworkTest;
       }
 
       if (speedButton) {
+
         speedButton.disabled =
-          activeNetworkTest || !consent?.checked;
+          activeNetworkTest ||
+          !consent?.checked;
       }
 
       if (clearButton) {
-        clearButton.disabled = activeNetworkTest;
+
+        clearButton.disabled =
+          activeNetworkTest;
       }
     };
 
@@ -630,6 +943,7 @@
       if (
         target.origin !== window.location.origin
       ) {
+
         throw new Error(
           "Origine non autorisée."
         );
@@ -639,6 +953,7 @@
         target.protocol !== "https:" &&
         target.protocol !== "http:"
       ) {
+
         throw new Error(
           "Protocole non autorisé."
         );
@@ -665,6 +980,7 @@
       );
 
       if (!response.ok) {
+
         throw new Error(
           `Réponse HTTP ${response.status}`
         );
@@ -675,12 +991,77 @@
         new URL(response.url).origin !==
           window.location.origin
       ) {
+
         throw new Error(
           "Destination non autorisée."
         );
       }
 
       return response;
+    };
+
+    const createTestSession = duration => {
+
+      const controller =
+        new AbortController();
+
+      const start = performance.now();
+
+      let timedOut = false;
+
+      const timeout = setTimeout(() => {
+
+        timedOut = true;
+
+        controller.abort();
+
+      }, duration);
+
+      activeNetworkTest = true;
+
+      updateNetworkControls();
+
+      return {
+
+        signal: controller.signal,
+
+        abort: () => {
+          controller.abort();
+        },
+
+        timedOut: () => timedOut,
+
+        check: () => {
+
+          if (
+            performance.now() - start >=
+              duration
+          ) {
+
+            timedOut = true;
+
+            controller.abort();
+          }
+
+          if (controller.signal.aborted) {
+
+            throw new Error(
+              "Test interrompu."
+            );
+          }
+        },
+
+        finish: () => {
+
+          clearTimeout(timeout);
+
+          controller.abort();
+
+          activeNetworkTest = false;
+
+          updateNetworkControls();
+        }
+      };
     };
 
     /* ========================================
@@ -703,7 +1084,8 @@
 
       if (!navigator.onLine) {
 
-        result.textContent = "Indisponible";
+        result.textContent =
+          "Indisponible";
 
         status.textContent =
           "Aucune connexion Internet détectée.";
@@ -711,27 +1093,15 @@
         return;
       }
 
-      activeNetworkTest = true;
-
-      updateNetworkControls();
+      const session = createTestSession(
+        HTTP_TIMEOUT
+      );
 
       result.textContent =
         "Mesure en cours...";
 
       status.textContent =
         "Exécution de trois requêtes HTTP.";
-
-      const controller = new AbortController();
-
-      let timedOut = false;
-
-      const timeout = setTimeout(() => {
-
-        timedOut = true;
-
-        controller.abort();
-
-      }, HTTP_TIMEOUT);
 
       try {
 
@@ -743,6 +1113,8 @@
 
         for (let i = 0; i < 3; i += 1) {
 
+          session.check();
+
           target.searchParams.set(
             "diagnostic",
             `${Date.now()}-${i}`
@@ -752,7 +1124,7 @@
 
           const response = await secureFetch(
             target,
-            controller.signal
+            session.signal
           );
 
           samples.push(
@@ -760,29 +1132,27 @@
           );
 
           await response.body?.cancel();
-        }
 
-        if (controller.signal.aborted) {
-          throw new Error(
-            "Test interrompu."
-          );
+          session.check();
         }
 
         const average = samples.reduce(
-          (total, value) => total + value,
+          (sum, value) => sum + value,
           0
         ) / samples.length;
 
         result.textContent =
-          `${Math.round(average)} ms`;
+          `${formatNumber(average, 0)} ms`;
 
-        const saved =
-          saveLatencyHistory(average);
+        const saved = saveLatencyHistory(
+          average
+        );
 
         status.textContent =
           "Moyenne de trois requêtes HTTP vers le serveur TAKOUBAKOY LAB.";
 
         if (!saved) {
+
           status.textContent +=
             " L'historique n'a pas pu être sauvegardé.";
         }
@@ -794,19 +1164,14 @@
         result.textContent =
           "Échec du test";
 
-        status.textContent = timedOut
-          ? "Test interrompu : délai de 15 secondes dépassé."
-          : "Impossible de mesurer la latence HTTP. Vérifiez la connexion et réessayez.";
+        status.textContent =
+          session.timedOut()
+            ? "Test interrompu : délai de 15 secondes dépassé."
+            : "Impossible de mesurer la latence HTTP. Vérifiez la connexion et réessayez.";
 
       } finally {
 
-        clearTimeout(timeout);
-
-        controller.abort();
-
-        activeNetworkTest = false;
-
-        updateNetworkControls();
+        session.finish();
       }
     };
 
@@ -865,7 +1230,8 @@
 
       if (!navigator.onLine) {
 
-        result.textContent = "Indisponible";
+        result.textContent =
+          "Indisponible";
 
         status.textContent =
           "Aucune connexion Internet détectée.";
@@ -878,9 +1244,9 @@
         return;
       }
 
-      activeNetworkTest = true;
-
-      updateNetworkControls();
+      const session = createTestSession(
+        SPEED_TIMEOUT
+      );
 
       result.textContent =
         "Mesure en cours...";
@@ -894,23 +1260,9 @@
           "Évaluation en cours...";
       }
 
-      const controller = new AbortController();
-
-      let timedOut = false;
-
-      let limitExceeded = false;
-
       let reader = null;
-
       let transferred = 0;
-
-      const timeout = setTimeout(() => {
-
-        timedOut = true;
-
-        controller.abort();
-
-      }, SPEED_TIMEOUT);
+      let limitExceeded = false;
 
       try {
 
@@ -927,8 +1279,10 @@
 
         const response = await secureFetch(
           target,
-          controller.signal
+          session.signal
         );
+
+        session.check();
 
         const contentLength =
           response.headers.get("content-length");
@@ -940,7 +1294,7 @@
 
           limitExceeded = true;
 
-          controller.abort();
+          session.abort();
 
           throw new Error(
             "Fichier de test trop volumineux."
@@ -958,6 +1312,8 @@
 
         while (true) {
 
+          session.check();
+
           const { done, value } =
             await reader.read();
 
@@ -970,7 +1326,7 @@
 
             limitExceeded = true;
 
-            controller.abort();
+            session.abort();
 
             throw new Error(
               "Limite de lecture dépassée."
@@ -980,12 +1336,7 @@
           transferred += value.byteLength;
         }
 
-        if (controller.signal.aborted) {
-
-          throw new Error(
-            "Téléchargement interrompu."
-          );
-        }
+        session.check();
 
         const duration =
           (performance.now() - start) / 1000;
@@ -1013,10 +1364,10 @@
         }
 
         result.textContent =
-          `${speed.toFixed(2)} Mbit/s`;
+          `${formatNumber(speed)} Mbit/s`;
 
         status.textContent =
-          `Test terminé : ${(transferred / 1000000).toFixed(3)} Mo transférés en ${duration.toFixed(2)} secondes.`;
+          `Test terminé : ${formatNumber(transferred / 1000000, 3)} Mo transférés en ${formatNumber(duration)} secondes.`;
 
         if (quality) {
 
@@ -1035,8 +1386,6 @@
             " L'historique n'a pas pu être sauvegardé.";
         }
 
-        renderSpeedHistory();
-
         renderNetworkDashboard();
 
       } catch (error) {
@@ -1050,7 +1399,7 @@
             "Évaluation indisponible.";
         }
 
-        if (timedOut) {
+        if (session.timedOut()) {
 
           status.textContent =
             "Test interrompu : délai de 20 secondes dépassé.";
@@ -1068,22 +1417,18 @@
 
       } finally {
 
-        clearTimeout(timeout);
-
-        controller.abort();
+        session.finish();
 
         if (reader) {
 
           try {
+
             reader.releaseLock();
+
           } catch (error) {
             // Le flux est déjà fermé.
           }
         }
-
-        activeNetworkTest = false;
-
-        updateNetworkControls();
       }
     };
 
@@ -1096,9 +1441,7 @@
       const info = getInfo();
 
       const network = info.network || {};
-
       const graphics = info.graphics || {};
-
       const screen = info.screen || {};
 
       const speedHistory =
@@ -1107,12 +1450,24 @@
       const latencyHistory =
         readLatencyHistory();
 
+      const speedStats = calculateStatistics(
+        speedHistory.map(
+          item => item.speed
+        )
+      );
+
+      const latencyStats = calculateStatistics(
+        latencyHistory.map(
+          item => item.latency
+        )
+      );
+
       const speedLines = speedHistory.length
         ? speedHistory.map(
             (item, index) =>
               `${index + 1}. ` +
-              `${item.speed.toFixed(2)} Mbit/s — ` +
-              `${(item.bytes / 1000000).toFixed(3)} Mo — ` +
+              `${formatNumber(item.speed)} Mbit/s — ` +
+              `${formatNumber(item.bytes / 1000000, 3)} Mo — ` +
               `${new Date(item.date).toLocaleString("fr-FR")}`
           ).join("\n")
         : "Aucun test enregistré.";
@@ -1121,17 +1476,32 @@
         ? latencyHistory.map(
             (item, index) =>
               `${index + 1}. ` +
-              `${item.latency.toFixed(1)} ms — ` +
+              `${formatNumber(item.latency, 1)} ms — ` +
               `${new Date(item.date).toLocaleString("fr-FR")}`
           ).join("\n")
         : "Aucun test enregistré.";
 
+      const speedSummary = speedStats
+        ? [
+            `Dernier débit : ${formatNumber(speedStats.latest)} Mbit/s`,
+            `Débit moyen : ${formatNumber(speedStats.average)} Mbit/s`,
+            `Meilleur débit : ${formatNumber(speedStats.maximum)} Mbit/s`
+          ].join("\n")
+        : "Aucune mesure disponible.";
+
+      const latencySummary = latencyStats
+        ? [
+            `Dernière latence : ${formatNumber(latencyStats.latest, 1)} ms`,
+            `Latence minimale : ${formatNumber(latencyStats.minimum, 1)} ms`,
+            `Latence moyenne : ${formatNumber(latencyStats.average, 1)} ms`,
+            `Latence maximale : ${formatNumber(latencyStats.maximum, 1)} ms`
+          ].join("\n")
+        : "Aucune mesure disponible.";
+
       const report = [
 
         "TAKOUBAKOY LAB",
-
         "RAPPORT DE DIAGNOSTIC SYSTÈME",
-
         "========================================",
 
         "",
@@ -1159,7 +1529,7 @@
         `Processeurs logiques : ${formatValue(info.cores)}`,
 
         `Mémoire exposée : ${
-          typeof info.memory === "number"
+          Number.isFinite(info.memory)
             ? `${info.memory} Go (estimation)`
             : formatValue(info.memory)
         }`,
@@ -1168,7 +1538,7 @@
 
         "3. AFFICHAGE",
 
-        `Résolution : ${
+        `Résolution exposée : ${
           Number.isFinite(screen.width) &&
           Number.isFinite(screen.height)
             ? `${screen.width} × ${screen.height} pixels`
@@ -1177,7 +1547,7 @@
 
         `Densité de pixels : ${
           Number.isFinite(screen.pixelRatio)
-            ? `${screen.pixelRatio}x`
+            ? `${formatNumber(screen.pixelRatio, 2)}×`
             : "Non disponible"
         }`,
 
@@ -1187,13 +1557,13 @@
 
         `État : ${info.online ? "Connecté" : "Hors ligne"}`,
 
-        `Type : ${formatValue(network.type)}`,
+        `Type : ${getNetworkType(network.type)}`,
 
-        `Profil : ${formatValue(network.effectiveType)}`,
+        `Profil estimé : ${getNetworkProfile(network.effectiveType)}`,
 
         `Débit descendant estimé : ${
           Number.isFinite(network.downlink)
-            ? `${network.downlink} Mbit/s`
+            ? `${formatNumber(network.downlink, 1)} Mbit/s`
             : "Non disponible"
         }`,
 
@@ -1219,19 +1589,45 @@
 
         "",
 
-        "6. HISTORIQUE DES TESTS DE DÉBIT",
+        "6. STATISTIQUES DE DÉBIT",
+
+        speedSummary,
+
+        "",
+
+        "7. STATISTIQUES DE LATENCE HTTP",
+
+        latencySummary,
+
+        "",
+
+        "8. HISTORIQUE DES TESTS DE DÉBIT",
 
         speedLines,
 
         "",
 
-        "7. HISTORIQUE DES TESTS DE LATENCE HTTP",
+        "9. HISTORIQUE DES TESTS DE LATENCE HTTP",
 
         latencyLines,
 
         "",
 
         "========================================",
+
+        "INFORMATIONS ET LIMITES",
+
+        "",
+
+        "Les informations système dépendent du navigateur.",
+
+        "Une latence estimée de 0 ms ne signifie pas une absence de latence réseau.",
+
+        "Les mesures réseau concernent le serveur du site.",
+
+        "Les statistiques utilisent les trois dernières mesures conservées.",
+
+        "",
 
         "Rapport généré localement par TAKOUBAKOY LAB.",
 
@@ -1264,90 +1660,84 @@
       link.remove();
 
       setTimeout(() => {
+
         URL.revokeObjectURL(url);
+
       }, 1000);
     };
 
     /* ========================================
-       ÉVÉNEMENTS ET COMMANDES
+       EFFACEMENT DES HISTORIQUES
     ======================================== */
 
-    const refreshButton = getElement(
-      "diag-refresh"
-    );
+    const clearHistories = () => {
 
-    refreshButton?.addEventListener(
+      if (activeNetworkTest) return;
+
+      try {
+
+        localStorage.removeItem(
+          HISTORY_KEY
+        );
+
+        localStorage.removeItem(
+          LATENCY_HISTORY_KEY
+        );
+
+      } catch (error) {
+
+        window.alert(
+          "Impossible d'effacer les historiques locaux."
+        );
+      }
+
+      renderNetworkDashboard();
+    };
+
+    /* ========================================
+       ÉVÉNEMENTS
+    ======================================== */
+
+    getElement(
+      "diag-refresh"
+    )?.addEventListener(
       "click",
       updateDiagnostic
     );
 
-    const exportButton = getElement(
+    getElement(
       "diag-export"
-    );
-
-    exportButton?.addEventListener(
+    )?.addEventListener(
       "click",
       exportReport
     );
 
-    const httpButton = getElement(
+    getElement(
       "diag-http-test"
-    );
-
-    httpButton?.addEventListener(
+    )?.addEventListener(
       "click",
       runHttpLatencyTest
     );
 
-    const speedConsent = getElement(
+    getElement(
       "diag-speed-consent"
-    );
-
-    speedConsent?.addEventListener(
+    )?.addEventListener(
       "change",
       updateNetworkControls
     );
 
-    const speedButton = getElement(
+    getElement(
       "diag-speed-test"
-    );
-
-    speedButton?.addEventListener(
+    )?.addEventListener(
       "click",
       runSpeedTest
     );
 
-    const clearHistoryButton = getElement(
+    getElement(
       "diag-speed-history-clear"
-    );
-
-    clearHistoryButton?.addEventListener(
+    )?.addEventListener(
       "click",
-      () => {
-
-        if (activeNetworkTest) return;
-
-        try {
-
-          localStorage.removeItem(
-            HISTORY_KEY
-          );
-
-          localStorage.removeItem(
-            LATENCY_HISTORY_KEY
-          );
-
-        } catch (error) {
-
-          window.alert(
-            "Impossible d'effacer les historiques locaux."
-          );
-        }
-
-        renderSpeedHistory();
-
-        renderNetworkDashboard();
-      }
+      clearHistories
     );
 
     /* ========================================
@@ -1356,11 +1746,11 @@
 
     updateDiagnostic();
 
-    renderSpeedHistory();
-
     renderNetworkDashboard();
 
     updateNetworkControls();
+
+    observeChartSize();
 
   };
 
