@@ -1,8 +1,8 @@
 /* ========================================
    TAKOUBAKOY LAB — Network Inspector
    Module : Analyse des adresses réseau
-   Version : 0.1.0
-   Local Network Address Analysis
+   Version : 0.2.0
+   IPv4 Subnet Calculator
 ======================================== */
 
 (() => {
@@ -16,15 +16,14 @@
 
     if (!root) return;
 
-    const VERSION = "0.1.0";
-
+    const VERSION = "0.2.0";
     const MAX_INPUT_LENGTH = 4096;
-
     const MAX_DISPLAYED_PARAMETERS = 50;
 
     const state = {
       url: null,
-      ip: null
+      ip: null,
+      subnet: null
     };
 
     /* ========================================
@@ -45,7 +44,6 @@
       const element = getElement(id);
 
       if (element) {
-
         element.textContent =
           String(value ?? "Non disponible");
       }
@@ -77,16 +75,21 @@
       }
     };
 
+    const formatNumber = value => {
+
+      return value.toLocaleString("fr-FR");
+    };
+
     const updateExportControl = () => {
 
-      const button = getElement(
-        "ni-export"
-      );
+      const button = getElement("ni-export");
 
       if (button) {
 
         button.disabled =
-          !state.url && !state.ip;
+          !state.url &&
+          !state.ip &&
+          !state.subnet;
       }
     };
 
@@ -98,25 +101,13 @@
 
       const parts = value.split(".");
 
-      if (parts.length !== 4) {
-        return null;
-      }
-
-      const valid = parts.every(part => {
-
-        if (!/^(0|[1-9]\d{0,2})$/.test(part)) {
-          return false;
-        }
-
-        const number = Number(part);
-
-        return number >= 0 &&
-          number <= 255;
-      });
-
-      if (!valid) return null;
-
-      return parts.map(Number);
+      return parts.length === 4 &&
+        parts.every(part =>
+          /^(0|[1-9]\d{0,2})$/.test(part) &&
+          Number(part) <= 255
+        )
+        ? parts.map(Number)
+        : null;
     };
 
     const classifyIPv4 = octets => {
@@ -124,27 +115,20 @@
       const [a, b, c, d] = octets;
 
       if (
-        a === 0 &&
-        b === 0 &&
-        c === 0 &&
-        d === 0
+        a === 0 && b === 0 &&
+        c === 0 && d === 0
       ) {
-
         return "Adresse non spécifiée";
       }
 
       if (
-        a === 255 &&
-        b === 255 &&
-        c === 255 &&
-        d === 255
+        a === 255 && b === 255 &&
+        c === 255 && d === 255
       ) {
-
         return "Adresse de diffusion limitée";
       }
 
       if (a === 127) {
-
         return "Boucle locale";
       }
 
@@ -162,15 +146,10 @@
           b === 168
         )
       ) {
-
         return "Adresse privée IPv4";
       }
 
-      if (
-        a === 169 &&
-        b === 254
-      ) {
-
+      if (a === 169 && b === 254) {
         return "Adresse de liaison locale";
       }
 
@@ -179,15 +158,10 @@
         b >= 64 &&
         b <= 127
       ) {
-
         return "Espace d'adressage partagé";
       }
 
-      if (
-        a >= 224 &&
-        a <= 239
-      ) {
-
+      if (a >= 224 && a <= 239) {
         return "Adresse multicast IPv4";
       }
 
@@ -210,7 +184,6 @@
           c === 113
         )
       ) {
-
         return "Adresse réservée à la documentation";
       }
 
@@ -230,10 +203,7 @@
         address.endsWith("]")
       ) {
 
-        address = address.slice(
-          1,
-          -1
-        );
+        address = address.slice(1, -1);
       }
 
       if (!address.includes(":")) {
@@ -256,7 +226,6 @@
           !hostname.startsWith("[") ||
           !hostname.endsWith("]")
         ) {
-
           return null;
         }
 
@@ -265,7 +234,6 @@
           .toLowerCase();
 
       } catch (error) {
-
         return null;
       }
     };
@@ -273,17 +241,14 @@
     const classifyIPv6 = address => {
 
       if (address === "::") {
-
         return "Adresse non spécifiée";
       }
 
       if (address === "::1") {
-
         return "Boucle locale";
       }
 
       if (address.startsWith("::ffff:")) {
-
         return "Adresse IPv4 représentée en IPv6";
       }
 
@@ -295,21 +260,18 @@
       if (
         (firstGroup & 0xfe00) === 0xfc00
       ) {
-
         return "Adresse locale unique — ULA";
       }
 
       if (
         (firstGroup & 0xffc0) === 0xfe80
       ) {
-
         return "Adresse de liaison locale";
       }
 
       if (
         (firstGroup & 0xff00) === 0xff00
       ) {
-
         return "Adresse multicast IPv6";
       }
 
@@ -319,7 +281,6 @@
         groups[0] === "2001" &&
         groups[1] === "db8"
       ) {
-
         return "Adresse réservée à la documentation";
       }
 
@@ -348,11 +309,8 @@
       if (ipv4) {
 
         return {
-
           version: "IPv4",
-
           normalized: ipv4.join("."),
-
           scope: classifyIPv4(ipv4)
         };
       }
@@ -362,17 +320,14 @@
       if (ipv6) {
 
         return {
-
           version: "IPv6",
-
           normalized: ipv6,
-
           scope: classifyIPv6(ipv6)
         };
       }
 
       throw new Error(
-        "Adresse IPv4 ou IPv6 non reconnue. Les préfixes CIDR et identifiants de zone ne sont pas pris en charge."
+        "Adresse IPv4 ou IPv6 non reconnue. Les préfixes CIDR et identifiants de zone ne sont pas pris en charge dans IP Inspector."
       );
     };
 
@@ -382,20 +337,15 @@
 
     const inspectHostname = hostname => {
 
-      const ipv4 = parseIPv4(hostname);
-
-      if (ipv4) {
-
+      if (parseIPv4(hostname)) {
         return "Adresse IPv4";
       }
 
       if (parseIPv6(hostname)) {
-
         return "Adresse IPv6";
       }
 
       if (hostname === "localhost") {
-
         return "Nom d'hôte local";
       }
 
@@ -414,30 +364,26 @@
 
       const labels = domain.split(".");
 
-      const valid = labels.every(label => {
+      const valid = labels.every(label =>
 
-        return (
-          label.length >= 1 &&
-          label.length <= 63 &&
-          /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label)
-        );
-      });
+        label.length >= 1 &&
+        label.length <= 63 &&
+        /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label)
+
+      );
 
       if (!valid) {
 
         return "Nom d'hôte non conforme au format DNS usuel";
       }
 
-      if (labels.length === 1) {
-
-        return "Nom d'hôte simple";
-      }
-
-      return "Nom de domaine";
+      return labels.length === 1
+        ? "Nom d'hôte simple"
+        : "Nom de domaine";
     };
 
     /* ========================================
-       ANALYSE D'UNE URL
+       ANALYSE URL
     ======================================== */
 
     const inspectURL = input => {
@@ -447,7 +393,6 @@
       const value = input.trim();
 
       if (!value) {
-
         throw new Error(
           "Saisissez une URL à analyser."
         );
@@ -524,21 +469,17 @@
         url.searchParams.entries()
       );
 
-      const hostname = url.hostname;
-
-      const hostType = inspectHostname(
-        hostname
-      );
-
       return {
 
         protocol: url.protocol
           .replace(":", "")
           .toUpperCase(),
 
-        hostname,
+        hostname: url.hostname,
 
-        hostType,
+        hostType: inspectHostname(
+          url.hostname
+        ),
 
         port: url.port || standardPort,
 
@@ -555,7 +496,161 @@
     };
 
     /* ========================================
-       AFFICHAGE DES PARAMÈTRES
+       CONVERSIONS IPV4
+    ======================================== */
+
+    const ipToNumber = octets => {
+
+      return octets.reduce(
+        (value, octet) =>
+          value * 256 + octet,
+        0
+      );
+    };
+
+    const numberToIP = value => {
+
+      return [24, 16, 8, 0].map(
+        shift =>
+          Math.floor(value / 2 ** shift) % 256
+      ).join(".");
+    };
+
+    const numberToBinary = value => {
+
+      return value
+        .toString(2)
+        .padStart(32, "0")
+        .match(/.{8}/g)
+        .join(".");
+    };
+
+    /* ========================================
+       CALCULATEUR DE SOUS-RÉSEAUX IPV4
+    ======================================== */
+
+    const calculateSubnet = input => {
+
+      validateLength(input);
+
+      const address = input.trim();
+
+      const match =
+        /^([^/]+)\/(0|[1-9]|[12]\d|3[0-2])$/
+          .exec(address);
+
+      if (!match) {
+
+        throw new Error(
+          "Saisissez une adresse IPv4 avec un préfixe CIDR compris entre /0 et /32."
+        );
+      }
+
+      const octets = parseIPv4(
+        match[1]
+      );
+
+      if (!octets) {
+
+        throw new Error(
+          "L'adresse IPv4 fournie est invalide."
+        );
+      }
+
+      const prefix = Number(
+        match[2]
+      );
+
+      const value = ipToNumber(
+        octets
+      );
+
+      const total =
+        2 ** (32 - prefix);
+
+      const network =
+        Math.floor(value / total) *
+        total;
+
+      const last =
+        network + total - 1;
+
+      const mask =
+        (2 ** 32) - total;
+
+      const wildcard =
+        total - 1;
+
+      const firstHost =
+        prefix <= 30
+          ? network + 1
+          : network;
+
+      const lastHost =
+        prefix <= 30
+          ? last - 1
+          : last;
+
+      const hosts =
+        prefix <= 30
+          ? total - 2
+          : total;
+
+      let note =
+        "Capacité théorique du sous-réseau. Les adresses effectivement attribuables dépendent de leur portée et de la configuration du réseau.";
+
+      if (prefix === 31) {
+
+        note =
+          "Préfixe /31 : deux adresses hôtes sur une liaison point à point, selon la RFC 3021. Aucun broadcast dirigé distinct.";
+
+      } else if (prefix === 32) {
+
+        note =
+          "Préfixe /32 : une seule adresse IPv4, correspondant à une route hôte. Aucun broadcast distinct.";
+
+      } else if (prefix === 0) {
+
+        note =
+          "Préfixe /0 : ensemble de l'espace IPv4. Les nombres affichés sont théoriques et ne représentent pas des adresses universellement attribuables.";
+      }
+
+      return {
+
+        input: `${octets.join(".")}/${prefix}`,
+
+        prefix,
+
+        network:
+          `${numberToIP(network)}/${prefix}`,
+
+        mask: numberToIP(mask),
+
+        wildcard: numberToIP(wildcard),
+
+        broadcast:
+          prefix <= 30
+            ? numberToIP(last)
+            : "Non applicable",
+
+        first: numberToIP(firstHost),
+
+        last: numberToIP(lastHost),
+
+        total,
+
+        hosts,
+
+        binaryIP: numberToBinary(value),
+
+        binaryMask: numberToBinary(mask),
+
+        note
+      };
+    };
+
+    /* ========================================
+       AFFICHAGE DES PARAMÈTRES URL
     ======================================== */
 
     const renderParameters = parameters => {
@@ -586,14 +681,8 @@
 
           const item = document.createElement("li");
 
-          const label =
-            name || "(nom vide)";
-
-          const content =
-            value || "(valeur vide)";
-
           item.textContent =
-            `${label} = ${content}`;
+            `${name || "(nom vide)"} = ${value || "(valeur vide)"}`;
 
           list.appendChild(item);
 
@@ -614,72 +703,96 @@
     };
 
     /* ========================================
-       RÉINITIALISATION DES RÉSULTATS
+       EFFACEMENT DES RÉSULTATS
     ======================================== */
 
-    const clearURLResult = () => {
+    const resultFields = {
 
-      state.url = null;
+      url: [
+        "protocol",
+        "host",
+        "host-type",
+        "port",
+        "path",
+        "query-count",
+        "fragment"
+      ],
 
-      [
-        "ni-url-protocol",
-        "ni-url-host",
-        "ni-url-host-type",
-        "ni-url-port",
-        "ni-url-path",
-        "ni-url-query-count",
-        "ni-url-fragment"
-      ].forEach(id => {
+      ip: [
+        "version",
+        "normalized",
+        "scope"
+      ],
+
+      subnet: [
+        "input-value",
+        "prefix",
+        "network",
+        "mask",
+        "wildcard",
+        "broadcast",
+        "first",
+        "last",
+        "total",
+        "hosts",
+        "binary-ip",
+        "binary-mask",
+        "note"
+      ]
+    };
+
+    const clearResult = type => {
+
+      state[type] = null;
+
+      resultFields[type].forEach(field => {
 
         setValue(
-          id,
+          `ni-${type}-${field}`,
           "Non disponible"
         );
       });
 
-      getElement(
-        "ni-url-parameters"
-      )?.replaceChildren();
+      if (type === "url") {
+
+        getElement(
+          "ni-url-parameters"
+        )?.replaceChildren();
+      }
 
       setHidden(
-        "ni-url-results",
+        `ni-${type}-results`,
         true
       );
 
       updateExportControl();
     };
 
-    const clearIPResult = () => {
+    const renderResult = (type, fields) => {
 
-      state.ip = null;
+      Object.entries(fields).forEach(
+        ([field, value]) => {
 
-      [
-        "ni-ip-version",
-        "ni-ip-normalized",
-        "ni-ip-scope"
-      ].forEach(id => {
-
-        setValue(
-          id,
-          "Non disponible"
-        );
-      });
-
-      setHidden(
-        "ni-ip-results",
-        true
+          setValue(
+            `ni-${type}-${field}`,
+            value
+          );
+        }
       );
 
-      updateExportControl();
+      setHidden(
+        `ni-${type}-results`,
+        false
+      );
     };
 
     /* ========================================
-       COMMANDE D'ANALYSE URL
+       COMMANDE URL INSPECTOR
     ======================================== */
 
     const runURLAnalysis = () => {
 
-      clearURLResult();
+      clearResult("url");
 
       try {
 
@@ -687,53 +800,34 @@
           readInput("ni-url-input")
         );
 
-        setValue(
-          "ni-url-protocol",
-          result.protocol
-        );
+        renderResult(
+          "url",
+          {
 
-        setValue(
-          "ni-url-host",
-          result.hostname
-        );
+            protocol: result.protocol,
 
-        setValue(
-          "ni-url-host-type",
-          result.hostType
-        );
+            host: result.hostname,
 
-        setValue(
-          "ni-url-port",
-          result.standardPort
-            ? `${result.port} (standard)`
-            : result.port
-        );
+            "host-type": result.hostType,
 
-        setValue(
-          "ni-url-path",
-          result.pathname
-        );
+            port: result.standardPort
+              ? `${result.port} (standard)`
+              : result.port,
 
-        setValue(
-          "ni-url-query-count",
-          result.parameterCount
-        );
+            path: result.pathname,
 
-        setValue(
-          "ni-url-fragment",
-          result.hasFragment
-            ? "Présent"
-            : "Absent"
+            "query-count":
+              result.parameterCount,
+
+            fragment: result.hasFragment
+              ? "Présent"
+              : "Absent"
+          }
         );
 
         renderParameters(
           result.parameters
         );
-
-        /*
-          Seules les métadonnées nécessaires au rapport
-          sont conservées dans l'état applicatif.
-        */
 
         state.url = {
 
@@ -754,17 +848,14 @@
           hasFragment: result.hasFragment
         };
 
-        setHidden(
-          "ni-url-results",
-          false
-        );
-
         setValue(
           "ni-url-status",
           "Analyse syntaxique terminée. Aucune requête réseau effectuée vers cette adresse."
         );
 
       } catch (error) {
+
+        clearResult("url");
 
         setValue(
           "ni-url-status",
@@ -776,12 +867,12 @@
     };
 
     /* ========================================
-       COMMANDE D'ANALYSE IP
+       COMMANDE IP INSPECTOR
     ======================================== */
 
     const runIPAnalysis = () => {
 
-      clearIPResult();
+      clearResult("ip");
 
       try {
 
@@ -791,24 +882,13 @@
 
         state.ip = result;
 
-        setValue(
-          "ni-ip-version",
-          result.version
-        );
-
-        setValue(
-          "ni-ip-normalized",
-          result.normalized
-        );
-
-        setValue(
-          "ni-ip-scope",
-          result.scope
-        );
-
-        setHidden(
-          "ni-ip-results",
-          false
+        renderResult(
+          "ip",
+          {
+            version: result.version,
+            normalized: result.normalized,
+            scope: result.scope
+          }
         );
 
         setValue(
@@ -818,8 +898,80 @@
 
       } catch (error) {
 
+        clearResult("ip");
+
         setValue(
           "ni-ip-status",
+          error.message
+        );
+      }
+
+      updateExportControl();
+    };
+
+    /* ========================================
+       COMMANDE SUBNET CALCULATOR
+    ======================================== */
+
+    const runSubnetAnalysis = () => {
+
+      clearResult("subnet");
+
+      try {
+
+        const result = calculateSubnet(
+          readInput("ni-subnet-input")
+        );
+
+        state.subnet = result;
+
+        renderResult(
+          "subnet",
+          {
+
+            "input-value": result.input,
+
+            prefix: `/${result.prefix}`,
+
+            network: result.network,
+
+            mask: result.mask,
+
+            wildcard: result.wildcard,
+
+            broadcast: result.broadcast,
+
+            first: result.first,
+
+            last: result.last,
+
+            total: formatNumber(
+              result.total
+            ),
+
+            hosts: formatNumber(
+              result.hosts
+            ),
+
+            "binary-ip": result.binaryIP,
+
+            "binary-mask": result.binaryMask,
+
+            note: result.note
+          }
+        );
+
+        setValue(
+          "ni-subnet-status",
+          "Calcul terminé. Aucune requête réseau effectuée."
+        );
+
+      } catch (error) {
+
+        clearResult("subnet");
+
+        setValue(
+          "ni-subnet-status",
           error.message
         );
       }
@@ -857,7 +1009,9 @@
         }
 
         output.value = mode === "decode"
+
           ? decodeURIComponent(input)
+
           : encodeURIComponent(input);
 
         setValue(
@@ -871,8 +1025,11 @@
 
         setValue(
           "ni-codec-status",
+
           error instanceof URIError
+
             ? "Impossible de traiter cette chaîne : encodage invalide."
+
             : error.message
         );
       }
@@ -884,13 +1041,18 @@
 
     const exportReport = () => {
 
-      if (!state.url && !state.ip) return;
+      if (
+        !state.url &&
+        !state.ip &&
+        !state.subnet
+      ) return;
 
       const url = state.url;
-
       const ip = state.ip;
+      const subnet = state.subnet;
 
       const urlLines = url
+
         ? [
 
             `Protocole : ${url.protocol}`,
@@ -910,11 +1072,11 @@
             `Fragment : ${url.hasFragment ? "Présent" : "Absent"}`
 
           ]
-        : [
-            "Aucune URL analysée."
-          ];
+
+        : ["Aucune URL analysée."];
 
       const ipLines = ip
+
         ? [
 
             `Version : ${ip.version}`,
@@ -924,9 +1086,44 @@
             `Catégorie : ${ip.scope}`
 
           ]
-        : [
-            "Aucune adresse IP analysée."
-          ];
+
+        : ["Aucune adresse IP analysée."];
+
+      const subnetLines = subnet
+
+        ? [
+
+            `Adresse saisie : ${subnet.input}`,
+
+            `Préfixe CIDR : /${subnet.prefix}`,
+
+            `Adresse réseau : ${subnet.network}`,
+
+            `Masque : ${subnet.mask}`,
+
+            `Masque inverse : ${subnet.wildcard}`,
+
+            `Broadcast : ${subnet.broadcast}`,
+
+            `Premier hôte : ${subnet.first}`,
+
+            `Dernier hôte : ${subnet.last}`,
+
+            `Nombre total d'adresses : ${formatNumber(subnet.total)}`,
+
+            `Nombre théorique d'hôtes : ${formatNumber(subnet.hosts)}`,
+
+            `Adresse en binaire : ${subnet.binaryIP}`,
+
+            `Masque en binaire : ${subnet.binaryMask}`,
+
+            "",
+
+            subnet.note
+
+          ]
+
+        : ["Aucun sous-réseau calculé."];
 
       const report = [
 
@@ -956,7 +1153,13 @@
 
         "",
 
-        "3. INFORMATIONS ET LIMITES",
+        "3. CALCUL DE SOUS-RÉSEAU IPV4",
+
+        ...subnetLines,
+
+        "",
+
+        "4. INFORMATIONS ET LIMITES",
 
         "",
 
@@ -966,9 +1169,13 @@
 
         "Les catégories d'adresses IP ne garantissent pas leur accessibilité ou leur routage.",
 
-        "Les chemins, noms et valeurs des paramètres, fragments et résultats d'encodage ne sont pas inclus dans le rapport.",
+        "Les capacités de sous-réseau sont théoriques et ne garantissent pas la disponibilité effective des adresses.",
 
-        "Le rapport peut contenir des noms d'hôtes et adresses IP sensibles.",
+        "Les préfixes /31 sont interprétés dans le contexte des liaisons point à point.",
+
+        "Les chemins, noms et valeurs des paramètres, contenus des fragments et résultats d'encodage ne sont pas inclus dans le rapport.",
+
+        "Le rapport peut contenir des noms d'hôtes, des adresses IP et des informations de sous-réseau sensibles.",
 
         "Vérifiez son contenu avant de le partager.",
 
@@ -1024,6 +1231,7 @@
       [
         "ni-url-input",
         "ni-ip-input",
+        "ni-subnet-input",
         "ni-codec-input",
         "ni-codec-output"
       ].forEach(id => {
@@ -1031,14 +1239,15 @@
         const element = getElement(id);
 
         if (element) {
-
           element.value = "";
         }
       });
 
-      clearURLResult();
+      clearResult("url");
 
-      clearIPResult();
+      clearResult("ip");
+
+      clearResult("subnet");
 
       setValue(
         "ni-url-status",
@@ -1048,6 +1257,11 @@
       setValue(
         "ni-ip-status",
         "En attente d'une adresse IP."
+      );
+
+      setValue(
+        "ni-subnet-status",
+        "En attente d'une adresse IPv4 avec préfixe CIDR."
       );
 
       setValue(
@@ -1062,50 +1276,44 @@
        ÉVÉNEMENTS
     ======================================== */
 
-    getElement(
-      "ni-url-form"
-    )?.addEventListener(
-      "submit",
-      event => {
+    const bindForm = (id, handler) => {
 
-        event.preventDefault();
+      getElement(id)?.addEventListener(
+        "submit",
+        event => {
 
-        runURLAnalysis();
-      }
+          event.preventDefault();
+
+          handler();
+        }
+      );
+    };
+
+    bindForm(
+      "ni-url-form",
+      runURLAnalysis
     );
 
-    getElement(
-      "ni-ip-form"
-    )?.addEventListener(
-      "submit",
-      event => {
-
-        event.preventDefault();
-
-        runIPAnalysis();
-      }
+    bindForm(
+      "ni-ip-form",
+      runIPAnalysis
     );
 
-    getElement(
-      "ni-codec-form"
-    )?.addEventListener(
-      "submit",
-      event => {
+    bindForm(
+      "ni-subnet-form",
+      runSubnetAnalysis
+    );
 
-        event.preventDefault();
-
-        runCodec("encode");
-      }
+    bindForm(
+      "ni-codec-form",
+      () => runCodec("encode")
     );
 
     getElement(
       "ni-codec-decode"
     )?.addEventListener(
       "click",
-      () => {
-
-        runCodec("decode");
-      }
+      () => runCodec("decode")
     );
 
     getElement(
@@ -1122,40 +1330,25 @@
       resetInspector
     );
 
-    /*
-      Invalidation des résultats lorsque
-      l'utilisateur modifie une saisie.
-    */
+    [
+      ["ni-url-input", "url"],
+      ["ni-ip-input", "ip"],
+      ["ni-subnet-input", "subnet"]
+    ].forEach(([id, type]) => {
 
-    getElement(
-      "ni-url-input"
-    )?.addEventListener(
-      "input",
-      () => {
+      getElement(id)?.addEventListener(
+        "input",
+        () => {
 
-        clearURLResult();
+          clearResult(type);
 
-        setValue(
-          "ni-url-status",
-          "Saisie modifiée. Relancez l'analyse."
-        );
-      }
-    );
-
-    getElement(
-      "ni-ip-input"
-    )?.addEventListener(
-      "input",
-      () => {
-
-        clearIPResult();
-
-        setValue(
-          "ni-ip-status",
-          "Saisie modifiée. Relancez l'analyse."
-        );
-      }
-    );
+          setValue(
+            `ni-${type}-status`,
+            "Saisie modifiée. Relancez l'analyse."
+          );
+        }
+      );
+    });
 
     getElement(
       "ni-codec-input"
@@ -1168,7 +1361,6 @@
         );
 
         if (output) {
-
           output.value = "";
         }
 
