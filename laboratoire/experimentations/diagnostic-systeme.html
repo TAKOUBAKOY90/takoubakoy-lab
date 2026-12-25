@@ -2,223 +2,32 @@
 <html lang="fr">
 
 <head>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Diagnostic système — Expérimentation 01 | TAKOUBAKOY LAB</title>
+  <title>Expérimentation 01 — System Diagnostic | TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Rapport technique de l'expérimentation 01 de TAKOUBAKOY LAB : développement, méthodologie, mesures réseau et validation fonctionnelle du diagnostic système.">
+  <meta name="description" content="Rapport technique de l'expérimentation 01 de TAKOUBAKOY LAB : diagnostic système, mesures réseau, graphiques adaptatifs, confidentialité et résilience.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
 
   <link rel="canonical" href="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/experimentations/diagnostic-systeme.html">
 
-  <!-- Open Graph -->
+  <!-- OPEN GRAPH -->
+
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Expérimentation 01 — Diagnostic système">
-  <meta property="og:description" content="Documentation technique, méthodologie expérimentale et résultats observés du diagnostic système.">
+  <meta property="og:title" content="Expérimentation 01 — System Diagnostic">
+  <meta property="og:description" content="Documentation technique du premier outil de diagnostic informatique développé par TAKOUBAKOY LAB.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/experimentations/diagnostic-systeme.html">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
-  <meta property="og:site_name" content="TAKOUBAKOY LAB">
   <meta property="og:locale" content="fr_FR">
+  <meta property="og:site_name" content="TAKOUBAKOY LAB">
 
   <link rel="icon" type="image/svg+xml" href="../../assets/images/favicon.svg">
   <link rel="stylesheet" href="../../assets/css/style.css">
 
-  <style>
-
-    .report-hero {
-      max-width: var(--content-width);
-      margin: 0 auto;
-      padding: 90px 24px 60px;
-    }
-
-    .report-hero h1 {
-      max-width: 900px;
-      margin-bottom: 24px;
-      font-size: clamp(2.4rem, 6vw, 4.5rem);
-      line-height: 1.08;
-      letter-spacing: -0.045em;
-    }
-
-    .report-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 24px;
-    }
-
-    .report-meta span {
-      padding: 6px 12px;
-      border: 1px solid var(--border-color);
-      border-radius: 6px;
-      background: var(--bg-card);
-      color: var(--accent-blue);
-      font-size: 0.8rem;
-      font-weight: 700;
-    }
-
-    .report-page .content-section + .content-section {
-      border-top: 1px solid var(--border-color);
-    }
-
-    .report-page .domain-card {
-      min-height: 190px;
-    }
-
-    .report-page .domain-card:hover {
-      transform: none;
-      border-color: var(--border-color);
-      background: var(--bg-card);
-    }
-
-    .report-page .domain-card p {
-      margin-bottom: 8px;
-    }
-
-    .report-note {
-      margin-top: 24px;
-      padding: 22px;
-      border-left: 3px solid var(--accent-blue);
-      border-radius: 8px;
-      background: var(--bg-card);
-      color: var(--text-muted);
-    }
-
-    .report-note strong {
-      color: var(--text-main);
-    }
-
-    /* Résultats expérimentaux */
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
-      margin-bottom: 32px;
-    }
-
-    .metric-card {
-      padding: 26px;
-      border: 1px solid var(--border-color);
-      border-radius: var(--radius);
-      background: var(--bg-card);
-    }
-
-    .metric-label {
-      display: block;
-      margin-bottom: 10px;
-      color: var(--text-muted);
-      font-size: 0.88rem;
-    }
-
-    .metric-value {
-      display: block;
-      color: var(--accent-blue);
-      font-size: clamp(1.7rem, 4vw, 2.5rem);
-      font-weight: 800;
-      line-height: 1.2;
-    }
-
-    /* Tableau des mesures */
-
-    .table-container {
-      overflow-x: auto;
-      margin-bottom: 30px;
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-    }
-
-    .report-table {
-      width: 100%;
-      border-collapse: collapse;
-      background: var(--bg-card);
-      font-size: 0.95rem;
-    }
-
-    .report-table caption {
-      padding: 18px;
-      text-align: left;
-      font-weight: 700;
-      color: var(--text-main);
-    }
-
-    .report-table th,
-    .report-table td {
-      padding: 16px;
-      border-bottom: 1px solid var(--border-color);
-      text-align: left;
-    }
-
-    .report-table thead th {
-      background: var(--bg-secondary);
-      color: var(--accent-blue);
-    }
-
-    .report-table td {
-      color: var(--text-muted);
-    }
-
-    .report-table tbody tr:last-child td,
-    .report-table tbody tr:last-child th {
-      border-bottom: none;
-    }
-
-    .report-page .project-panel p + p {
-      margin-top: 16px;
-    }
-
-    .report-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-top: 26px;
-    }
-
-    @media (max-width: 600px) {
-
-      .report-hero {
-        padding: 55px 22px;
-      }
-
-      .report-hero h1 {
-        font-size: 2.4rem;
-      }
-
-      .report-page .domain-card {
-        min-height: auto;
-      }
-
-      .metrics-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-
-      .metric-card {
-        padding: 22px;
-      }
-
-      .report-table {
-        font-size: 0.86rem;
-      }
-
-      .report-table th,
-      .report-table td {
-        padding: 12px;
-      }
-
-      .report-actions {
-        flex-direction: column;
-        align-items: flex-start;
-      }
-
-    }
-
-  </style>
-
-  <!-- JavaScript -->
-  <script src="../../assets/js/modules/browser-info.js" defer></script>
   <script src="../../assets/js/main.js" defer></script>
 
 </head>
@@ -226,10 +35,13 @@
 <body>
 
   <!-- EN-TÊTE -->
+
   <header class="site-header">
 
-    <a href="../../index.html" class="brand"
-       aria-label="TAKOUBAKOY LAB - Accueil">
+    <a
+      href="../../index.html"
+      class="brand"
+      aria-label="TAKOUBAKOY LAB — Accueil">
 
       <img
         src="../../assets/images/takoubakoy-lab-logo.svg"
@@ -266,543 +78,1055 @@
 
   </header>
 
-  <main class="report-page">
+  <main>
 
-    <!-- PRÉSENTATION DU RAPPORT -->
-    <section class="report-hero">
+    <!-- PRÉSENTATION -->
+
+    <section class="hero">
 
       <p class="eyebrow">
-        EXPÉRIMENTATION 01 — RAPPORT TECHNIQUE
+        TAKOUBAKOY LAB — EXPÉRIMENTATION 01
       </p>
 
-      <h1>Diagnostic système</h1>
-
-      <div class="report-meta">
-
-        <span>Documentation technique</span>
-        <span>Diagnostic informatique</span>
-        <span>Résultats documentés</span>
-
-      </div>
+      <h1>
+        System Diagnostic<br>
+        <span>Analyse de l'environnement numérique</span>
+      </h1>
 
       <p class="hero-description">
-        Étude technique d'un outil Web permettant
-        d'observer les informations système accessibles
-        depuis un navigateur et de réaliser
-        des mesures de connexion réseau.
+        Conception, développement et validation d'un outil
+        de diagnostic informatique accessible depuis
+        un navigateur web, intégrant des mesures réseau,
+        des graphiques adaptatifs et un rapport local.
       </p>
 
-      <div class="report-actions">
+      <p>
+        Module JavaScript : version 1.8.0<br>
+        Interface : révision 1.8.1<br>
+        Documentation actualisée le 25 décembre 2026.
+      </p>
 
-        <a href="../../diagnostic/" class="primary-link">
-          Accéder à l'outil
-          <span aria-hidden="true">→</span>
-        </a>
+      <a href="../../diagnostic/" class="primary-link">
 
-        <a href="#resultats" class="primary-link">
-          Consulter les résultats
-          <span aria-hidden="true">→</span>
-        </a>
+        Ouvrir System Diagnostic
+        <span aria-hidden="true">→</span>
 
-      </div>
+      </a>
 
     </section>
 
     <!-- OBJECTIF -->
-    <section class="content-section" id="objectif">
+
+    <section class="content-section">
 
       <div class="section-heading">
 
-        <h2>Objectif de l'expérimentation</h2>
+        <p class="eyebrow">OBJECTIF</p>
 
-        <p>
-          Développer une interface de diagnostic Web
-          capable de collecter et présenter
-          les informations techniques exposées
-          par le navigateur, puis de mesurer
-          certains paramètres réseau.
-        </p>
+        <h2>1. Objectif de l'expérimentation</h2>
 
       </div>
 
-      <div class="project-panel">
+      <p>
+        Cette expérimentation vise à concevoir un outil web
+        capable d'identifier les informations techniques
+        accessibles depuis un navigateur.
+      </p>
 
-        <h3>Observer un environnement numérique</h3>
+      <p>
+        L'objectif est également d'étudier les possibilités
+        et les limites des interfaces de programmation web
+        pour observer l'environnement numérique,
+        mesurer les performances réseau et présenter
+        les résultats de manière compréhensible.
+      </p>
 
-        <p>
-          L'objectif consiste à proposer un outil
-          accessible sans installation supplémentaire,
-          afin de mieux comprendre les caractéristiques
-          disponibles d'un environnement informatique.
-        </p>
+      <ul>
 
-      </div>
+        <li>Identifier le navigateur et la plateforme.</li>
+
+        <li>Observer les capacités de calcul exposées.</li>
+
+        <li>Consulter les estimations de mémoire.</li>
+
+        <li>Identifier les caractéristiques d'affichage.</li>
+
+        <li>Observer les informations graphiques WebGL.</li>
+
+        <li>Mesurer les temps de réponse HTTP.</li>
+
+        <li>Estimer le débit descendant.</li>
+
+        <li>Conserver et visualiser les mesures localement.</li>
+
+        <li>Générer un rapport technique téléchargeable.</li>
+
+      </ul>
 
     </section>
 
     <!-- ENVIRONNEMENT -->
-    <section class="content-section" id="environnement">
+
+    <section class="content-section">
 
       <div class="section-heading">
 
-        <h2>Environnement de test</h2>
+        <p class="eyebrow">ENVIRONNEMENT</p>
 
-        <p>
-          La session de validation fonctionnelle
-          documentée a été réalisée sur un ordinateur
-          portable sous Windows 11 avec Microsoft Edge.
-        </p>
+        <h2>2. Configuration technique</h2>
 
       </div>
 
-      <div class="domain-grid">
+      <ul>
 
-        <article class="domain-card">
+        <li>Interface : HTML5 et CSS.</li>
 
-          <h3>Système</h3>
+        <li>Logique applicative : JavaScript natif.</li>
 
-          <p>Windows 11</p>
-          <p>Microsoft Edge</p>
+        <li>Composants graphiques : Canvas 2D.</li>
 
-        </article>
+        <li>Informations système : interfaces web du navigateur.</li>
 
-        <article class="domain-card">
+        <li>Informations graphiques : WebGL.</li>
 
-          <h3>Processeur &amp; mémoire</h3>
+        <li>Requêtes réseau : Fetch API.</li>
 
-          <p>32 processeurs logiques indiqués.</p>
-          <p>32 Go de mémoire estimée indiqués.</p>
+        <li>Mesure temporelle : Performance API.</li>
 
-        </article>
+        <li>Interruption des requêtes : AbortController.</li>
 
-        <article class="domain-card">
+        <li>Adaptation des graphiques : ResizeObserver.</li>
 
-          <h3>Environnement graphique</h3>
+        <li>Stockage des historiques : localStorage.</li>
 
-          <p>NVIDIA GeForce RTX 5060 Laptop GPU.</p>
-          <p>WebGL 2.0 disponible.</p>
+        <li>Exportation : fichier texte généré avec Blob.</li>
 
-        </article>
+        <li>Hébergement : GitHub Pages.</li>
 
-      </div>
+        <li>Environnement mobile de validation : Android et Samsung Internet.</li>
 
-      <div class="report-note">
+      </ul>
 
-        <strong>Limite des informations :</strong>
-        les caractéristiques indiquées correspondent
-        aux informations enregistrées lors de la session.
-        Elles ne constituent pas une mesure exhaustive
-        des ressources matérielles réellement disponibles
-        ni une lecture directe de tous les composants.
-
-      </div>
+      <p>
+        Les fonctionnalités du diagnostic sont réalisées
+        sans dépendance à une bibliothèque JavaScript
+        graphique externe et sans serveur applicatif dédié.
+      </p>
 
     </section>
 
-    <!-- MÉTHODOLOGIE -->
-    <section class="content-section" id="methodologie">
+    <!-- ARCHITECTURE -->
+
+    <section class="content-section">
 
       <div class="section-heading">
 
-        <h2>Procédure de validation</h2>
+        <p class="eyebrow">ARCHITECTURE</p>
 
-        <p>
-          Les essais documentés ont été organisés
-          autour de six fonctions indépendantes.
-        </p>
+        <h2>3. Architecture du système</h2>
 
       </div>
 
-      <div class="domain-grid">
+      <p>
+        L'application repose sur une séparation entre
+        la collecte des informations du navigateur,
+        le traitement des données et leur présentation.
+      </p>
 
-        <article class="domain-card">
+      <pre><code>NAVIGATEUR WEB
+    |
+    +-- Interface HTML
+    |     diagnostic/index.html
+    |
+    +-- Design System
+    |     assets/css/style.css
+    |
+    +-- Navigation générale
+    |     assets/js/main.js
+    |
+    +-- Collecte des informations
+    |     browser-info.js
+    |
+    +-- Module de diagnostic
+          system-diagnostic.js
+          |
+          +-- Informations système
+          +-- Tests HTTP et débit
+          +-- Protections réseau
+          +-- Statistiques
+          +-- Graphiques Canvas
+          +-- Historiques locaux
+          +-- Exportation TXT</code></pre>
 
-          <h3>Informations système</h3>
+      <h3>3.1 — Module browser-info.js</h3>
 
-          <p>
-            Vérification du navigateur,
-            de la plateforme, des processeurs logiques,
-            de la mémoire estimée et de l'affichage.
-          </p>
+      <p>
+        Ce module fournit les informations techniques
+        accessibles depuis le navigateur.
+        Les données sont mises à disposition du module
+        de diagnostic par la fonction getBrowserInfo.
+      </p>
 
-        </article>
+      <h3>3.2 — Module system-diagnostic.js</h3>
 
-        <article class="domain-card">
+      <p>
+        Le module principal organise le traitement des données,
+        les tests réseau, les statistiques, les graphiques
+        et la génération du rapport local.
+      </p>
 
-          <h3>Capacités graphiques</h3>
+      <h3>3.3 — Interface utilisateur</h3>
 
-          <p>
-            Vérification de WebGL 2.0
-            et des informations graphiques accessibles.
-          </p>
+      <p>
+        L'interface utilise une organisation en cartes
+        et sections indépendantes adaptées aux ordinateurs,
+        tablettes et smartphones.
+        Le rendu mobile a été vérifié en conditions réelles.
+      </p>
 
-        </article>
+      <h3>3.4 — Gestion de version</h3>
 
-        <article class="domain-card">
+      <p>
+        L'adresse du module JavaScript est versionnée
+        dans l'interface afin de limiter les problèmes
+        de réutilisation d'anciens fichiers mis en cache.
+      </p>
 
-          <h3>Latence HTTP</h3>
-
-          <p>
-            Requêtes HTTP successives
-            vers une ressource du site
-            et mesure des temps de réponse
-            avec l'API Performance.
-          </p>
-
-        </article>
-
-        <article class="domain-card">
-
-          <h3>Débit descendant</h3>
-
-          <p>
-            Téléchargement volontaire
-            d'un échantillon de données
-            pouvant atteindre environ 1 Mo
-            et mesure du débit.
-          </p>
-
-        </article>
-
-        <article class="domain-card">
-
-          <h3>Historique &amp; export</h3>
-
-          <p>
-            Vérification de l'enregistrement local,
-            de l'affichage des mesures
-            et de l'export du rapport.
-          </p>
-
-        </article>
-
-        <article class="domain-card">
-
-          <h3>Gestion des données</h3>
-
-          <p>
-            Vérification de la suppression
-            de l'historique et de son absence
-            après actualisation de la page.
-          </p>
-
-        </article>
-
-      </div>
+      <pre><code>&lt;script
+  src="../assets/js/modules/system-diagnostic.js?v=1.8.0"
+  defer&gt;
+&lt;/script&gt;</code></pre>
 
     </section>
 
-    <!-- RÉSULTATS -->
-    <section class="content-section" id="resultats">
+    <!-- FONCTIONNALITÉS -->
+
+    <section class="content-section">
 
       <div class="section-heading">
 
-        <h2>Résultats expérimentaux</h2>
+        <p class="eyebrow">FONCTIONNALITÉS</p>
 
-        <p>
-          Les valeurs suivantes correspondent
-          à la session de validation historique.
-          Elles ne représentent ni des performances
-          garanties ni des mesures actualisées.
-        </p>
+        <h2>4. Diagnostic de l'environnement numérique</h2>
 
       </div>
 
-      <div class="metrics-grid">
+      <h3>4.1 — Navigateur et plateforme</h3>
 
-        <article class="metric-card">
+      <p>
+        Le module identifie les navigateurs reconnus
+        à partir de leur chaîne User-Agent.
+        Il présente également la plateforme
+        et la langue exposées par le navigateur.
+      </p>
 
-          <span class="metric-label">
-            Latence HTTP la plus basse observée
-          </span>
+      <p>
+        La reconnaissance de Samsung Internet,
+        Microsoft Edge, Mozilla Firefox, Opera,
+        Google Chrome et Apple Safari est prévue.
+        Samsung Internet a été vérifié lors des tests mobiles.
+      </p>
 
-          <strong class="metric-value">
-            53 ms
-          </strong>
+      <h3>4.2 — Processeur et mémoire</h3>
 
-        </article>
+      <p>
+        Le diagnostic affiche le nombre de processeurs
+        logiques exposés et l'estimation de mémoire
+        fournie lorsque cette information est disponible.
+      </p>
 
-        <article class="metric-card">
+      <h3>4.3 — Affichage</h3>
 
-          <span class="metric-label">
-            Débit descendant maximal observé
-          </span>
+      <p>
+        Les dimensions exposées par le navigateur
+        et le rapport de densité de pixels sont affichés.
+        Ces informations peuvent différer des caractéristiques
+        physiques de l'écran.
+      </p>
 
-          <strong class="metric-value">
-            18,39 Mbit/s
-          </strong>
+      <h3>4.4 — Processeur graphique et WebGL</h3>
 
-        </article>
+      <p>
+        Lorsque les fonctionnalités et les règles
+        de confidentialité du navigateur le permettent,
+        le module affiche la disponibilité de WebGL,
+        sa version, le fabricant et le moteur graphique exposé.
+      </p>
 
-        <article class="metric-card">
+      <h3>4.5 — Informations réseau</h3>
 
-          <span class="metric-label">
-            Débit descendant moyen observé
-          </span>
+      <p>
+        Le module présente l'état de connexion déclaré
+        par le navigateur ainsi que les estimations
+        du profil réseau, du débit descendant et de la latence.
+      </p>
 
-          <strong class="metric-value">
-            12,74 Mbit/s
-          </strong>
-
-        </article>
-
-      </div>
-
-      <!-- MESURES HTTP -->
-      <div class="table-container">
-
-        <table class="report-table">
-
-          <caption>Mesures de latence HTTP</caption>
-
-          <thead>
-            <tr>
-              <th scope="col">Essai</th>
-              <th scope="col">Résultat observé</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr>
-              <th scope="row">Mesure 1</th>
-              <td>Environ 53 ms</td>
-            </tr>
-            <tr>
-              <th scope="row">Mesure 2</th>
-              <td>Environ 99 ms</td>
-            </tr>
-          </tbody>
-
-        </table>
-
-      </div>
-
-      <!-- MESURES DE DÉBIT -->
-      <div class="table-container">
-
-        <table class="report-table">
-
-          <caption>Mesures du débit descendant</caption>
-
-          <thead>
-            <tr>
-              <th scope="col">Essai</th>
-              <th scope="col">Débit observé</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr>
-              <th scope="row">Mesure 1</th>
-              <td>15,38 Mbit/s</td>
-            </tr>
-            <tr>
-              <th scope="row">Mesure 2</th>
-              <td>4,46 Mbit/s</td>
-            </tr>
-            <tr>
-              <th scope="row">Mesure 3</th>
-              <td>18,39 Mbit/s</td>
-            </tr>
-            <tr>
-              <th scope="row">Moyenne</th>
-              <td>12,74 Mbit/s</td>
-            </tr>
-          </tbody>
-
-        </table>
-
-      </div>
-
-      <!-- ESTIMATIONS DU NAVIGATEUR -->
-      <div class="table-container">
-
-        <table class="report-table">
-
-          <caption>Estimations exposées par le navigateur</caption>
-
-          <thead>
-            <tr>
-              <th scope="col">Paramètre</th>
-              <th scope="col">Valeur</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            <tr>
-              <th scope="row">Débit estimé</th>
-              <td>10 Mbit/s</td>
-            </tr>
-            <tr>
-              <th scope="row">Latence estimée</th>
-              <td>100 ms</td>
-            </tr>
-            <tr>
-              <th scope="row">Profil réseau exposé</th>
-              <td>4G</td>
-            </tr>
-          </tbody>
-
-        </table>
-
-      </div>
-
-      <div class="report-note">
-
-        <strong>Précision :</strong>
-        les estimations du navigateur sont distinctes
-        des mesures effectuées par l'outil.
-        Le profil 4G indiqué ne confirme pas à lui seul
-        l'utilisation d'une connexion mobile physique.
-
-      </div>
+      <p>
+        Ces informations sont distinguées des mesures
+        HTTP réalisées directement par l'application.
+      </p>
 
     </section>
 
-    <!-- ANALYSE -->
-    <section class="content-section" id="analyse">
+    <!-- MESURES RÉSEAU -->
+
+    <section class="content-section">
 
       <div class="section-heading">
 
-        <h2>Analyse des résultats</h2>
+        <p class="eyebrow">MÉTHODOLOGIE</p>
+
+        <h2>5. Méthodes de mesure réseau</h2>
 
       </div>
 
-      <div class="project-panel">
+      <h3>5.1 — Test de latence HTTP</h3>
 
-        <h3>Interprétation des mesures</h3>
+      <p>
+        Le test effectue trois requêtes HTTP successives
+        vers un fichier hébergé sur le site.
+        Le temps écoulé jusqu'à la réception des en-têtes
+        de chaque réponse est mesuré.
+      </p>
 
-        <p>
-          Les mesures du débit descendant
-          présentent des variations importantes
-          entre les trois essais.
-        </p>
+      <p>
+        Le résultat présenté correspond à la moyenne
+        arithmétique des trois mesures.
+      </p>
 
-        <p>
-          Ces variations peuvent dépendre
-          des conditions réseau, de la charge
-          de la connexion, du serveur et
-          des caractéristiques de la ressource téléchargée.
-        </p>
+      <pre><code>Latence HTTP moyenne =
+(T1 + T2 + T3) / 3</code></pre>
 
-        <p>
-          Les résultats constituent des observations
-          propres aux conditions de la session expérimentale.
-        </p>
+      <p>
+        Cette mesure représente un temps de réponse HTTP
+        vers l'infrastructure d'hébergement du site.
+        Elle ne correspond pas à une mesure ICMP
+        ni à la latence de l'ensemble du réseau Internet.
+      </p>
+
+      <h3>5.2 — Test de débit descendant</h3>
+
+      <p>
+        Après autorisation explicite de l'utilisateur,
+        le module télécharge un fichier de test
+        depuis le serveur du site.
+      </p>
+
+      <p>
+        Le volume des données lues et la durée
+        du téléchargement sont utilisés pour calculer
+        une estimation du débit descendant.
+      </p>
+
+      <pre><code>Débit en Mbit/s =
+(Octets lus × 8)
+/
+(Durée en secondes × 1 000 000)</code></pre>
+
+      <p>
+        Cette mesure inclut le temps nécessaire
+        à l'établissement de la requête.
+        Elle ne représente donc pas nécessairement
+        le débit maximal disponible sur la connexion.
+      </p>
+
+      <h3>5.3 — Évaluation indicative</h3>
+
+      <ul>
+
+        <li>Inférieur à 5 Mbit/s : connexion limitée.</li>
+
+        <li>De 5 à moins de 25 Mbit/s : connexion modérée.</li>
+
+        <li>À partir de 25 Mbit/s : connexion rapide.</li>
+
+      </ul>
+
+      <p>
+        Ces seuils sont des catégories indicatives
+        définies pour cet outil.
+        Ils ne constituent pas une certification
+        officielle de la qualité d'une connexion.
+      </p>
+
+    </section>
+
+    <!-- TABLEAU DE BORD -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">VISUALISATION</p>
+
+        <h2>6. Tableau de bord des performances</h2>
 
       </div>
+
+      <p>
+        La version 1.8.0 introduit un tableau de bord
+        composé de six indicateurs statistiques.
+      </p>
+
+      <h3>6.1 — Statistiques de débit</h3>
+
+      <ul>
+
+        <li>Dernier débit mesuré.</li>
+        <li>Débit moyen.</li>
+        <li>Meilleur débit enregistré.</li>
+
+      </ul>
+
+      <h3>6.2 — Statistiques de latence</h3>
+
+      <ul>
+
+        <li>Latence minimale.</li>
+        <li>Latence moyenne.</li>
+        <li>Latence maximale.</li>
+
+      </ul>
+
+      <h3>6.3 — Graphiques adaptatifs</h3>
+
+      <p>
+        Les graphiques sont dessinés avec Canvas 2D
+        et redimensionnés selon l'espace disponible
+        dans l'interface.
+      </p>
+
+      <p>
+        Le débit descendant est représenté en bleu.
+        La latence HTTP est représentée en rouge.
+        Les axes sont gradués et les valeurs numériques
+        sont affichées à proximité des points.
+      </p>
+
+      <p>
+        Le rendu tient compte de la densité de pixels
+        du navigateur afin d'améliorer la netteté
+        des graphiques sur les écrans mobiles.
+      </p>
+
+      <h3>6.4 — Historique des mesures</h3>
+
+      <p>
+        Trois résultats de débit et trois résultats
+        de latence HTTP sont conservés au maximum
+        dans le stockage local du navigateur.
+      </p>
+
+      <p>
+        Les statistiques sont calculées uniquement
+        à partir des mesures conservées.
+        L'utilisateur peut effacer les deux historiques
+        depuis l'interface.
+      </p>
+
+    </section>
+
+    <!-- PROTECTIONS -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">SÉCURITÉ ET RÉSILIENCE</p>
+
+        <h2>7. Protections intégrées</h2>
+
+      </div>
+
+      <h3>7.1 — Limitation des délais</h3>
+
+      <ul>
+
+        <li>
+          Test de latence HTTP : délai maximal visé
+          de 15 secondes pour l'ensemble du test.
+        </li>
+
+        <li>
+          Test de débit : délai maximal visé
+          de 20 secondes.
+        </li>
+
+        <li>
+          Interruption des requêtes au moyen
+          d'AbortController.
+        </li>
+
+        <li>
+          Réactivation des commandes à la fin
+          du traitement.
+        </li>
+
+      </ul>
+
+      <h3>7.2 — Contrôle des téléchargements</h3>
+
+      <p>
+        Le module vérifie la taille annoncée du fichier
+        lorsqu'elle est disponible et interrompt
+        la lecture lorsque le seuil de 1 000 000 octets
+        est dépassé.
+      </p>
+
+      <p>
+        Cette protection limite les données acceptées
+        par le module.
+        Elle ne constitue pas une garantie absolue
+        de la consommation totale de données réseau.
+      </p>
+
+      <h3>7.3 — Contrôle de l'origine</h3>
+
+      <ul>
+
+        <li>Vérification de l'origine de destination.</li>
+
+        <li>Requêtes limitées à l'origine du site.</li>
+
+        <li>Refus des redirections HTTP.</li>
+
+        <li>Requêtes effectuées sans cookies applicatifs.</li>
+
+        <li>Contrôle du statut HTTP des réponses.</li>
+
+      </ul>
+
+      <h3>7.4 — Prévention des opérations simultanées</h3>
+
+      <p>
+        Le module empêche le lancement simultané
+        des tests de débit et de latence HTTP.
+        Les commandes concernées sont temporairement
+        désactivées pendant une mesure.
+      </p>
+
+      <p>
+        L'effacement des historiques est également
+        bloqué pendant l'exécution d'un test.
+      </p>
+
+    </section>
+
+    <!-- CONFIDENTIALITÉ -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">CONFIDENTIALITÉ</p>
+
+        <h2>8. Traitement et conservation des données</h2>
+
+      </div>
+
+      <p>
+        Les informations système sont traitées
+        dans le navigateur.
+        Les historiques sont conservés dans le stockage
+        local associé au site.
+      </p>
+
+      <pre><code>Stockage local :
+
+takoubakoy_speed_history
+takoubakoy_latency_history
+
+Maximum : 3 mesures par historique.</code></pre>
+
+      <p>
+        Le rapport est construit directement
+        dans le navigateur, puis téléchargé
+        sous la forme d'un fichier texte.
+      </p>
+
+      <pre><code>takoubakoy-lab-diagnostic.txt</code></pre>
+
+      <p>
+        La fonction d'exportation ne transmet pas
+        le contenu du rapport à un serveur.
+        Les tests réseau déclenchent toutefois
+        des requêtes vers l'infrastructure du site,
+        qui peut recevoir les informations techniques
+        ordinaires associées aux échanges HTTP.
+      </p>
+
+      <p>
+        Le rapport exporté peut contenir des informations
+        techniques susceptibles d'aider à identifier
+        l'environnement de navigation.
+        Il convient de vérifier son contenu avant partage.
+      </p>
+
+    </section>
+
+    <!-- RÉSULTATS EXPÉRIMENTAUX -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">VALIDATION</p>
+
+        <h2>9. Résultats expérimentaux</h2>
+
+      </div>
+
+      <p>
+        Les résultats suivants proviennent
+        de tests fonctionnels réalisés sur Android
+        avec Samsung Internet le 25 décembre 2026.
+      </p>
+
+      <h3>Test 1 — Diagnostic système</h3>
+
+      <ul>
+
+        <li>Navigateur : Samsung Internet.</li>
+
+        <li>Plateforme exposée : Android.</li>
+
+        <li>Processeurs logiques exposés : 8.</li>
+
+        <li>Mémoire estimée : 8 Go.</li>
+
+        <li>Résolution exposée : 360 × 800 pixels.</li>
+
+        <li>Densité de pixels : 3,75×.</li>
+
+        <li>WebGL : disponible.</li>
+
+      </ul>
+
+      <p>
+        Résultat : collecte et affichage
+        des informations techniques validés
+        sur l'environnement testé.
+      </p>
+
+      <h3>Test 2 — Mesures de débit</h3>
+
+      <p>
+        Trois résultats conservés dans l'historique :
+      </p>
+
+      <ul>
+
+        <li>Test 1 : 24,21 Mbit/s.</li>
+
+        <li>Test 2 : 5,98 Mbit/s.</li>
+
+        <li>Test 3 : 3,47 Mbit/s.</li>
+
+      </ul>
+
+      <p>
+        Volume affiché pour chaque téléchargement :
+        0,907 Mo.
+      </p>
+
+      <p>Statistiques obtenues :</p>
+
+      <ul>
+
+        <li>Dernier débit : 3,47 Mbit/s.</li>
+
+        <li>Débit moyen : 11,22 Mbit/s.</li>
+
+        <li>Meilleur débit : 24,21 Mbit/s.</li>
+
+      </ul>
+
+      <p>
+        Résultat : mesure, conservation
+        et calcul des statistiques validés.
+      </p>
+
+      <h3>Test 3 — Mesures de latence HTTP</h3>
+
+      <ul>
+
+        <li>Test 1 : 56,4 ms.</li>
+
+        <li>Test 2 : 129,5 ms.</li>
+
+        <li>Test 3 : 231,2 ms.</li>
+
+      </ul>
+
+      <p>Statistiques obtenues :</p>
+
+      <ul>
+
+        <li>Latence minimale : 56,4 ms.</li>
+
+        <li>Latence moyenne : 139,0 ms.</li>
+
+        <li>Latence maximale : 231,2 ms.</li>
+
+      </ul>
+
+      <p>
+        Résultat : les statistiques affichées
+        sont cohérentes avec les mesures enregistrées.
+      </p>
+
+      <h3>Test 4 — Interface mobile</h3>
+
+      <p>
+        Les six cartes statistiques, les deux graphiques
+        et les commandes de diagnostic ont été observés
+        sur un écran de smartphone.
+      </p>
+
+      <p>
+        Les axes gradués et les valeurs des mesures
+        étaient lisibles dans les captures de validation.
+      </p>
+
+      <p>
+        Résultat : présentation mobile
+        validée sur l'appareil utilisé.
+      </p>
+
+      <h3>Test 5 — Exportation du rapport</h3>
+
+      <p>
+        Le rapport TXT a été téléchargé et examiné.
+        Il comportait le numéro de version 1.8.0,
+        les informations système, les statistiques
+        et les deux historiques.
+      </p>
+
+      <p>
+        Résultat : exportation du rapport
+        technique enrichi validée.
+      </p>
+
+      <h3>Test 6 — Dépassement des délais réseau</h3>
+
+      <p>
+        Lors d'une situation d'indisponibilité réseau,
+        les deux tests ont affiché des messages
+        d'interruption contrôlée.
+      </p>
+
+      <pre><code>Latence HTTP :
+Test interrompu : délai de 15 secondes dépassé.
+
+Test de débit :
+Test interrompu : délai de 20 secondes dépassé.</code></pre>
+
+      <p>
+        Les commandes étaient de nouveau disponibles
+        après l'interruption.
+        La durée exacte des tests n'a pas fait l'objet
+        d'une mesure indépendante.
+      </p>
+
+      <p>
+        Résultat : déclenchement observé
+        des mécanismes de dépassement de délai.
+      </p>
+
+      <h3>Test 7 — Récupération réseau</h3>
+
+      <p>
+        Après rétablissement de la connexion,
+        de nouveaux tests ont été exécutés.
+      </p>
+
+      <ul>
+
+        <li>Latence HTTP : 146 ms.</li>
+
+        <li>Débit descendant : 5,09 Mbit/s.</li>
+
+        <li>Volume affiché : 0,907 Mo.</li>
+
+        <li>Durée affichée : 1,43 seconde.</li>
+
+      </ul>
+
+      <p>
+        Résultat : reprise fonctionnelle des mesures
+        après l'indisponibilité réseau.
+      </p>
+
+    </section>
+
+    <!-- ÉVOLUTION -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">DÉVELOPPEMENT</p>
+
+        <h2>10. Historique des versions</h2>
+
+      </div>
+
+      <h3>Version 1.7.0</h3>
+
+      <p>
+        Diagnostic système, mesures réseau,
+        conservation des historiques, graphiques
+        et exportation TXT.
+      </p>
+
+      <h3>Version 1.7.1</h3>
+
+      <p>
+        Amélioration de la reconnaissance des navigateurs
+        et introduction des protections du test HTTP.
+      </p>
+
+      <h3>Version 1.7.2</h3>
+
+      <p>
+        Renforcement des protections réseau,
+        contrôle de l'origine, limitation de lecture
+        et prévention des tests simultanés.
+      </p>
+
+      <h3>Version 1.8.0</h3>
+
+      <p>
+        Graphiques adaptatifs, statistiques avancées,
+        affichage de l'historique HTTP,
+        format numérique français et rapport enrichi.
+      </p>
+
+      <h3>Révision d'interface 1.8.1</h3>
+
+      <p>
+        Versionnement de l'adresse du module JavaScript
+        afin de limiter les conflits de cache
+        lors des mises à jour.
+      </p>
 
     </section>
 
     <!-- LIMITES -->
-    <section class="content-section" id="limites">
+
+    <section class="content-section">
 
       <div class="section-heading">
 
-        <h2>Limites techniques</h2>
+        <p class="eyebrow">ANALYSE</p>
 
-        <p>
-          Un diagnostic Web dépend des interfaces,
-          des restrictions et des informations
-          accessibles au navigateur.
-        </p>
+        <h2>11. Limites et perspectives</h2>
 
       </div>
 
-      <div class="domain-grid">
+      <ul>
 
-        <article class="domain-card">
+        <li>
+          Le navigateur ne fournit pas un inventaire
+          exhaustif du matériel informatique.
+        </li>
 
-          <h3>Accès matériel limité</h3>
+        <li>
+          Les informations système exposées peuvent être
+          réduites ou modifiées pour des raisons
+          de confidentialité.
+        </li>
 
-          <p>
-            Le navigateur ne fournit pas nécessairement
-            toutes les informations physiques du processeur,
-            de la mémoire ou de la carte graphique.
-          </p>
+        <li>
+          L'état de connexion déclaré par le navigateur
+          ne garantit pas l'accès à Internet.
+        </li>
 
-        </article>
+        <li>
+          Une latence estimée de 0 ms ne signifie pas
+          une absence réelle de latence réseau.
+        </li>
 
-        <article class="domain-card">
+        <li>
+          Les tests réseau concernent l'infrastructure
+          d'hébergement de TAKOUBAKOY LAB.
+        </li>
 
-          <h3>Variabilité des mesures</h3>
+        <li>
+          La consommation réseau totale peut dépasser
+          le seuil de lecture du fichier de test.
+        </li>
 
-          <p>
-            La latence et le débit dépendent
-            des conditions réseau,
-            du serveur et du moment de la mesure.
-          </p>
+        <li>
+          Les historiques restent dépendants
+          de la disponibilité du stockage local.
+        </li>
 
-        </article>
+        <li>
+          Les délais d'interruption peuvent dépendre
+          de l'exécution effective du JavaScript
+          dans le navigateur.
+        </li>
 
-        <article class="domain-card">
+      </ul>
 
-          <h3>Portée du diagnostic</h3>
+      <h3>Vérifications complémentaires prévues</h3>
 
-          <p>
-            Les résultats ne remplacent pas
-            un diagnostic matériel spécialisé
-            ni une mesure réseau réalisée
-            dans des conditions de laboratoire.
-          </p>
+      <ul>
 
-        </article>
+        <li>Validation sur plusieurs navigateurs de bureau.</li>
+
+        <li>Audit complet d'accessibilité.</li>
+
+        <li>Tests spécifiques des réponses HTTP en erreur.</li>
+
+        <li>Tests du refus des redirections.</li>
+
+        <li>Tests de dépassement de la limite de lecture.</li>
+
+        <li>Tests lorsque le stockage local est indisponible.</li>
+
+        <li>Vérification de la gestion du cache.</li>
+
+      </ul>
+
+    </section>
+
+    <!-- CONCLUSION -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">CONCLUSION</p>
+
+        <h2>12. Conclusion technique</h2>
+
+      </div>
+
+      <p>
+        L'expérimentation 01 aboutit à un outil
+        de diagnostic informatique fonctionnel,
+        accessible depuis un navigateur web.
+      </p>
+
+      <p>
+        Les tests réalisés sur smartphone confirment
+        la collecte des informations système,
+        les mesures de débit et de latence,
+        le calcul des statistiques, la visualisation
+        des résultats et l'exportation d'un rapport local.
+      </p>
+
+      <p>
+        Les mécanismes d'interruption des tests réseau
+        et la reprise ultérieure des mesures
+        ont également été observés.
+      </p>
+
+      <p>
+        System Diagnostic constitue le premier outil
+        numérique développé et documenté
+        par TAKOUBAKOY LAB.
+        Il représente une base pour la conception
+        de futures solutions de diagnostic,
+        d'observation et d'analyse numérique.
+      </p>
+
+      <div class="project-panel">
+
+        <h3>Accéder à l'outil</h3>
+
+        <p>
+          System Diagnostic est disponible publiquement.
+          Les fonctionnalités principales ont été
+          validées sur mobile.
+        </p>
+
+        <a
+          href="../../diagnostic/"
+          class="primary-link">
+
+          Ouvrir System Diagnostic
+          <span aria-hidden="true">→</span>
+
+        </a>
 
       </div>
 
     </section>
 
-    <!-- CONCLUSION -->
-    <section class="philosophy-section" id="conclusion">
+    <!-- NAVIGATION -->
 
-      <h2>Conclusion de l'expérimentation</h2>
+    <section class="content-section">
 
-      <p>
-        Selon le rapport de validation initial,
-        les fonctions principales de collecte,
-        de mesure, d'historique, d'export
-        et de suppression des données ont été vérifiées.
-      </p>
+      <div class="section-heading">
 
-      <p>
-        Cette réalisation constitue une base
-        pour de futures expérimentations consacrées
-        aux systèmes, aux réseaux et aux infrastructures.
-      </p>
+        <p class="eyebrow">NAVIGATION</p>
 
-      <div class="report-actions">
-
-        <a href="../../diagnostic/" class="primary-link">
-          Ouvrir le diagnostic
-          <span aria-hidden="true">→</span>
-        </a>
-
-        <a href="../#experimentations-documentees"
-           class="primary-link">
-          Toutes les expérimentations
-          <span aria-hidden="true">→</span>
-        </a>
-
-        <a href="../../ressources/#bibliotheque"
-           class="primary-link">
-          Bibliothèque technique
-          <span aria-hidden="true">→</span>
-        </a>
+        <h2>Autres travaux du laboratoire</h2>
 
       </div>
+
+      <p>
+
+        <a href="../" class="primary-link">
+          Retour à la recherche →
+        </a>
+
+      </p>
+
+      <p>
+
+        <a
+          href="environnement-wsl2-docker.html"
+          class="primary-link">
+
+          Expérimentation 02 — WSL 2 &amp; Docker →
+
+        </a>
+
+      </p>
+
+      <p>
+
+        <a
+          href="laboratoire-reseau-docker.html"
+          class="primary-link">
+
+          Expérimentation 03 — Laboratoire réseau Docker →
+
+        </a>
+
+      </p>
+
+      <p>
+
+        <a
+          href="deploiement-multi-conteneurs-docker-compose.html"
+          class="primary-link">
+
+          Expérimentation 04 — Docker Compose →
+
+        </a>
+
+      </p>
 
     </section>
 
   </main>
 
   <!-- PIED DE PAGE -->
+
   <footer class="site-footer">
 
     <p class="footer-brand">TAKOUBAKOY LAB</p>
 
     <p class="footer-tagline">Digital Independence</p>
 
-    <nav class="footer-nav" aria-label="Navigation de pied de page">
+    <nav
+      class="footer-nav"
+      aria-label="Navigation de pied de page">
 
       <a href="../../outils-solutions/">IA &amp; Solutions</a>
       <a href="../../securite/">Cybersécurité</a>
