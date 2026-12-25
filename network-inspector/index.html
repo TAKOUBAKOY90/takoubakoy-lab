@@ -8,7 +8,7 @@
 
   <title>Network Inspector — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Analysez les URL HTTP et HTTPS, les adresses IPv4 et IPv6, calculez les sous-réseaux CIDR et encodez les composants d'URL directement depuis votre navigateur.">
+  <meta name="description" content="Analysez les URL, les adresses IPv4 et IPv6, calculez les sous-réseaux CIDR et encodez les composants d'URL directement depuis votre navigateur.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Network Inspector — TAKOUBAKOY LAB">
-  <meta property="og:description" content="Outil local d'analyse des URL, des adresses IP et de calcul des sous-réseaux IPv4.">
+  <meta property="og:description" content="Outil local d'analyse URL, IPv4, IPv6 et de calcul des sous-réseaux CIDR.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/network-inspector/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:locale" content="fr_FR">
@@ -33,7 +33,7 @@
     /* ========================================
        TAKOUBAKOY LAB
        NETWORK INSPECTOR
-       Interface 0.2.0
+       Interface 0.3.0
     ======================================== */
 
     .inspector-page [hidden] {
@@ -124,6 +124,7 @@
     .inspector-form {
       display: grid;
       gap: 14px;
+      min-width: 0;
     }
 
     .inspector-form label {
@@ -138,6 +139,7 @@
       box-sizing: border-box;
       width: 100%;
       max-width: 100%;
+      min-width: 0;
       margin: 0;
       padding: 15px 16px;
       border: 1px solid var(--border-color);
@@ -225,6 +227,7 @@
     /* RÉSULTATS */
 
     .inspector-results {
+      min-width: 0;
       margin-top: 26px;
       padding-top: 24px;
       border-top: 1px solid var(--border-color);
@@ -274,7 +277,7 @@
       grid-column: 1 / -1;
     }
 
-    /* PARAMÈTRES D'URL */
+    /* PARAMÈTRES URL */
 
     .inspector-parameters {
       margin-top: 24px;
@@ -307,10 +310,11 @@
       white-space: pre-wrap;
     }
 
-    /* SUBNET CALCULATOR */
+    /* CALCULATEURS IPV4 ET IPV6 */
 
     .subnet-group {
       margin-top: 24px;
+      min-width: 0;
     }
 
     .subnet-group h4 {
@@ -319,13 +323,22 @@
       font-size: 1rem;
     }
 
-    .subnet-binary dd {
+    .subnet-binary dd,
+    .ipv6-address dd {
       font-family: monospace;
       font-size: 0.9rem;
-      font-weight: 600;
       line-height: 1.75;
       letter-spacing: 0.015em;
       overflow-wrap: anywhere;
+    }
+
+    .ipv6-capacity dd {
+      color: var(--accent-blue);
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+      line-height: 1.65;
     }
 
     .subnet-note {
@@ -345,7 +358,7 @@
       background: rgba(255, 83, 100, 0.06);
     }
 
-    /* INFORMATIONS ET LIMITES */
+    /* CONFIDENTIALITÉ */
 
     .inspector-note {
       padding: 24px;
@@ -368,6 +381,7 @@
 
     .inspector-note .primary-link {
       margin-top: 22px;
+      margin-bottom: 16px;
     }
 
     /* SMARTPHONES */
@@ -399,6 +413,10 @@
         grid-column: auto;
       }
 
+      .inspector-result {
+        padding: 16px;
+      }
+
       .inspector-actions {
         align-items: stretch;
         flex-direction: column;
@@ -423,13 +441,18 @@
         padding: 12px;
       }
 
+      .subnet-binary dd,
+      .ipv6-address dd {
+        font-size: 0.85rem;
+      }
+
     }
 
   </style>
 
-  <!-- JAVASCRIPT TAKOUBAKOY LAB -->
+  <!-- JAVASCRIPT -->
 
-  <script src="../assets/js/modules/network-inspector.js?v=0.2.0" defer></script>
+  <script src="../assets/js/modules/network-inspector.js?v=0.3.0" defer></script>
   <script src="../assets/js/main.js" defer></script>
 
 </head>
@@ -496,7 +519,7 @@
 
       <p class="hero-description">
         Analysez les adresses web et IP,
-        calculez les sous-réseaux IPv4
+        calculez les sous-réseaux IPv4 et IPv6
         et explorez les composants des URL
         directement dans votre navigateur.
       </p>
@@ -509,7 +532,9 @@
 
         <a href="#ip-inspector">Analyse IP</a>
 
-        <a href="#subnet-calculator">Sous-réseaux</a>
+        <a href="#subnet-calculator">Sous-réseaux IPv4</a>
+
+        <a href="#ipv6-subnet-calculator">Sous-réseaux IPv6</a>
 
         <a href="#url-codec">Encodage</a>
 
@@ -679,7 +704,7 @@
 
             <p class="inspector-help">
               Les valeurs sont affichées localement.
-              Elles ne sont pas incluses dans le rapport exporté.
+              Elles ne sont pas incluses dans le rapport.
             </p>
 
           </div>
@@ -735,7 +760,7 @@
 
             Saisissez une adresse IP sans port,
             sans préfixe CIDR et sans identifiant de zone.
-            Pour les préfixes IPv4, utilisez le calculateur
+            Pour les préfixes CIDR, utilisez les calculateurs
             de sous-réseaux.
 
           </p>
@@ -855,7 +880,7 @@
 
             <button type="submit" class="primary-link">
 
-              Calculer le sous-réseau
+              Calculer le sous-réseau IPv4
               <span aria-hidden="true">→</span>
 
             </button>
@@ -873,16 +898,12 @@
 
         </p>
 
-        <!-- RÉSULTATS CIDR -->
-
         <div
           id="ni-subnet-results"
           class="inspector-results"
           hidden>
 
-          <h3>Résultats du calcul</h3>
-
-          <!-- IDENTIFICATION -->
+          <h3>Résultats du calcul IPv4</h3>
 
           <dl class="inspector-result-grid">
 
@@ -908,8 +929,6 @@
             </div>
 
           </dl>
-
-          <!-- MASQUES -->
 
           <div class="subnet-group">
 
@@ -942,8 +961,6 @@
 
           </div>
 
-          <!-- PLAGE D'HÔTES -->
-
           <div class="subnet-group">
 
             <h4>Plage d'adresses hôtes</h4>
@@ -968,8 +985,6 @@
 
           </div>
 
-          <!-- CAPACITÉ -->
-
           <div class="subnet-group">
 
             <h4>Capacité du sous-réseau</h4>
@@ -993,8 +1008,6 @@
             </dl>
 
           </div>
-
-          <!-- REPRÉSENTATION BINAIRE -->
 
           <div class="subnet-group">
 
@@ -1022,6 +1035,239 @@
 
           <p
             id="ni-subnet-note"
+            class="subnet-note">
+
+            Non disponible
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- IPV6 SUBNET CALCULATOR -->
+
+    <section
+      class="inspector-section"
+      id="ipv6-subnet-calculator">
+
+      <div class="section-heading">
+
+        <h2>IPv6 Subnet Calculator</h2>
+
+        <p>
+          Analysez les préfixes IPv6 et calculez
+          les limites et la capacité exacte
+          d'un bloc d'adresses sur 128 bits.
+        </p>
+
+      </div>
+
+      <div class="inspector-panel">
+
+        <form
+          id="ni-ipv6-subnet-form"
+          class="inspector-form"
+          autocomplete="off">
+
+          <label for="ni-ipv6-subnet-input">
+            Adresse IPv6 avec préfixe CIDR
+          </label>
+
+          <input
+            type="text"
+            id="ni-ipv6-subnet-input"
+            placeholder="2001:db8:abcd:1234::42/64"
+            maxlength="4096"
+            autocapitalize="none"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="ni-ipv6-subnet-help"
+            required>
+
+          <p
+            id="ni-ipv6-subnet-help"
+            class="inspector-help">
+
+            Saisissez une adresse IPv6 sans crochets
+            ni identifiant de zone, suivie d'un préfixe
+            compris entre /0 et /128.
+
+            Exemple : 2001:db8::1/64.
+
+          </p>
+
+          <div class="inspector-actions">
+
+            <button type="submit" class="primary-link">
+
+              Calculer le sous-réseau IPv6
+              <span aria-hidden="true">→</span>
+
+            </button>
+
+          </div>
+
+        </form>
+
+        <p
+          id="ni-ipv6-subnet-status"
+          class="inspector-status"
+          role="status">
+
+          En attente d'une adresse IPv6 avec préfixe CIDR.
+
+        </p>
+
+        <div
+          id="ni-ipv6-subnet-results"
+          class="inspector-results"
+          hidden>
+
+          <h3>Résultats du calcul IPv6</h3>
+
+          <!-- IDENTIFICATION -->
+
+          <dl class="inspector-result-grid">
+
+            <div class="inspector-result inspector-result-wide ipv6-address">
+
+              <dt>Adresse saisie normalisée</dt>
+              <dd id="ni-ipv6-subnet-input-value">Non disponible</dd>
+
+            </div>
+
+            <div class="inspector-result">
+
+              <dt>Préfixe CIDR</dt>
+              <dd id="ni-ipv6-subnet-prefix">Non disponible</dd>
+
+            </div>
+
+            <div class="inspector-result">
+
+              <dt>Nombre de bits hors préfixe</dt>
+              <dd id="ni-ipv6-subnet-host-bits">Non disponible</dd>
+
+            </div>
+
+            <div class="inspector-result inspector-result-highlight inspector-result-wide ipv6-address">
+
+              <dt>Préfixe réseau</dt>
+              <dd id="ni-ipv6-subnet-network">Non disponible</dd>
+
+            </div>
+
+          </dl>
+
+          <!-- REPRÉSENTATIONS IPV6 -->
+
+          <div class="subnet-group">
+
+            <h4>Représentations de l'adresse</h4>
+
+            <dl class="inspector-result-grid">
+
+              <div class="inspector-result inspector-result-wide ipv6-address">
+
+                <dt>Adresse développée</dt>
+                <dd id="ni-ipv6-subnet-expanded">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide ipv6-address">
+
+                <dt>Adresse compressée</dt>
+                <dd id="ni-ipv6-subnet-compressed">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide ipv6-address">
+
+                <dt>Masque hexadécimal</dt>
+                <dd id="ni-ipv6-subnet-mask">Non disponible</dd>
+
+              </div>
+
+            </dl>
+
+          </div>
+
+          <!-- LIMITES DU BLOC -->
+
+          <div class="subnet-group">
+
+            <h4>Limites du bloc IPv6</h4>
+
+            <dl class="inspector-result-grid">
+
+              <div class="inspector-result inspector-result-wide ipv6-address">
+
+                <dt>Première adresse du bloc</dt>
+                <dd id="ni-ipv6-subnet-first">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide ipv6-address">
+
+                <dt>Dernière adresse du bloc</dt>
+                <dd id="ni-ipv6-subnet-last">Non disponible</dd>
+
+              </div>
+
+            </dl>
+
+          </div>
+
+          <!-- CAPACITÉ EXACTE -->
+
+          <div class="subnet-group">
+
+            <h4>Capacité du bloc IPv6</h4>
+
+            <dl class="inspector-result-grid">
+
+              <div class="inspector-result inspector-result-wide ipv6-capacity">
+
+                <dt>Nombre total exact d'adresses</dt>
+                <dd id="ni-ipv6-subnet-total">Non disponible</dd>
+
+              </div>
+
+            </dl>
+
+          </div>
+
+          <!-- BINAIRE 128 BITS -->
+
+          <div class="subnet-group">
+
+            <h4>Représentation binaire sur 128 bits</h4>
+
+            <dl class="inspector-result-grid">
+
+              <div class="inspector-result inspector-result-wide subnet-binary">
+
+                <dt>Adresse IPv6 en binaire</dt>
+                <dd id="ni-ipv6-subnet-binary-ip">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide subnet-binary">
+
+                <dt>Masque IPv6 en binaire</dt>
+                <dd id="ni-ipv6-subnet-binary-mask">Non disponible</dd>
+
+              </div>
+
+            </dl>
+
+          </div>
+
+          <p
+            id="ni-ipv6-subnet-note"
             class="subnet-note">
 
             Non disponible
@@ -1076,9 +1322,9 @@
             id="ni-codec-help"
             class="inspector-help">
 
-            L'encodage concerne un composant d'URL,
-            par exemple une valeur de paramètre.
-            Il ne préserve pas la structure d'une URL complète.
+            L'encodage concerne un composant d'URL.
+            Il ne préserve pas la structure
+            d'une URL complète.
 
           </p>
 
@@ -1136,8 +1382,8 @@
 
         <p>
           Exportez les analyses URL, IP et les calculs
-          de sous-réseaux dans un fichier texte
-          généré localement.
+          de sous-réseaux IPv4 et IPv6 dans un fichier
+          texte généré localement.
         </p>
 
       </div>
@@ -1238,16 +1484,22 @@
         </p>
 
         <p>
-          Le calculateur IPv4 détermine les caractéristiques
-          arithmétiques d'un bloc CIDR.
-          Il ne vérifie pas quelles adresses sont réellement
-          disponibles ou utilisées sur un réseau.
+          Les calculateurs déterminent les caractéristiques
+          arithmétiques des blocs CIDR.
+          Ils ne vérifient pas quelles adresses sont
+          réellement disponibles sur un réseau.
         </p>
 
         <p>
-          Les préfixes /31 sont traités dans le contexte
-          des liaisons point à point. Le préfixe /32
-          représente une seule adresse IPv4.
+          Les préfixes IPv4 /31 sont traités dans le contexte
+          des liaisons point à point.
+          Le préfixe /32 représente une seule adresse IPv4.
+        </p>
+
+        <p>
+          Les calculs IPv6 sont effectués sur 128 bits
+          avec BigInt pour préserver la précision.
+          IPv6 ne possède pas d'adresse de broadcast.
         </p>
 
         <p>
