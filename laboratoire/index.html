@@ -2,21 +2,23 @@
 <html lang="fr">
 
 <head>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Recherche & Innovation — TAKOUBAKOY LAB</title>
+  <title>Recherche &amp; Innovation — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Laboratoire indépendant de recherche informatique, d'intelligence artificielle, d'ingénierie logicielle et d'expérimentation technologique.">
+  <meta name="description" content="Laboratoire indépendant de recherche informatique, d'intelligence artificielle, d'ingénierie logicielle et d'expérimentation technologique. Découvrez les travaux documentés et les outils numériques de TAKOUBAKOY LAB.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
 
   <link rel="canonical" href="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/">
 
-  <!-- Open Graph -->
+  <!-- OPEN GRAPH -->
+
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Recherche & Innovation — TAKOUBAKOY LAB">
+  <meta property="og:title" content="Recherche &amp; Innovation — TAKOUBAKOY LAB">
   <meta property="og:description" content="Recherche informatique, expérimentation, innovation et développement de technologies indépendantes.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
@@ -57,7 +59,12 @@
       margin-top: 24px;
     }
 
-    /* Expérimentations documentées */
+    .research-page a:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 4px;
+    }
+
+    /* EXPÉRIMENTATIONS DOCUMENTÉES */
 
     .experiment-grid {
       display: grid;
@@ -131,7 +138,7 @@
       white-space: normal;
     }
 
-    /* Méthodologie */
+    /* MÉTHODOLOGIE */
 
     .research-method {
       display: grid;
@@ -157,6 +164,8 @@
       font-size: 0.95rem;
     }
 
+    /* TABLETTES */
+
     @media (max-width: 900px) {
 
       .experiment-grid {
@@ -168,6 +177,8 @@
       }
 
     }
+
+    /* SMARTPHONES */
 
     @media (max-width: 600px) {
 
@@ -188,14 +199,22 @@
       }
 
       .experiment-actions {
+        align-items: stretch;
         flex-direction: column;
+      }
+
+      .experiment-actions .primary-link {
+        box-sizing: border-box;
+        width: 100%;
+        justify-content: center;
       }
 
     }
 
   </style>
 
-  <!-- JavaScript -->
+  <!-- JAVASCRIPT -->
+
   <script src="../assets/js/modules/browser-info.js" defer></script>
   <script src="../assets/js/main.js" defer></script>
 
@@ -204,10 +223,13 @@
 <body>
 
   <!-- EN-TÊTE -->
+
   <header class="site-header">
 
-    <a href="../index.html" class="brand"
-       aria-label="TAKOUBAKOY LAB - Accueil">
+    <a
+      href="../index.html"
+      class="brand"
+      aria-label="TAKOUBAKOY LAB — Accueil">
 
       <img
         src="../assets/images/takoubakoy-lab-logo.svg"
@@ -247,6 +269,7 @@
   <main class="research-page">
 
     <!-- INTRODUCTION -->
+
     <section class="hero">
 
       <p class="eyebrow">
@@ -266,15 +289,22 @@
         de solutions numériques maîtrisées.
       </p>
 
-      <a href="#experimentations-documentees" class="primary-link">
+      <a
+        href="#experimentations-documentees"
+        class="primary-link">
+
         Découvrir nos travaux
         <span aria-hidden="true">→</span>
+
       </a>
 
     </section>
 
     <!-- VISION -->
-    <section class="philosophy-section" id="vision">
+
+    <section
+      class="philosophy-section"
+      id="vision">
 
       <p class="eyebrow">NOTRE VISION</p>
 
@@ -301,7 +331,10 @@
     </section>
 
     <!-- AXES DE RECHERCHE -->
-    <section class="content-section" id="axes-recherche">
+
+    <section
+      class="content-section"
+      id="axes-recherche">
 
       <div class="section-heading">
 
@@ -318,58 +351,76 @@
       <div class="domain-grid">
 
         <article class="domain-card">
+
           <h3>Intelligence artificielle</h3>
+
           <p>
             Modèles locaux, systèmes multi-agents,
             automatisation intelligente et
             supervision des technologies IA.
           </p>
+
         </article>
 
         <article class="domain-card">
+
           <h3>Ingénierie logicielle</h3>
+
           <p>
             Architecture logicielle, développement
             multiplateforme, qualité du code
             et méthodologies de conception.
           </p>
+
         </article>
 
         <article class="domain-card">
+
           <h3>Cybersécurité défensive</h3>
+
           <p>
             Protection des systèmes, isolation
             des environnements, confidentialité
             et sécurité dès la conception.
           </p>
+
         </article>
 
         <article class="domain-card">
+
           <h3>Systèmes &amp; infrastructures</h3>
+
           <p>
             Architectures informatiques,
             systèmes locaux, virtualisation,
             conteneurisation et calcul distribué.
           </p>
+
         </article>
 
         <article class="domain-card">
+
           <h3>Diagnostic &amp; performances</h3>
+
           <p>
             Observation des systèmes,
             mesure des ressources,
             analyse des performances
             et validation technique.
           </p>
+
         </article>
 
         <article class="domain-card">
+
           <h3>Indépendance technologique</h3>
+
           <p>
             Souveraineté des données,
             interopérabilité, logiciels libres
             et maîtrise des infrastructures.
           </p>
+
         </article>
 
       </div>
@@ -377,7 +428,10 @@
     </section>
 
     <!-- ENVIRONNEMENTS EXPÉRIMENTAUX -->
-    <section class="content-section" id="experimentation">
+
+    <section
+      class="content-section"
+      id="experimentation">
 
       <div class="section-heading">
 
@@ -394,30 +448,39 @@
       <div class="domain-grid">
 
         <article class="domain-card">
+
           <h3>Environnements de test</h3>
+
           <p>
             Machines virtuelles, conteneurs,
             configurations expérimentales
             et validation des architectures.
           </p>
+
         </article>
 
         <article class="domain-card">
+
           <h3>Prototypes fonctionnels</h3>
+
           <p>
             Preuves de concept, maquettes,
             expérimentations logicielles
             et études de faisabilité.
           </p>
+
         </article>
 
         <article class="domain-card">
+
           <h3>Analyse &amp; validation</h3>
+
           <p>
             Mesure des résultats, observation
             des comportements et documentation
             des limites techniques.
           </p>
+
         </article>
 
       </div>
@@ -425,7 +488,10 @@
     </section>
 
     <!-- EXPÉRIMENTATIONS DOCUMENTÉES -->
-    <section class="content-section" id="experimentations-documentees">
+
+    <section
+      class="content-section"
+      id="experimentations-documentees">
 
       <div class="section-heading">
 
@@ -442,20 +508,21 @@
       <div class="experiment-grid">
 
         <!-- EXPÉRIMENTATION 01 -->
+
         <article class="experiment-card">
 
           <span class="experiment-status">
-            EXPÉRIMENTATION DOCUMENTÉE
+            EXPÉRIMENTATION 01
           </span>
 
-          <h3>Diagnostic système</h3>
+          <h3>System Diagnostic</h3>
 
           <p>
-            Développement d'un outil d'analyse
-            de l'environnement du navigateur,
-            des capacités matérielles accessibles,
-            des fonctionnalités graphiques
-            et des performances réseau.
+            Développement d'un outil de diagnostic
+            de l'environnement informatique,
+            intégrant des mesures réseau,
+            des statistiques, des graphiques adaptatifs
+            et un rapport technique local.
           </p>
 
           <div class="experiment-details">
@@ -464,23 +531,31 @@
 
             <p>
               Informations système, WebGL,
-              latence, débit réseau
-              et export des résultats.
+              latence HTTP, débit, statistiques,
+              exportation et récupération
+              après interruption réseau.
             </p>
 
           </div>
 
           <div class="experiment-actions">
 
-            <a href="../diagnostic/" class="primary-link">
+            <a
+              href="../diagnostic/"
+              class="primary-link">
+
               Accéder à l'outil
               <span aria-hidden="true">→</span>
+
             </a>
 
-            <a href="experimentations/diagnostic-systeme.html"
-               class="primary-link">
+            <a
+              href="experimentations/diagnostic-systeme.html"
+              class="primary-link">
+
               Fiche technique
               <span aria-hidden="true">→</span>
+
             </a>
 
           </div>
@@ -488,10 +563,11 @@
         </article>
 
         <!-- EXPÉRIMENTATION 02 -->
+
         <article class="experiment-card">
 
           <span class="experiment-status">
-            EXPÉRIMENTATION DOCUMENTÉE
+            EXPÉRIMENTATION 02
           </span>
 
           <h3>Environnement Linux &amp; Docker</h3>
@@ -517,10 +593,13 @@
 
           <div class="experiment-actions">
 
-            <a href="experimentations/environnement-wsl2-docker.html"
-               class="primary-link">
+            <a
+              href="experimentations/environnement-wsl2-docker.html"
+              class="primary-link">
+
               Fiche technique
               <span aria-hidden="true">→</span>
+
             </a>
 
           </div>
@@ -528,10 +607,11 @@
         </article>
 
         <!-- EXPÉRIMENTATION 03 -->
+
         <article class="experiment-card">
 
           <span class="experiment-status">
-            EXPÉRIMENTATION DOCUMENTÉE
+            EXPÉRIMENTATION 03
           </span>
 
           <h3>Laboratoire réseau Docker &amp; Nginx</h3>
@@ -557,10 +637,13 @@
 
           <div class="experiment-actions">
 
-            <a href="experimentations/laboratoire-reseau-docker.html"
-               class="primary-link">
+            <a
+              href="experimentations/laboratoire-reseau-docker.html"
+              class="primary-link">
+
               Fiche technique
               <span aria-hidden="true">→</span>
+
             </a>
 
           </div>
@@ -568,10 +651,11 @@
         </article>
 
         <!-- EXPÉRIMENTATION 04 -->
+
         <article class="experiment-card">
 
           <span class="experiment-status">
-            EXPÉRIMENTATION DOCUMENTÉE
+            EXPÉRIMENTATION 04
           </span>
 
           <h3>Déploiement multi-conteneurs Docker Compose</h3>
@@ -597,10 +681,13 @@
 
           <div class="experiment-actions">
 
-            <a href="experimentations/deploiement-multi-conteneurs-docker-compose.html"
-               class="primary-link">
+            <a
+              href="experimentations/deploiement-multi-conteneurs-docker-compose.html"
+              class="primary-link">
+
               Fiche technique
               <span aria-hidden="true">→</span>
+
             </a>
 
           </div>
@@ -608,10 +695,11 @@
         </article>
 
         <!-- EXPÉRIMENTATION 05 -->
+
         <article class="experiment-card">
 
           <span class="experiment-status">
-            EXPÉRIMENTATION DOCUMENTÉE
+            EXPÉRIMENTATION 05
           </span>
 
           <h3>Sauvegarde et restauration des volumes Docker</h3>
@@ -639,10 +727,67 @@
 
           <div class="experiment-actions">
 
-            <a href="experimentations/sauvegarde-restauration-volumes-docker.html"
-               class="primary-link">
+            <a
+              href="experimentations/sauvegarde-restauration-volumes-docker.html"
+              class="primary-link">
+
               Fiche technique
               <span aria-hidden="true">→</span>
+
+            </a>
+
+          </div>
+
+        </article>
+
+        <!-- EXPÉRIMENTATION 06 -->
+
+        <article class="experiment-card">
+
+          <span class="experiment-status">
+            EXPÉRIMENTATION 06
+          </span>
+
+          <h3>Network Inspector</h3>
+
+          <p>
+            Développement d'un outil web
+            d'analyse syntaxique des URL HTTP et HTTPS,
+            des adresses IPv4 et IPv6
+            et des composants encodés d'URL.
+          </p>
+
+          <div class="experiment-details">
+
+            <h4>Tests documentés</h4>
+
+            <p>
+              Analyse URL, classification IPv4,
+              normalisation IPv6, rejet d'adresse invalide,
+              encodage, décodage UTF-8
+              et exportation du rapport.
+            </p>
+
+          </div>
+
+          <div class="experiment-actions">
+
+            <a
+              href="../network-inspector/"
+              class="primary-link">
+
+              Accéder à l'outil
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a
+              href="experimentations/network-inspector.html"
+              class="primary-link">
+
+              Fiche technique
+              <span aria-hidden="true">→</span>
+
             </a>
 
           </div>
@@ -654,7 +799,10 @@
     </section>
 
     <!-- MÉTHODOLOGIE -->
-    <section class="content-section" id="methodologie">
+
+    <section
+      class="content-section"
+      id="methodologie">
 
       <div class="section-heading">
 
@@ -671,65 +819,86 @@
       <ol class="research-method">
 
         <li class="research-step">
+
           <h3>Définir</h3>
+
           <p>
             Identifier le problème,
             formuler les hypothèses
             et déterminer les objectifs.
           </p>
+
         </li>
 
         <li class="research-step">
+
           <h3>Préparer</h3>
+
           <p>
             Définir les conditions,
             les ressources et
             l'environnement expérimental.
           </p>
+
         </li>
 
         <li class="research-step">
+
           <h3>Expérimenter</h3>
+
           <p>
             Réaliser les essais
             dans un environnement
             contrôlé et autorisé.
           </p>
+
         </li>
 
         <li class="research-step">
+
           <h3>Mesurer</h3>
+
           <p>
             Collecter les observations,
             mesurer les résultats
             et identifier les anomalies.
           </p>
+
         </li>
 
         <li class="research-step">
+
           <h3>Valider</h3>
+
           <p>
             Examiner les résultats,
             vérifier les hypothèses
             et reproduire les essais si nécessaire.
           </p>
+
         </li>
 
         <li class="research-step">
+
           <h3>Documenter</h3>
+
           <p>
             Conserver les procédures,
             les résultats, les conclusions
             et les limites identifiées.
           </p>
+
         </li>
 
       </ol>
 
     </section>
 
-    <!-- DIAGNOSTIC -->
-    <section class="content-section" id="outils-recherche">
+    <!-- OUTILS DU LABORATOIRE -->
+
+    <section
+      class="content-section"
+      id="outils-recherche">
 
       <div class="section-heading">
 
@@ -742,31 +911,65 @@
 
       </div>
 
-      <div class="project-panel">
+      <div class="experiment-grid">
 
-        <span class="experiment-status">
-          OUTIL ACCESSIBLE
-        </span>
+        <article class="experiment-card">
 
-        <h3>Diagnostic système</h3>
+          <h3>System Diagnostic</h3>
 
-        <p>
-          Explorez les informations techniques
-          accessibles depuis votre navigateur,
-          les capacités graphiques et
-          les caractéristiques de votre connexion.
-        </p>
+          <p>
+            Explorez les informations techniques
+            accessibles depuis votre navigateur,
+            les capacités graphiques et
+            les caractéristiques de votre connexion.
+          </p>
 
-        <a href="../diagnostic/" class="primary-link">
-          Accéder au diagnostic
-          <span aria-hidden="true">→</span>
-        </a>
+          <div class="experiment-actions">
+
+            <a
+              href="../diagnostic/"
+              class="primary-link">
+
+              Accéder au diagnostic
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+          </div>
+
+        </article>
+
+        <article class="experiment-card">
+
+          <h3>Network Inspector</h3>
+
+          <p>
+            Analysez les URL, les adresses IPv4 et IPv6,
+            et encodez ou décodez les composants d'URL
+            directement dans votre navigateur.
+          </p>
+
+          <div class="experiment-actions">
+
+            <a
+              href="../network-inspector/"
+              class="primary-link">
+
+              Accéder à Network Inspector
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+          </div>
+
+        </article>
 
       </div>
 
     </section>
 
     <!-- PRINCIPES -->
+
     <section class="philosophy-section">
 
       <p class="eyebrow">NOS PRINCIPES DE RECHERCHE</p>
@@ -796,6 +999,7 @@
     </section>
 
     <!-- PROJETS -->
+
     <section class="content-section">
 
       <div class="project-panel">
@@ -808,9 +1012,13 @@
           technologique.
         </p>
 
-        <a href="../projets/" class="primary-link">
+        <a
+          href="../projets/"
+          class="primary-link">
+
           Découvrir les projets
           <span aria-hidden="true">→</span>
+
         </a>
 
       </div>
@@ -820,13 +1028,20 @@
   </main>
 
   <!-- PIED DE PAGE -->
+
   <footer class="site-footer">
 
-    <p class="footer-brand">TAKOUBAKOY LAB</p>
+    <p class="footer-brand">
+      TAKOUBAKOY LAB
+    </p>
 
-    <p class="footer-tagline">Digital Independence</p>
+    <p class="footer-tagline">
+      Digital Independence
+    </p>
 
-    <nav class="footer-nav" aria-label="Navigation de pied de page">
+    <nav
+      class="footer-nav"
+      aria-label="Navigation de pied de page">
 
       <a href="../outils-solutions/">IA &amp; Solutions</a>
       <a href="../securite/">Cybersécurité</a>
