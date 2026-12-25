@@ -8,7 +8,7 @@
 
   <title>Network Inspector — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Analysez les URL HTTP et HTTPS, les adresses IPv4 et IPv6, les noms d'hôtes, les ports et les paramètres d'URL directement depuis votre navigateur.">
+  <meta name="description" content="Analysez les URL HTTP et HTTPS, les adresses IPv4 et IPv6, calculez les sous-réseaux CIDR et encodez les composants d'URL directement depuis votre navigateur.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Network Inspector — TAKOUBAKOY LAB">
-  <meta property="og:description" content="Un outil local d'analyse syntaxique des adresses réseau et des composants d'URL.">
+  <meta property="og:description" content="Outil local d'analyse des URL, des adresses IP et de calcul des sous-réseaux IPv4.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/network-inspector/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:locale" content="fr_FR">
@@ -33,7 +33,7 @@
     /* ========================================
        TAKOUBAKOY LAB
        NETWORK INSPECTOR
-       Interface 0.1.0
+       Interface 0.2.0
     ======================================== */
 
     .inspector-page [hidden] {
@@ -307,6 +307,37 @@
       white-space: pre-wrap;
     }
 
+    /* SUBNET CALCULATOR */
+
+    .subnet-group {
+      margin-top: 24px;
+    }
+
+    .subnet-group h4 {
+      margin-bottom: 14px;
+      color: var(--text-main);
+      font-size: 1rem;
+    }
+
+    .subnet-binary dd {
+      font-family: monospace;
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1.75;
+      letter-spacing: 0.015em;
+      overflow-wrap: anywhere;
+    }
+
+    .subnet-note {
+      margin-top: 20px;
+      padding: 18px;
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 6px;
+      background: var(--bg-secondary, #0c1522);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
     /* RAPPORT */
 
     .inspector-reset {
@@ -398,7 +429,7 @@
 
   <!-- JAVASCRIPT TAKOUBAKOY LAB -->
 
-  <script src="../assets/js/modules/network-inspector.js?v=0.1.0" defer></script>
+  <script src="../assets/js/modules/network-inspector.js?v=0.2.0" defer></script>
   <script src="../assets/js/main.js" defer></script>
 
 </head>
@@ -464,8 +495,8 @@
       <h1>Network <span>Inspector</span></h1>
 
       <p class="hero-description">
-        Analysez la structure des adresses web,
-        identifiez les caractéristiques des adresses IP
+        Analysez les adresses web et IP,
+        calculez les sous-réseaux IPv4
         et explorez les composants des URL
         directement dans votre navigateur.
       </p>
@@ -477,6 +508,8 @@
         <a href="#url-inspector">Analyse URL</a>
 
         <a href="#ip-inspector">Analyse IP</a>
+
+        <a href="#subnet-calculator">Sous-réseaux</a>
 
         <a href="#url-codec">Encodage</a>
 
@@ -555,9 +588,7 @@
 
           <div class="inspector-actions">
 
-            <button
-              type="submit"
-              class="primary-link">
+            <button type="submit" class="primary-link">
 
               Analyser l'URL
               <span aria-hidden="true">→</span>
@@ -577,8 +608,6 @@
 
         </p>
 
-        <!-- RÉSULTATS URL -->
-
         <div
           id="ni-url-results"
           class="inspector-results"
@@ -591,70 +620,49 @@
             <div class="inspector-result inspector-result-highlight">
 
               <dt>Protocole</dt>
-
-              <dd id="ni-url-protocol">
-                Non disponible
-              </dd>
+              <dd id="ni-url-protocol">Non disponible</dd>
 
             </div>
 
             <div class="inspector-result">
 
               <dt>Port normalisé</dt>
-
-              <dd id="ni-url-port">
-                Non disponible
-              </dd>
+              <dd id="ni-url-port">Non disponible</dd>
 
             </div>
 
             <div class="inspector-result inspector-result-wide">
 
               <dt>Nom d'hôte normalisé</dt>
-
-              <dd id="ni-url-host">
-                Non disponible
-              </dd>
+              <dd id="ni-url-host">Non disponible</dd>
 
             </div>
 
             <div class="inspector-result inspector-result-wide">
 
               <dt>Type d'hôte</dt>
-
-              <dd id="ni-url-host-type">
-                Non disponible
-              </dd>
+              <dd id="ni-url-host-type">Non disponible</dd>
 
             </div>
 
             <div class="inspector-result inspector-result-wide">
 
               <dt>Chemin de l'URL</dt>
-
-              <dd id="ni-url-path">
-                Non disponible
-              </dd>
+              <dd id="ni-url-path">Non disponible</dd>
 
             </div>
 
             <div class="inspector-result">
 
               <dt>Nombre de paramètres</dt>
-
-              <dd id="ni-url-query-count">
-                Non disponible
-              </dd>
+              <dd id="ni-url-query-count">Non disponible</dd>
 
             </div>
 
             <div class="inspector-result">
 
               <dt>Fragment</dt>
-
-              <dd id="ni-url-fragment">
-                Non disponible
-              </dd>
+              <dd id="ni-url-fragment">Non disponible</dd>
 
             </div>
 
@@ -667,14 +675,11 @@
             <ul
               id="ni-url-parameters"
               class="inspector-parameter-list">
-
             </ul>
 
             <p class="inspector-help">
-
               Les valeurs sont affichées localement.
               Elles ne sont pas incluses dans le rapport exporté.
-
             </p>
 
           </div>
@@ -730,14 +735,14 @@
 
             Saisissez une adresse IP sans port,
             sans préfixe CIDR et sans identifiant de zone.
+            Pour les préfixes IPv4, utilisez le calculateur
+            de sous-réseaux.
 
           </p>
 
           <div class="inspector-actions">
 
-            <button
-              type="submit"
-              class="primary-link">
+            <button type="submit" class="primary-link">
 
               Analyser l'adresse IP
               <span aria-hidden="true">→</span>
@@ -757,8 +762,6 @@
 
         </p>
 
-        <!-- RÉSULTATS IP -->
-
         <div
           id="ni-ip-results"
           class="inspector-results"
@@ -771,34 +774,259 @@
             <div class="inspector-result inspector-result-highlight">
 
               <dt>Version IP</dt>
-
-              <dd id="ni-ip-version">
-                Non disponible
-              </dd>
+              <dd id="ni-ip-version">Non disponible</dd>
 
             </div>
 
             <div class="inspector-result">
 
               <dt>Catégorie d'adresse</dt>
-
-              <dd id="ni-ip-scope">
-                Non disponible
-              </dd>
+              <dd id="ni-ip-scope">Non disponible</dd>
 
             </div>
 
             <div class="inspector-result inspector-result-wide">
 
               <dt>Adresse normalisée</dt>
-
-              <dd id="ni-ip-normalized">
-                Non disponible
-              </dd>
+              <dd id="ni-ip-normalized">Non disponible</dd>
 
             </div>
 
           </dl>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- IPV4 SUBNET CALCULATOR -->
+
+    <section
+      class="inspector-section"
+      id="subnet-calculator">
+
+      <div class="section-heading">
+
+        <h2>IPv4 Subnet Calculator</h2>
+
+        <p>
+          Calculez les caractéristiques d'un sous-réseau
+          IPv4 à partir d'une adresse accompagnée
+          de son préfixe CIDR.
+        </p>
+
+      </div>
+
+      <div class="inspector-panel">
+
+        <form
+          id="ni-subnet-form"
+          class="inspector-form"
+          autocomplete="off">
+
+          <label for="ni-subnet-input">
+            Adresse IPv4 avec préfixe CIDR
+          </label>
+
+          <input
+            type="text"
+            id="ni-subnet-input"
+            placeholder="192.168.1.42/24"
+            maxlength="4096"
+            autocapitalize="none"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="ni-subnet-help"
+            required>
+
+          <p
+            id="ni-subnet-help"
+            class="inspector-help">
+
+            Saisissez une adresse IPv4 suivie
+            d'un préfixe CIDR compris entre /0 et /32.
+
+            Exemple : 192.168.1.42/24.
+
+          </p>
+
+          <div class="inspector-actions">
+
+            <button type="submit" class="primary-link">
+
+              Calculer le sous-réseau
+              <span aria-hidden="true">→</span>
+
+            </button>
+
+          </div>
+
+        </form>
+
+        <p
+          id="ni-subnet-status"
+          class="inspector-status"
+          role="status">
+
+          En attente d'une adresse IPv4 avec préfixe CIDR.
+
+        </p>
+
+        <!-- RÉSULTATS CIDR -->
+
+        <div
+          id="ni-subnet-results"
+          class="inspector-results"
+          hidden>
+
+          <h3>Résultats du calcul</h3>
+
+          <!-- IDENTIFICATION -->
+
+          <dl class="inspector-result-grid">
+
+            <div class="inspector-result">
+
+              <dt>Adresse saisie</dt>
+              <dd id="ni-subnet-input-value">Non disponible</dd>
+
+            </div>
+
+            <div class="inspector-result">
+
+              <dt>Préfixe CIDR</dt>
+              <dd id="ni-subnet-prefix">Non disponible</dd>
+
+            </div>
+
+            <div class="inspector-result inspector-result-highlight inspector-result-wide">
+
+              <dt>Adresse réseau</dt>
+              <dd id="ni-subnet-network">Non disponible</dd>
+
+            </div>
+
+          </dl>
+
+          <!-- MASQUES -->
+
+          <div class="subnet-group">
+
+            <h4>Masques et diffusion</h4>
+
+            <dl class="inspector-result-grid">
+
+              <div class="inspector-result">
+
+                <dt>Masque de sous-réseau</dt>
+                <dd id="ni-subnet-mask">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result">
+
+                <dt>Masque inverse (wildcard)</dt>
+                <dd id="ni-subnet-wildcard">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide">
+
+                <dt>Adresse de broadcast</dt>
+                <dd id="ni-subnet-broadcast">Non disponible</dd>
+
+              </div>
+
+            </dl>
+
+          </div>
+
+          <!-- PLAGE D'HÔTES -->
+
+          <div class="subnet-group">
+
+            <h4>Plage d'adresses hôtes</h4>
+
+            <dl class="inspector-result-grid">
+
+              <div class="inspector-result">
+
+                <dt>Premier hôte théorique</dt>
+                <dd id="ni-subnet-first">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result">
+
+                <dt>Dernier hôte théorique</dt>
+                <dd id="ni-subnet-last">Non disponible</dd>
+
+              </div>
+
+            </dl>
+
+          </div>
+
+          <!-- CAPACITÉ -->
+
+          <div class="subnet-group">
+
+            <h4>Capacité du sous-réseau</h4>
+
+            <dl class="inspector-result-grid">
+
+              <div class="inspector-result inspector-result-highlight">
+
+                <dt>Nombre total d'adresses</dt>
+                <dd id="ni-subnet-total">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-highlight">
+
+                <dt>Nombre théorique d'hôtes</dt>
+                <dd id="ni-subnet-hosts">Non disponible</dd>
+
+              </div>
+
+            </dl>
+
+          </div>
+
+          <!-- REPRÉSENTATION BINAIRE -->
+
+          <div class="subnet-group">
+
+            <h4>Représentation binaire</h4>
+
+            <dl class="inspector-result-grid">
+
+              <div class="inspector-result inspector-result-wide subnet-binary">
+
+                <dt>Adresse IPv4 en binaire</dt>
+                <dd id="ni-subnet-binary-ip">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide subnet-binary">
+
+                <dt>Masque en binaire</dt>
+                <dd id="ni-subnet-binary-mask">Non disponible</dd>
+
+              </div>
+
+            </dl>
+
+          </div>
+
+          <p
+            id="ni-subnet-note"
+            class="subnet-note">
+
+            Non disponible
+
+          </p>
 
         </div>
 
@@ -856,12 +1084,8 @@
 
           <div class="inspector-actions">
 
-            <button
-              type="submit"
-              class="primary-link">
-
+            <button type="submit" class="primary-link">
               Encoder
-
             </button>
 
             <button
@@ -911,8 +1135,9 @@
         <h2>Rapport technique</h2>
 
         <p>
-          Exportez les résultats des analyses URL et IP
-          dans un fichier texte généré localement.
+          Exportez les analyses URL, IP et les calculs
+          de sous-réseaux dans un fichier texte
+          généré localement.
         </p>
 
       </div>
@@ -920,18 +1145,18 @@
       <div class="inspector-panel">
 
         <p>
-
           Le rapport contient les informations principales
-          des analyses réalisées.
-          Les chemins d'URL, paramètres, fragments et résultats
-          d'encodage ne sont pas inclus dans le fichier.
-
+          des analyses et des calculs réalisés.
+          Les chemins d'URL, paramètres, contenus
+          des fragments et résultats d'encodage
+          ne sont pas inclus dans le fichier.
         </p>
 
         <p class="inspector-help">
 
-          Effectuez au moins une analyse URL ou IP
-          pour activer le téléchargement.
+          Effectuez au moins une analyse URL, IP
+          ou un calcul de sous-réseau pour activer
+          le téléchargement.
 
         </p>
 
@@ -961,9 +1186,10 @@
 
         <p class="inspector-help">
 
-          Le fichier peut contenir des noms d'hôtes
-          et des adresses IP.
-          Vérifiez son contenu avant de le partager.
+          Le fichier peut contenir des noms d'hôtes,
+          des adresses IP et des informations
+          de sous-réseau. Vérifiez son contenu
+          avant de le partager.
 
         </p>
 
@@ -1012,10 +1238,32 @@
         </p>
 
         <p>
+          Le calculateur IPv4 détermine les caractéristiques
+          arithmétiques d'un bloc CIDR.
+          Il ne vérifie pas quelles adresses sont réellement
+          disponibles ou utilisées sur un réseau.
+        </p>
+
+        <p>
+          Les préfixes /31 sont traités dans le contexte
+          des liaisons point à point. Le préfixe /32
+          représente une seule adresse IPv4.
+        </p>
+
+        <p>
           Le module ne conserve pas d'historique persistant.
           Les données saisies peuvent être effacées
           à l'aide de la commande de réinitialisation.
         </p>
+
+        <a
+          href="../laboratoire/experimentations/network-inspector.html"
+          class="primary-link">
+
+          Consulter la fiche technique
+          <span aria-hidden="true">→</span>
+
+        </a>
 
         <p>
           Pour consulter les informations de votre appareil
@@ -1042,7 +1290,9 @@
 
   <footer class="site-footer">
 
-    <p class="footer-brand">TAKOUBAKOY LAB</p>
+    <p class="footer-brand">
+      TAKOUBAKOY LAB
+    </p>
 
     <p class="footer-tagline">
       Digital Independence
