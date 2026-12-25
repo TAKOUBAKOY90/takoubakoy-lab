@@ -8,7 +8,7 @@
 
   <title>Expérimentation 06 — Network Inspector | TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Rapport technique de l'expérimentation 06 de TAKOUBAKOY LAB : analyse locale des URL, adresses IPv4 et IPv6, encodage, décodage et confidentialité des données.">
+  <meta name="description" content="Documentation technique de Network Inspector v0.2.0 : analyse URL, IPv4, IPv6, calcul de sous-réseaux CIDR, encodage, décodage et confidentialité.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="article">
   <meta property="og:title" content="Expérimentation 06 — Network Inspector">
-  <meta property="og:description" content="Conception et validation d'un outil local d'analyse syntaxique des adresses réseau et des composants d'URL.">
+  <meta property="og:description" content="Conception et validation d'un outil local d'analyse d'adresses réseau et de calcul des sous-réseaux IPv4.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/experimentations/network-inspector.html">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:locale" content="fr_FR">
@@ -94,16 +94,15 @@
       </h1>
 
       <p class="hero-description">
-        Conception et développement d'un outil web
-        d'analyse syntaxique des URL HTTP et HTTPS,
-        des adresses IPv4 et IPv6 et des composants
-        encodés d'URL.
+        Développement d'un outil web d'analyse
+        des URL, des adresses IPv4 et IPv6,
+        de calcul des sous-réseaux et de traitement
+        des composants encodés d'URL.
       </p>
 
       <p>
-        Version du module : 0.1.0<br>
-        Date de l'expérimentation :
-        25 décembre 2026.
+        Version du module : 0.2.0<br>
+        Documentation actualisée le 25 décembre 2026.
       </p>
 
       <a
@@ -131,37 +130,35 @@
 
       <p>
         Cette expérimentation vise à concevoir
-        un outil accessible depuis un navigateur
-        permettant d'étudier la structure des adresses
-        utilisées dans les communications numériques.
+        une boîte à outils d'analyse des adresses
+        et des caractéristiques réseau,
+        accessible directement depuis un navigateur.
       </p>
 
       <p>
-        Le projet complète System Diagnostic,
+        Network Inspector complète System Diagnostic,
         premier outil développé par TAKOUBAKOY LAB.
       </p>
 
       <p>
-        Alors que System Diagnostic observe
-        l'environnement informatique de l'utilisateur
-        et mesure les performances de sa connexion,
-        Network Inspector analyse les caractéristiques
-        syntaxiques des adresses fournies par l'utilisateur.
+        L'objectif est de faciliter la compréhension
+        de l'adressage IP, de la structure des URL
+        et du fonctionnement des sous-réseaux IPv4.
       </p>
 
       <ul>
 
-        <li>Interpréter les adresses URL HTTP et HTTPS.</li>
+        <li>Analyser les URL HTTP et HTTPS.</li>
 
-        <li>Identifier les protocoles et les ports.</li>
+        <li>Identifier les protocoles, noms d'hôtes et ports.</li>
 
-        <li>Décomposer les noms d'hôtes et les chemins.</li>
-
-        <li>Identifier les paramètres et les fragments.</li>
+        <li>Décomposer les paramètres et chemins d'URL.</li>
 
         <li>Reconnaître les adresses IPv4 et IPv6.</li>
 
-        <li>Normaliser les adresses IP reconnues.</li>
+        <li>Normaliser les adresses IP.</li>
+
+        <li>Calculer les caractéristiques des sous-réseaux IPv4.</li>
 
         <li>Encoder et décoder des composants d'URL.</li>
 
@@ -193,6 +190,8 @@
 
         <li>Analyse des paramètres : URLSearchParams.</li>
 
+        <li>Calcul des sous-réseaux : arithmétique IPv4 sur 32 bits.</li>
+
         <li>Encodage : encodeURIComponent.</li>
 
         <li>Décodage : decodeURIComponent.</li>
@@ -205,15 +204,14 @@
 
         <li>Environnement de validation : smartphone Android.</li>
 
-        <li>Navigateur utilisé : Samsung Internet.</li>
+        <li>Navigateur : Samsung Internet.</li>
 
       </ul>
 
       <p>
-        Aucun serveur applicatif supplémentaire
-        ni aucune bibliothèque JavaScript externe
-        ne sont nécessaires au fonctionnement
-        du moteur d'analyse.
+        Les fonctionnalités sont réalisées, côté navigateur,
+        sans serveur applicatif supplémentaire
+        ni bibliothèque JavaScript externe.
       </p>
 
     </section>
@@ -230,7 +228,7 @@
 
       </div>
 
-      <pre><code>NETWORK INSPECTOR
+      <pre><code>NETWORK INSPECTOR 0.2.0
     |
     +-- Interface utilisateur
     |     network-inspector/index.html
@@ -246,9 +244,13 @@
           |
           +-- URL Inspector
           |
-          +-- IPv4 Inspector
+          +-- IP Inspector
+          |     IPv4 / IPv6
           |
-          +-- IPv6 Inspector
+          +-- IPv4 Subnet Calculator
+          |     CIDR / Masques
+          |     Réseau / Broadcast
+          |     Plage d'hôtes / Binaire
           |
           +-- URL Encoder / Decoder
           |
@@ -256,40 +258,21 @@
           |
           +-- Réinitialisation</code></pre>
 
-      <h3>3.1 — Interface utilisateur</h3>
-
       <p>
-        L'interface est divisée en trois modules
-        fonctionnels indépendants et une section
-        consacrée à l'exportation du rapport.
+        Les quatre modules fonctionnels partagent
+        une interface unique et un mécanisme
+        commun d'exportation des résultats.
       </p>
 
       <p>
-        Les formulaires permettent à l'utilisateur
-        de saisir des informations, de lancer
-        les analyses et de consulter les résultats
-        sans rechargement normal de la page.
-      </p>
-
-      <h3>3.2 — Moteur d'analyse</h3>
-
-      <p>
-        Le moteur JavaScript interprète les saisies,
-        applique les règles de validation,
-        organise les résultats et met à jour
-        l'interface utilisateur.
-      </p>
-
-      <h3>3.3 — Versionnement</h3>
-
-      <p>
-        L'adresse du module JavaScript contient
-        son numéro de version afin de limiter
-        les problèmes liés au cache du navigateur.
+        Le module JavaScript est chargé avec
+        une adresse versionnée afin de limiter
+        la réutilisation d'anciennes versions
+        conservées dans le cache du navigateur.
       </p>
 
       <pre><code>&lt;script
-  src="../assets/js/modules/network-inspector.js?v=0.1.0"
+  src="../assets/js/modules/network-inspector.js?v=0.2.0"
   defer&gt;
 &lt;/script&gt;</code></pre>
 
@@ -308,10 +291,10 @@
       </div>
 
       <p>
-        Ce module analyse les adresses HTTP et HTTPS
-        à partir de leur structure.
-        L'adresse est interprétée avec l'interface URL
-        disponible dans le navigateur.
+        Ce module analyse les adresses
+        utilisant les protocoles HTTP et HTTPS.
+        Le navigateur interprète leur structure
+        et normalise les composants reconnus.
       </p>
 
       <pre><code>https://example.com:8443/recherche?q=linux&amp;lang=fr#resultats
@@ -333,18 +316,13 @@ q = linux
 lang = fr
 
 Fragment :
-resultats</code></pre>
+Présent</code></pre>
 
       <p>
-        Le module affiche la présence ou l'absence
-        d'un fragment sans exposer son contenu
-        dans les résultats présentés.
-      </p>
-
-      <p>
-        Lorsque le port normalisé par le navigateur
-        correspond au port standard du protocole,
-        l'outil affiche 80 pour HTTP ou 443 pour HTTPS.
+        Lorsque le port normalisé correspond
+        au port standard du protocole,
+        l'outil affiche 80 pour HTTP
+        ou 443 pour HTTPS.
       </p>
 
       <p>
@@ -354,9 +332,10 @@ resultats</code></pre>
       </p>
 
       <p>
-        L'analyse syntaxique ne confirme ni l'existence
-        du domaine, ni la disponibilité du serveur,
-        ni la validité d'un certificat HTTPS.
+        L'analyse ne réalise aucune connexion
+        vers l'adresse saisie et ne confirme pas
+        la disponibilité du serveur ou la validité
+        de son certificat HTTPS.
       </p>
 
     </section>
@@ -373,18 +352,17 @@ resultats</code></pre>
 
       </div>
 
-      <h3>5.1 — Analyse IPv4</h3>
+      <h3>5.1 — IPv4</h3>
 
       <p>
-        Le module vérifie qu'une adresse IPv4
+        Le moteur vérifie qu'une adresse IPv4
         comprend quatre composantes numériques
-        séparées par des points.
+        séparées par des points, chacune comprise
+        entre 0 et 255.
       </p>
 
       <p>
-        Chaque composante doit être comprise
-        entre 0 et 255.
-        Les représentations ambiguës contenant
+        Les écritures ambiguës utilisant
         des zéros initiaux sont refusées.
       </p>
 
@@ -393,36 +371,27 @@ resultats</code></pre>
 Version : IPv4
 Catégorie : Adresse privée IPv4</code></pre>
 
-      <h3>5.2 — Analyse IPv6</h3>
+      <h3>5.2 — IPv6</h3>
 
       <p>
-        Le module utilise l'interprétation des adresses
-        IPv6 fournie par le navigateur afin de vérifier
-        leur syntaxe et de produire une représentation
-        normalisée.
+        Le moteur interprète et normalise
+        les adresses IPv6 avec les fonctionnalités
+        du navigateur.
       </p>
 
-      <pre><code>Adresse initiale :
-
-2001:0db8:0000:0000:0000:0000:0000:0001
+      <pre><code>2001:0db8:0000:0000:0000:0000:0000:0001
 
 Adresse normalisée :
 
 2001:db8::1</code></pre>
 
-      <h3>5.3 — Catégories particulières</h3>
-
-      <p>
-        Le moteur reconnaît plusieurs catégories
-        d'adresses selon des règles de classification
-        intégrées au module.
-      </p>
+      <h3>5.3 — Classification</h3>
 
       <ul>
 
         <li>Adresses privées IPv4.</li>
 
-        <li>Adresses de boucle locale.</li>
+        <li>Boucles locales.</li>
 
         <li>Adresses de liaison locale.</li>
 
@@ -434,22 +403,173 @@ Adresse normalisée :
 
         <li>Espace d'adressage partagé IPv4.</li>
 
+        <li>Adresse de diffusion limitée IPv4.</li>
+
         <li>Adresses non spécifiées.</li>
 
       </ul>
 
       <p>
-        Cette classification n'est pas exhaustive.
-        Une adresse non reconnue dans ces catégories
-        est présentée sans conclusion définitive
-        sur sa portée réseau.
+        La classification est indicative
+        et non exhaustive. Elle ne confirme
+        pas l'accessibilité ou le routage
+        d'une adresse sur un réseau réel.
       </p>
 
       <p>
-        Les préfixes CIDR, les numéros de port
-        associés aux adresses IP et les identifiants
-        de zone IPv6 ne sont pas pris en charge
-        dans ce module d'analyse IP.
+        Les préfixes CIDR IPv4 sont pris en charge
+        par le module de calcul de sous-réseau dédié,
+        et non par IP Inspector.
+      </p>
+
+    </section>
+
+    <!-- SUBNET CALCULATOR -->
+
+    <section class="content-section">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">SOUS-RÉSEAUX</p>
+
+        <h2>6. IPv4 Subnet Calculator</h2>
+
+      </div>
+
+      <p>
+        Introduit dans la version 0.2.0,
+        ce module calcule les caractéristiques
+        d'un sous-réseau IPv4 à partir
+        d'une adresse et d'un préfixe CIDR.
+      </p>
+
+      <h3>6.1 — Fonctionnalités</h3>
+
+      <ul>
+
+        <li>Prise en charge des préfixes /0 à /32.</li>
+
+        <li>Calcul de l'adresse réseau.</li>
+
+        <li>Calcul du masque de sous-réseau.</li>
+
+        <li>Calcul du masque inverse (wildcard).</li>
+
+        <li>Calcul de l'adresse de broadcast.</li>
+
+        <li>Détermination de la plage d'adresses hôtes.</li>
+
+        <li>Calcul du nombre total d'adresses.</li>
+
+        <li>Calcul du nombre théorique d'hôtes.</li>
+
+        <li>Représentation binaire de l'adresse et du masque.</li>
+
+      </ul>
+
+      <h3>6.2 — Méthode de calcul</h3>
+
+      <p>
+        L'adresse IPv4 est convertie
+        en une représentation numérique
+        non signée.
+      </p>
+
+      <pre><code>Adresse IPv4 numérique :
+
+A = a × 256³
+  + b × 256²
+  + c × 256
+  + d</code></pre>
+
+      <p>
+        Le nombre d'adresses du bloc est calculé
+        à partir de la longueur du préfixe CIDR.
+      </p>
+
+      <pre><code>p = longueur du préfixe
+
+N = 2^(32 - p)
+
+Adresse réseau :
+
+R = partie entière(A / N) × N
+
+Dernière adresse du bloc :
+
+F = R + N - 1
+
+Masque numérique :
+
+M = 2^32 - N
+
+Masque inverse :
+
+W = N - 1</code></pre>
+
+      <p>
+        Les opérations arithmétiques sont réalisées
+        sans conversion en entier signé sur 32 bits,
+        afin de représenter également les valeurs
+        élevées de l'espace IPv4.
+      </p>
+
+      <h3>6.3 — Capacité des sous-réseaux</h3>
+
+      <pre><code>Préfixes /0 à /30 :
+
+Nombre total = 2^(32 - p)
+
+Nombre théorique d'hôtes =
+Nombre total - 2</code></pre>
+
+      <p>
+        Pour les sous-réseaux conventionnels,
+        les deux extrémités du bloc correspondent
+        à l'adresse réseau et à l'adresse de diffusion.
+        Les capacités calculées sont théoriques.
+      </p>
+
+      <h3>6.4 — Cas particulier /31</h3>
+
+      <p>
+        Le préfixe /31 contient deux adresses.
+        Dans le contexte d'une liaison point à point,
+        celles-ci peuvent être utilisées comme
+        les deux adresses hôtes de la liaison,
+        sans broadcast dirigé distinct.
+      </p>
+
+      <p>
+        Ce traitement repose sur les principes
+        décrits dans la RFC 3021.
+      </p>
+
+      <h3>6.5 — Cas particulier /32</h3>
+
+      <p>
+        Le préfixe /32 représente une seule adresse IPv4,
+        correspondant à une route hôte.
+        Le moteur ne soustrait donc pas deux adresses
+        à ce type de bloc.
+      </p>
+
+      <h3>6.6 — Limite inférieure /0</h3>
+
+      <p>
+        Le préfixe /0 couvre mathématiquement
+        l'intégralité de l'espace IPv4.
+      </p>
+
+      <pre><code>Nombre total d'adresses :
+
+2^32 = 4 294 967 296</code></pre>
+
+      <p>
+        Ce nombre ne représente pas une quantité
+        d'adresses réellement disponibles à l'attribution.
+        Le calculateur présente explicitement
+        cette limite à l'utilisateur.
       </p>
 
     </section>
@@ -462,40 +582,33 @@ Adresse normalisée :
 
         <p class="eyebrow">ENCODAGE</p>
 
-        <h2>6. URL Encoder / Decoder</h2>
+        <h2>7. URL Encoder / Decoder</h2>
 
       </div>
 
       <p>
-        Ce module transforme une chaîne de caractères
-        en une représentation adaptée à un composant
-        d'URL, puis permet de réaliser l'opération inverse.
+        Ce module permet d'encoder et de décoder
+        les caractères utilisés dans les composants
+        d'une URL.
       </p>
 
-      <p>Exemple de texte initial :</p>
+      <p>Exemple :</p>
 
-      <pre><code>TAKOUBAKOY LAB &amp; Sécurité</code></pre>
+      <pre><code>TAKOUBAKOY LAB &amp; Sécurité
 
-      <p>Résultat de l'encodage :</p>
+Résultat encodé :
 
-      <pre><code>TAKOUBAKOY%20LAB%20%26%20S%C3%A9curit%C3%A9</code></pre>
-
-      <p>
-        Les espaces, caractères spéciaux
-        et caractères accentués sont représentés
-        par les séquences d'encodage appropriées
-        lorsque cela est nécessaire.
-      </p>
+TAKOUBAKOY%20LAB%20%26%20S%C3%A9curit%C3%A9</code></pre>
 
       <p>
-        Le décodage permet de restituer
-        la chaîne initiale pour les séquences valides.
+        Le décodage d'une séquence valide
+        permet de retrouver la chaîne initiale.
       </p>
 
       <p>
-        L'outil travaille sur un composant d'URL.
-        L'encodage d'une URL complète avec ce module
-        peut modifier ses séparateurs et sa structure.
+        L'encodage concerne un composant d'URL.
+        Appliqué à une URL complète, il peut
+        transformer ses séparateurs et sa structure.
       </p>
 
     </section>
@@ -508,7 +621,7 @@ Adresse normalisée :
 
         <p class="eyebrow">SÉCURITÉ</p>
 
-        <h2>7. Protections et validation des saisies</h2>
+        <h2>8. Validation et protections intégrées</h2>
 
       </div>
 
@@ -522,34 +635,29 @@ Adresse normalisée :
 
         <li>Validation syntaxique des adresses IP.</li>
 
+        <li>Contrôle indépendant du préfixe CIDR.</li>
+
+        <li>Gestion des cas particuliers /31 et /32.</li>
+
         <li>Gestion des chaînes d'encodage invalides.</li>
 
-        <li>Affichage des résultats sous forme de texte.</li>
+        <li>Affichage textuel des résultats.</li>
 
         <li>Limitation de l'affichage à 50 paramètres d'URL.</li>
 
-        <li>Invalidation des résultats lorsque la saisie est modifiée.</li>
+        <li>Invalidation des résultats après modification de la saisie.</li>
 
-        <li>Réinitialisation générale des champs et résultats.</li>
+        <li>Réinitialisation générale des modules.</li>
 
       </ul>
 
       <p>
-        Les informations saisies par l'utilisateur
-        sont affichées au moyen de propriétés textuelles
-        du document et ne sont pas interprétées
-        comme du contenu HTML exécutable.
-      </p>
-
-      <p>
-        Le moteur analyse les adresses sans effectuer
-        de requête réseau vers les destinations saisies.
-      </p>
-
-      <p>
-        Ces mécanismes sont intégrés dans le code.
-        Les protections qui n'ont pas encore fait l'objet
-        d'un test spécifique restent à vérifier.
+        Le moteur ne réalise aucune requête réseau
+        vers les adresses saisies.
+        Les protections décrites correspondent
+        aux mécanismes implémentés dans le module,
+        dont certains nécessitent encore
+        des tests spécifiques.
       </p>
 
     </section>
@@ -562,54 +670,45 @@ Adresse normalisée :
 
         <p class="eyebrow">CONFIDENTIALITÉ</p>
 
-        <h2>8. Traitement local des données</h2>
+        <h2>9. Traitement et exportation des données</h2>
 
       </div>
 
       <p>
-        Les analyses sont réalisées dans le navigateur.
-        Le module ne met pas en place de stockage
-        persistant des saisies ou des résultats.
+        Les analyses et calculs sont réalisés
+        dans le navigateur.
+        Le module ne met pas en place
+        de stockage persistant des saisies.
       </p>
 
       <p>
-        Les informations nécessaires au rapport
-        sont conservées dans l'état temporaire
-        de l'application.
+        La version 0.2.0 permet de réunir
+        les résultats de trois catégories d'analyses
+        dans un rapport unique.
       </p>
 
-      <p>Le rapport peut contenir :</p>
+      <pre><code>RAPPORT NETWORK INSPECTOR
 
-      <ul>
+1. ANALYSE URL
 
-        <li>Le protocole de l'URL.</li>
+2. ANALYSE IP
 
-        <li>Le nom d'hôte normalisé.</li>
+3. CALCUL DE SOUS-RÉSEAU IPV4
 
-        <li>Le port.</li>
-
-        <li>La longueur du chemin.</li>
-
-        <li>Le nombre de paramètres.</li>
-
-        <li>La présence d'un fragment.</li>
-
-        <li>L'adresse IP normalisée.</li>
-
-        <li>La catégorie d'adresse.</li>
-
-      </ul>
+4. INFORMATIONS ET LIMITES</code></pre>
 
       <p>
-        Les chemins complets, noms et valeurs
-        des paramètres, contenus des fragments
-        et résultats d'encodage ne sont pas exportés.
+        Les chemins complets des URL, les noms
+        et valeurs des paramètres, les contenus
+        des fragments et les résultats d'encodage
+        ne sont pas inclus dans le fichier exporté.
       </p>
 
       <p>
-        Les noms d'hôtes et adresses IP peuvent néanmoins
-        être sensibles. L'utilisateur doit examiner
-        le rapport avant de le partager.
+        Le rapport peut néanmoins contenir
+        des noms d'hôtes, des adresses IP
+        et des informations de sous-réseau.
+        Son contenu doit être vérifié avant partage.
       </p>
 
       <pre><code>Fichier généré :
@@ -618,7 +717,7 @@ takoubakoy-network-inspector.txt</code></pre>
 
     </section>
 
-    <!-- TESTS EXPÉRIMENTAUX -->
+    <!-- VALIDATION -->
 
     <section class="content-section">
 
@@ -626,207 +725,267 @@ takoubakoy-network-inspector.txt</code></pre>
 
         <p class="eyebrow">VALIDATION</p>
 
-        <h2>9. Résultats des tests fonctionnels</h2>
+        <h2>10. Résultats expérimentaux</h2>
 
       </div>
 
       <p>
-        Les tests ont été réalisés sur smartphone
-        le 25 décembre 2026 après publication
-        de Network Inspector v0.1.0.
+        Les tests fonctionnels ont été réalisés
+        le 25 décembre 2026 sur smartphone Android.
       </p>
 
-      <h3>Test 01 — Analyse d'une URL HTTPS</h3>
+      <h3>10.1 — Validation initiale v0.1.0</h3>
 
-      <pre><code>https://example.com:8443/recherche?q=linux&amp;lang=fr#resultats</code></pre>
-
-      <p>Résultats observés :</p>
+      <p>
+        Sept scénarios fonctionnels ont été
+        exécutés avec succès :
+      </p>
 
       <ul>
 
-        <li>Protocole : HTTPS.</li>
+        <li>Analyse d'une URL HTTPS.</li>
 
-        <li>Nom d'hôte : example.com.</li>
+        <li>Reconnaissance d'une adresse privée IPv4.</li>
 
-        <li>Type d'hôte : nom de domaine.</li>
+        <li>Analyse et normalisation IPv6.</li>
 
-        <li>Port : 8443.</li>
+        <li>Rejet d'une adresse IPv4 invalide.</li>
 
-        <li>Chemin : /recherche.</li>
+        <li>Encodage UTF-8 d'une chaîne.</li>
 
-        <li>Nombre de paramètres : 2.</li>
+        <li>Décodage et restitution de la chaîne initiale.</li>
 
-        <li>Fragment : présent.</li>
-
-      </ul>
-
-      <p>
-        Résultat : décomposition syntaxique de l'URL
-        validée pour cet exemple.
-      </p>
-
-      <h3>Test 02 — Analyse d'une adresse IPv4</h3>
-
-      <pre><code>192.168.1.1</code></pre>
-
-      <ul>
-
-        <li>Version : IPv4.</li>
-
-        <li>Catégorie : adresse privée IPv4.</li>
-
-        <li>Adresse normalisée : 192.168.1.1.</li>
+        <li>Exportation du rapport TXT.</li>
 
       </ul>
 
-      <p>
-        Résultat : reconnaissance et classification
-        de l'adresse IPv4 validées.
-      </p>
-
-      <h3>Test 03 — Analyse et normalisation IPv6</h3>
-
-      <pre><code>2001:0db8:0000:0000:0000:0000:0000:0001</code></pre>
+      <h3>10.2 — Vérifications arithmétiques du moteur CIDR</h3>
 
       <p>
-        Adresse obtenue :
-      </p>
-
-      <pre><code>2001:db8::1</code></pre>
-
-      <ul>
-
-        <li>Version : IPv6.</li>
-
-        <li>Catégorie : adresse réservée à la documentation.</li>
-
-      </ul>
-
-      <p>
-        Résultat : reconnaissance et compression
-        de la représentation IPv6 validées.
-      </p>
-
-      <h3>Test 04 — Rejet d'une adresse invalide</h3>
-
-      <pre><code>256.168.1.1</code></pre>
-
-      <p>
-        Le module a refusé la saisie et affiché
-        un message d'erreur indiquant
-        que l'adresse n'était pas reconnue.
+        Le cœur du calculateur IPv4 a fait l'objet
+        de neuf vérifications isolées avant intégration :
+        cinq calculs correspondant aux préfixes
+        /24, /26, /31, /32 et /0,
+        ainsi que quatre tests de saisies invalides.
       </p>
 
       <p>
-        Résultat : contrôle syntaxique
-        et gestion de l'erreur validés.
+        Les neuf vérifications ont réussi.
+        Ces essais ne constituaient pas encore
+        une validation complète de l'interface web.
       </p>
 
-      <h3>Test 05 — Encodage UTF-8</h3>
+      <h3>10.3 — Test mobile /24</h3>
 
-      <p>Texte saisi :</p>
+      <pre><code>Adresse saisie :
 
-      <pre><code>TAKOUBAKOY LAB &amp; Sécurité</code></pre>
+192.168.1.42/24
 
-      <p>Résultat obtenu :</p>
+Masque binaire observé :
 
-      <pre><code>TAKOUBAKOY%20LAB%20%26%20S%C3%A9curit%C3%A9</code></pre>
+11111111.11111111.11111111.00000000</code></pre>
 
       <p>
-        Résultat : encodage des espaces,
-        caractères spéciaux et caractères accentués validé.
+        Le masque binaire et l'avertissement
+        sur la capacité théorique ont été confirmés.
+        L'ensemble des autres valeurs de ce scénario
+        n'a pas été documenté dans le retour de test.
       </p>
 
-      <h3>Test 06 — Décodage UTF-8</h3>
+      <h3>10.4 — Test mobile /26</h3>
+
+      <pre><code>Adresse : 192.168.1.130/26
+
+Réseau : 192.168.1.128/26
+
+Masque : 255.255.255.192
+
+Wildcard : 0.0.0.63
+
+Broadcast : 192.168.1.191
+
+Premier hôte : 192.168.1.129
+
+Dernier hôte : 192.168.1.190
+
+Nombre total : 64
+
+Nombre théorique d'hôtes : 62</code></pre>
 
       <p>
-        La chaîne encodée lors du test précédent
-        a été saisie dans le décodeur.
+        Résultat : toutes les valeurs observées
+        correspondent aux résultats attendus.
       </p>
 
-      <p>Résultat obtenu :</p>
+      <h3>10.5 — Test mobile /31</h3>
 
-      <pre><code>TAKOUBAKOY LAB &amp; Sécurité</code></pre>
+      <pre><code>Adresse : 10.0.0.7/31
+
+Réseau : 10.0.0.6/31
+
+Masque : 255.255.255.254
+
+Wildcard : 0.0.0.1
+
+Broadcast : Non applicable
+
+Premier hôte : 10.0.0.6
+
+Dernier hôte : 10.0.0.7
+
+Nombre total : 2
+
+Nombre théorique d'hôtes : 2</code></pre>
 
       <p>
-        Résultat : restitution de la chaîne
-        initiale validée.
+        Résultat : traitement du cas particulier
+        d'une liaison point à point validé
+        sur l'interface.
       </p>
 
-      <h3>Test 07 — Exportation du rapport</h3>
+      <h3>10.6 — Test mobile /32</h3>
+
+      <pre><code>Adresse : 203.0.113.8/32
+
+Réseau : 203.0.113.8/32
+
+Masque : 255.255.255.255
+
+Wildcard : 0.0.0.0
+
+Broadcast : Non applicable
+
+Premier hôte : 203.0.113.8
+
+Dernier hôte : 203.0.113.8
+
+Nombre total : 1
+
+Nombre théorique d'hôtes : 1</code></pre>
 
       <p>
-        Un rapport technique a été généré
-        puis téléchargé après les analyses URL
-        et IPv6.
+        Résultat : traitement du bloc
+        contenant une adresse unique validé.
+      </p>
+
+      <h3>10.7 — Test mobile /0</h3>
+
+      <pre><code>Adresse : 0.0.0.0/0
+
+Réseau : 0.0.0.0/0
+
+Masque : 0.0.0.0
+
+Wildcard : 255.255.255.255
+
+Broadcast calculé : 255.255.255.255
+
+Nombre total :
+
+4 294 967 296
+
+Nombre théorique d'hôtes :
+
+4 294 967 294</code></pre>
+
+      <p>
+        Résultat : calcul de la totalité
+        de l'espace IPv4 validé,
+        sans débordement numérique observé.
+      </p>
+
+      <h3>10.8 — Rejet des saisies invalides</h3>
+
+      <p>
+        Les deux saisies suivantes ont été refusées
+        par le calculateur sur smartphone.
+      </p>
+
+      <pre><code>192.168.1.1/33
+
+Préfixe CIDR invalide.
+
+
+256.168.1.1/24
+
+Adresse IPv4 invalide.</code></pre>
+
+      <p>
+        Résultat : contrôle indépendant
+        de l'adresse IPv4 et du préfixe CIDR validé.
+      </p>
+
+      <h3>10.9 — Exportation du rapport v0.2.0</h3>
+
+      <p>
+        Un rapport technique regroupant une analyse URL,
+        une analyse IPv6 et un calcul de sous-réseau /26
+        a été généré et examiné.
       </p>
 
       <p>
-        Le contenu a été examiné et comportait
-        la version 0.1.0, les métadonnées URL,
-        les informations IPv6 et les limites techniques.
+        Les quatre sections du rapport étaient présentes.
+        Les valeurs numériques, les représentations
+        binaires et le numéro de version 0.2.0
+        ont été confirmés.
       </p>
 
       <p>
-        Les valeurs des paramètres, le chemin complet,
-        le contenu du fragment et les résultats
-        d'encodage étaient absents du rapport.
-      </p>
-
-      <p>
-        Résultat : génération du rapport local
-        et exclusion des composants prévus validées.
+        Résultat : intégration des analyses URL,
+        IP et CIDR au rapport local validée.
       </p>
 
     </section>
 
-    <!-- BILAN -->
+    <!-- ÉVOLUTION -->
 
     <section class="content-section">
 
       <div class="section-heading">
 
-        <p class="eyebrow">BILAN</p>
+        <p class="eyebrow">DÉVELOPPEMENT</p>
 
-        <h2>10. État de validation</h2>
-
-      </div>
-
-      <div class="project-panel">
-
-        <h3>Sept tests fonctionnels réussis</h3>
-
-        <p>
-          Les scénarios testés couvrent
-          les fonctionnalités principales
-          de Network Inspector v0.1.0.
-        </p>
-
-        <ul>
-
-          <li>Analyse URL : réussie.</li>
-
-          <li>Analyse IPv4 : réussie.</li>
-
-          <li>Analyse IPv6 : réussie.</li>
-
-          <li>Rejet d'adresse IP invalide : réussi.</li>
-
-          <li>Encodage UTF-8 : réussi.</li>
-
-          <li>Décodage UTF-8 : réussi.</li>
-
-          <li>Exportation TXT : réussie.</li>
-
-        </ul>
-
-        <p>
-          L'outil a également été intégré
-          au catalogue des solutions numériques
-          de TAKOUBAKOY LAB.
-        </p>
+        <h2>11. Historique des versions</h2>
 
       </div>
+
+      <h3>Version 0.1.0</h3>
+
+      <ul>
+
+        <li>Création du moteur d'analyse URL.</li>
+
+        <li>Reconnaissance et normalisation IPv4/IPv6.</li>
+
+        <li>Encodage et décodage des composants d'URL.</li>
+
+        <li>Interface adaptative.</li>
+
+        <li>Exportation du rapport technique.</li>
+
+      </ul>
+
+      <h3>Version 0.2.0</h3>
+
+      <ul>
+
+        <li>Introduction du calculateur de sous-réseaux IPv4.</li>
+
+        <li>Prise en charge des préfixes /0 à /32.</li>
+
+        <li>Calcul des masques et du wildcard.</li>
+
+        <li>Calcul des plages d'adresses hôtes.</li>
+
+        <li>Représentation binaire des adresses et masques.</li>
+
+        <li>Traitement des cas particuliers /31 et /32.</li>
+
+        <li>Extension du rapport technique.</li>
+
+        <li>Intégration de la documentation à l'interface.</li>
+
+      </ul>
 
     </section>
 
@@ -838,34 +997,36 @@ takoubakoy-network-inspector.txt</code></pre>
 
         <p class="eyebrow">ANALYSE</p>
 
-        <h2>11. Limites et perspectives d'évolution</h2>
+        <h2>12. Limites et perspectives</h2>
 
       </div>
 
       <p>
-        Network Inspector v0.1.0 est un outil
-        d'analyse syntaxique, et non un scanner réseau.
+        Network Inspector est un outil
+        d'analyse syntaxique et de calcul réseau.
+        Il ne réalise pas de scan actif.
       </p>
 
       <p>
-        Cette première version ne réalise pas :
+        Les fonctionnalités suivantes ne sont pas
+        proposées dans la version 0.2.0 :
       </p>
 
       <ul>
 
-        <li>De résolution DNS.</li>
+        <li>Résolution DNS.</li>
 
-        <li>De scan de ports distants.</li>
+        <li>Scan de ports distants.</li>
 
-        <li>De vérification de disponibilité des serveurs.</li>
+        <li>Vérification de la disponibilité des serveurs.</li>
 
-        <li>D'analyse des certificats TLS.</li>
+        <li>Analyse des certificats TLS.</li>
 
-        <li>De recherche géographique des adresses IP.</li>
+        <li>Recherche géographique des adresses IP.</li>
 
-        <li>De vérification de la réputation des domaines.</li>
+        <li>Vérification de la réputation des domaines.</li>
 
-        <li>De calcul des sous-réseaux CIDR.</li>
+        <li>Calcul des sous-réseaux IPv6.</li>
 
       </ul>
 
@@ -875,13 +1036,15 @@ takoubakoy-network-inspector.txt</code></pre>
 
         <li>Validation sur les navigateurs de bureau.</li>
 
-        <li>Vérification des URL contenant des identifiants.</li>
+        <li>Tests des URL contenant des identifiants.</li>
 
         <li>Tests des protocoles non autorisés.</li>
 
-        <li>Tests des séquences d'encodage invalides.</li>
+        <li>Tests des chaînes d'encodage invalides.</li>
 
-        <li>Tests de réinitialisation complète.</li>
+        <li>Non-régression de l'encodeur et du décodeur en v0.2.0.</li>
+
+        <li>Réinitialisation générale en v0.2.0.</li>
 
         <li>Vérification des limites de saisie.</li>
 
@@ -894,19 +1057,40 @@ takoubakoy-network-inspector.txt</code></pre>
       <h3>Perspectives fonctionnelles</h3>
 
       <p>
-        Les futures versions pourront étudier
-        le calcul des sous-réseaux IPv4,
-        la représentation binaire et hexadécimale
-        des adresses IP et l'analyse approfondie
-        des composants d'URL.
+        Les évolutions futures pourront porter
+        sur le calcul des préfixes IPv6,
+        la conversion entre représentations décimales,
+        binaires et hexadécimales,
+        ainsi que l'étude d'architectures réseau
+        plus complexes.
       </p>
 
-      <p>
-        Ces évolutions seront envisagées
-        après validation de leur architecture
-        et de leurs implications en matière
-        de confidentialité et de sécurité.
-      </p>
+      <h3>Références techniques</h3>
+
+      <ul>
+
+        <li>
+
+          <a href="https://www.rfc-editor.org/rfc/rfc3021">
+
+            RFC 3021 — Using 31-Bit Prefixes
+            on IPv4 Point-to-Point Links
+
+          </a>
+
+        </li>
+
+        <li>
+
+          <a href="https://www.rfc-editor.org/rfc/rfc4632">
+
+            RFC 4632 — Classless Inter-domain Routing (CIDR)
+
+          </a>
+
+        </li>
+
+      </ul>
 
     </section>
 
@@ -918,44 +1102,47 @@ takoubakoy-network-inspector.txt</code></pre>
 
         <p class="eyebrow">CONCLUSION</p>
 
-        <h2>12. Conclusion technique</h2>
+        <h2>13. Conclusion technique</h2>
 
       </div>
 
       <p>
-        L'expérimentation 06 aboutit au développement
-        du deuxième outil numérique de TAKOUBAKOY LAB.
+        Network Inspector v0.2.0 étend
+        les fonctionnalités du deuxième outil
+        numérique développé par TAKOUBAKOY LAB
+        avec un calculateur de sous-réseaux IPv4.
       </p>
 
       <p>
-        Network Inspector permet d'étudier
-        la structure des URL, d'analyser les adresses
-        IPv4 et IPv6, de transformer les composants
-        d'URL et de générer un rapport local.
+        La reconnaissance des adresses,
+        les calculs CIDR et la génération
+        de rapports locaux constituent
+        un environnement d'analyse réseau
+        progressivement enrichi.
       </p>
 
       <p>
-        Les sept tests réalisés confirment
-        le fonctionnement des principales
-        fonctionnalités dans l'environnement
-        mobile utilisé pour l'expérimentation.
+        Les résultats expérimentaux confirment
+        le fonctionnement des principaux calculs
+        sur smartphone, notamment les cas
+        /26, /31, /32 et /0,
+        ainsi que le rejet de saisies incorrectes.
       </p>
 
       <p>
-        Le développement de Network Inspector
-        contribue à la constitution d'un catalogue
-        de solutions numériques indépendantes
-        et à la maîtrise progressive
-        des technologies web et réseau.
+        L'outil constitue une base pour la poursuite
+        des travaux du laboratoire consacrés
+        à l'adressage, aux réseaux informatiques
+        et à l'indépendance numérique.
       </p>
 
       <div class="project-panel">
 
-        <h3>Network Inspector</h3>
+        <h3>Network Inspector v0.2.0</h3>
 
         <p>
-          Version 0.1.0 disponible publiquement.
-          Fonctionnalités principales validées sur mobile.
+          Outil public d'analyse des adresses réseau
+          et de calcul des sous-réseaux IPv4.
         </p>
 
         <a
@@ -1010,6 +1197,18 @@ takoubakoy-network-inspector.txt</code></pre>
           class="primary-link">
 
           Expérimentation 03 — Laboratoire réseau Docker →
+
+        </a>
+
+      </p>
+
+      <p>
+
+        <a
+          href="sauvegarde-restauration-volumes-docker.html"
+          class="primary-link">
+
+          Expérimentation 05 — Sauvegarde et restauration Docker →
 
         </a>
 
