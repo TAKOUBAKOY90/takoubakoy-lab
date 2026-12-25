@@ -1,8 +1,8 @@
 /* ========================================
    TAKOUBAKOY LAB — Network Inspector
    Module : Analyse des adresses réseau
-   Version : 0.2.0
-   IPv4 Subnet Calculator
+   Version : 0.3.0
+   IPv4 & IPv6 Subnet Calculators
 ======================================== */
 
 (() => {
@@ -16,14 +16,15 @@
 
     if (!root) return;
 
-    const VERSION = "0.2.0";
+    const VERSION = "0.3.0";
     const MAX_INPUT_LENGTH = 4096;
     const MAX_DISPLAYED_PARAMETERS = 50;
 
     const state = {
       url: null,
       ip: null,
-      subnet: null
+      subnet: null,
+      "ipv6-subnet": null
     };
 
     /* ========================================
@@ -80,16 +81,19 @@
       return value.toLocaleString("fr-FR");
     };
 
+    const hasResults = () => {
+
+      return Object.values(state).some(
+        result => result !== null
+      );
+    };
+
     const updateExportControl = () => {
 
       const button = getElement("ni-export");
 
       if (button) {
-
-        button.disabled =
-          !state.url &&
-          !state.ip &&
-          !state.subnet;
+        button.disabled = !hasResults();
       }
     };
 
@@ -166,23 +170,9 @@
       }
 
       if (
-        (
-          a === 192 &&
-          b === 0 &&
-          c === 2
-        ) ||
-
-        (
-          a === 198 &&
-          b === 51 &&
-          c === 100
-        ) ||
-
-        (
-          a === 203 &&
-          b === 0 &&
-          c === 113
-        )
+        (a === 192 && b === 0 && c === 2) ||
+        (a === 198 && b === 51 && c === 100) ||
+        (a === 203 && b === 0 && c === 113)
       ) {
         return "Adresse réservée à la documentation";
       }
@@ -288,7 +278,7 @@
     };
 
     /* ========================================
-       ANALYSE GÉNÉRALE D'UNE ADRESSE IP
+       ANALYSE GÉNÉRALE IP
     ======================================== */
 
     const inspectIPAddress = input => {
@@ -327,7 +317,7 @@
       }
 
       throw new Error(
-        "Adresse IPv4 ou IPv6 non reconnue. Les préfixes CIDR et identifiants de zone ne sont pas pris en charge dans IP Inspector."
+        "Adresse IPv4 ou IPv6 non reconnue. Utilisez les calculateurs de sous-réseaux pour les préfixes CIDR."
       );
     };
 
@@ -393,6 +383,7 @@
       const value = input.trim();
 
       if (!value) {
+
         throw new Error(
           "Saisissez une URL à analyser."
         );
@@ -546,9 +537,7 @@
         );
       }
 
-      const octets = parseIPv4(
-        match[1]
-      );
+      const octets = parseIPv4(match[1]);
 
       if (!octets) {
 
@@ -557,29 +546,20 @@
         );
       }
 
-      const prefix = Number(
-        match[2]
-      );
+      const prefix = Number(match[2]);
 
-      const value = ipToNumber(
-        octets
-      );
+      const value = ipToNumber(octets);
 
-      const total =
-        2 ** (32 - prefix);
+      const total = 2 ** (32 - prefix);
 
       const network =
-        Math.floor(value / total) *
-        total;
+        Math.floor(value / total) * total;
 
-      const last =
-        network + total - 1;
+      const last = network + total - 1;
 
-      const mask =
-        (2 ** 32) - total;
+      const mask = (2 ** 32) - total;
 
-      const wildcard =
-        total - 1;
+      const wildcard = total - 1;
 
       const firstHost =
         prefix <= 30
@@ -650,6 +630,313 @@
     };
 
     /* ========================================
+       EXPANSION IPV6
+    ======================================== */
+
+    const expandIPv6 = address => {
+
+      const parts = address.split("::");
+
+      if (parts.length > 2) {
+
+        throw new Error(
+          "Adresse IPv6 invalide."
+        );
+      }
+
+      const left = parts[0]
+        ? parts[0].split(":")
+        : [];
+
+      const right =
+        parts.length === 2 && parts[1]
+          ? parts[1].split(":")
+          : [];
+
+      let groups;
+
+      if (parts.length === 2) {
+
+        const missing =
+          8 - left.length - right.length;
+
+        if (missing < 1) {
+
+          throw new Error(
+            "Adresse IPv6 invalide."
+          );
+        }
+
+        groups = [
+
+          ...left,
+
+          ...Array(missing).fill("0"),
+
+          ...right
+
+        ];
+
+      } else {
+
+        groups = left;
+      }
+
+      if (
+        groups.length !== 8 ||
+        groups.some(
+          group => !/^[0-9a-f]{1,4}$/i.test(group)
+        )
+      ) {
+
+        throw new Error(
+          "Adresse IPv6 invalide."
+        );
+      }
+
+      return groups.map(
+        group =>
+          group.toLowerCase().padStart(4, "0")
+      );
+    };
+
+    /* ========================================
+       CONVERSIONS IPV6 SUR 128 BITS
+    ======================================== */
+
+    const fullIPv6 = value => {
+
+      return value
+        .toString(16)
+        .padStart(32, "0")
+        .match(/.{4}/g)
+        .join(":");
+    };
+
+    const shortIPv6 = value => {
+
+      const groups = fullIPv6(value)
+        .split(":")
+        .map(
+          group =>
+            parseInt(group, 16).toString(16)
+        );
+
+      let best = -1;
+      let length = 0;
+
+      for (let i = 0; i < 8;) {
+
+        if (groups[i] !== "0") {
+
+          i += 1;
+
+          continue;
+        }
+
+        let end = i;
+
+        while (
+          end < 8 &&
+          groups[end] === "0"
+        ) {
+
+          end += 1;
+        }
+
+        if (end - i > length) {
+
+          best = i;
+
+          length = end - i;
+        }
+
+        i = end;
+      }
+
+      if (length < 2) {
+
+        return groups.join(":");
+      }
+
+      return (
+        `${groups.slice(0, best).join(":")}` +
+        "::" +
+        `${groups.slice(best + length).join(":")}`
+      );
+    };
+
+    const ipv6ToBinary = value => {
+
+      return value
+        .toString(2)
+        .padStart(128, "0")
+        .match(/.{16}/g)
+        .join(":");
+    };
+
+    /* ========================================
+       CALCUL IPV6 AVEC BIGINT
+    ======================================== */
+
+    const calculateIPv6Block = (
+      normalized,
+      prefix
+    ) => {
+
+      if (typeof BigInt !== "function") {
+
+        throw new Error(
+          "Ce navigateur ne prend pas en charge les calculs BigInt."
+        );
+      }
+
+      const expanded = expandIPv6(
+        normalized
+      ).join(":");
+
+      const value = BigInt(
+        "0x" + expanded.replace(/:/g, "")
+      );
+
+      const one = BigInt(1);
+
+      const total =
+        one << BigInt(128 - prefix);
+
+      const network =
+        (value / total) * total;
+
+      const last =
+        network + total - one;
+
+      const mask =
+        (one << BigInt(128)) - total;
+
+      return {
+
+        expanded,
+
+        compressed: shortIPv6(value),
+
+        network:
+          `${shortIPv6(network)}/${prefix}`,
+
+        first: shortIPv6(network),
+
+        last: shortIPv6(last),
+
+        total,
+
+        mask: fullIPv6(mask),
+
+        binaryIP: ipv6ToBinary(value),
+
+        binaryMask: ipv6ToBinary(mask)
+      };
+    };
+
+    /* ========================================
+       CALCULATEUR DE SOUS-RÉSEAUX IPV6
+    ======================================== */
+
+    const calculateIPv6Subnet = input => {
+
+      validateLength(input);
+
+      const address = input.trim();
+
+      const match =
+        /^([^/]+)\/(0|[1-9]\d{0,2})$/
+          .exec(address);
+
+      if (
+        !match ||
+        Number(match[2]) > 128
+      ) {
+
+        throw new Error(
+          "Saisissez une adresse IPv6 avec un préfixe CIDR compris entre /0 et /128."
+        );
+      }
+
+      if (/[\s\[\]%]/.test(match[1])) {
+
+        throw new Error(
+          "Utilisez une adresse IPv6 sans crochets, espaces ou identifiant de zone."
+        );
+      }
+
+      const normalized = parseIPv6(
+        match[1]
+      );
+
+      if (!normalized) {
+
+        throw new Error(
+          "L'adresse IPv6 fournie est invalide."
+        );
+      }
+
+      const prefix = Number(match[2]);
+
+      const block = calculateIPv6Block(
+        normalized,
+        prefix
+      );
+
+      let note =
+        "Capacité mathématique du bloc IPv6. Les adresses effectivement attribuables dépendent de leur portée et de la configuration du réseau. IPv6 ne possède pas d'adresse de broadcast.";
+
+      if (prefix === 0) {
+
+        note =
+          "Préfixe /0 : totalité de l'espace d'adressage IPv6. Ce nombre d'adresses est purement théorique.";
+
+      } else if (prefix === 128) {
+
+        note =
+          "Préfixe /128 : une seule adresse IPv6. Aucun broadcast.";
+
+      } else if (prefix === 127) {
+
+        note =
+          "Préfixe /127 : bloc de deux adresses IPv6. Leur utilisation dépend de la configuration du réseau.";
+
+      }
+
+      return {
+
+        input:
+          `${block.compressed}/${prefix}`,
+
+        prefix,
+
+        hostBits: 128 - prefix,
+
+        expanded: block.expanded,
+
+        compressed: block.compressed,
+
+        network: block.network,
+
+        first: block.first,
+
+        last: block.last,
+
+        total: block.total,
+
+        mask: block.mask,
+
+        binaryIP: block.binaryIP,
+
+        binaryMask: block.binaryMask,
+
+        note
+      };
+    };
+
+    /* ========================================
        AFFICHAGE DES PARAMÈTRES URL
     ======================================== */
 
@@ -665,7 +952,8 @@
 
       if (!parameters.length) {
 
-        const item = document.createElement("li");
+        const item =
+          document.createElement("li");
 
         item.textContent =
           "Aucun paramètre détecté.";
@@ -679,13 +967,13 @@
         .slice(0, MAX_DISPLAYED_PARAMETERS)
         .forEach(([name, value]) => {
 
-          const item = document.createElement("li");
+          const item =
+            document.createElement("li");
 
           item.textContent =
             `${name || "(nom vide)"} = ${value || "(valeur vide)"}`;
 
           list.appendChild(item);
-
         });
 
       if (
@@ -693,7 +981,8 @@
         MAX_DISPLAYED_PARAMETERS
       ) {
 
-        const item = document.createElement("li");
+        const item =
+          document.createElement("li");
 
         item.textContent =
           `${parameters.length - MAX_DISPLAYED_PARAMETERS} paramètre(s) supplémentaire(s) non affiché(s).`;
@@ -735,6 +1024,22 @@
         "last",
         "total",
         "hosts",
+        "binary-ip",
+        "binary-mask",
+        "note"
+      ],
+
+      "ipv6-subnet": [
+        "input-value",
+        "prefix",
+        "host-bits",
+        "expanded",
+        "compressed",
+        "network",
+        "first",
+        "last",
+        "total",
+        "mask",
         "binary-ip",
         "binary-mask",
         "note"
@@ -910,7 +1215,7 @@
     };
 
     /* ========================================
-       COMMANDE SUBNET CALCULATOR
+       COMMANDE SUBNET CALCULATOR IPV4
     ======================================== */
 
     const runSubnetAnalysis = () => {
@@ -945,13 +1250,9 @@
 
             last: result.last,
 
-            total: formatNumber(
-              result.total
-            ),
+            total: formatNumber(result.total),
 
-            hosts: formatNumber(
-              result.hosts
-            ),
+            hosts: formatNumber(result.hosts),
 
             "binary-ip": result.binaryIP,
 
@@ -972,6 +1273,72 @@
 
         setValue(
           "ni-subnet-status",
+          error.message
+        );
+      }
+
+      updateExportControl();
+    };
+
+    /* ========================================
+       COMMANDE SUBNET CALCULATOR IPV6
+    ======================================== */
+
+    const runIPv6SubnetAnalysis = () => {
+
+      clearResult("ipv6-subnet");
+
+      try {
+
+        const result = calculateIPv6Subnet(
+          readInput("ni-ipv6-subnet-input")
+        );
+
+        state["ipv6-subnet"] = result;
+
+        renderResult(
+          "ipv6-subnet",
+          {
+
+            "input-value": result.input,
+
+            prefix: `/${result.prefix}`,
+
+            "host-bits": result.hostBits,
+
+            expanded: result.expanded,
+
+            compressed: result.compressed,
+
+            network: result.network,
+
+            first: result.first,
+
+            last: result.last,
+
+            total: formatNumber(result.total),
+
+            mask: result.mask,
+
+            "binary-ip": result.binaryIP,
+
+            "binary-mask": result.binaryMask,
+
+            note: result.note
+          }
+        );
+
+        setValue(
+          "ni-ipv6-subnet-status",
+          "Calcul IPv6 terminé. Aucune requête réseau effectuée."
+        );
+
+      } catch (error) {
+
+        clearResult("ipv6-subnet");
+
+        setValue(
+          "ni-ipv6-subnet-status",
           error.message
         );
       }
@@ -1041,15 +1408,16 @@
 
     const exportReport = () => {
 
-      if (
-        !state.url &&
-        !state.ip &&
-        !state.subnet
-      ) return;
+      if (!hasResults()) return;
 
       const url = state.url;
+
       const ip = state.ip;
+
       const subnet = state.subnet;
+
+      const ipv6Subnet =
+        state["ipv6-subnet"];
 
       const urlLines = url
 
@@ -1123,7 +1491,43 @@
 
           ]
 
-        : ["Aucun sous-réseau calculé."];
+        : ["Aucun sous-réseau IPv4 calculé."];
+
+      const ipv6Lines = ipv6Subnet
+
+        ? [
+
+            `Adresse normalisée : ${ipv6Subnet.input}`,
+
+            `Préfixe CIDR : /${ipv6Subnet.prefix}`,
+
+            `Bits hors préfixe : ${ipv6Subnet.hostBits}`,
+
+            `Adresse développée : ${ipv6Subnet.expanded}`,
+
+            `Adresse compressée : ${ipv6Subnet.compressed}`,
+
+            `Préfixe réseau : ${ipv6Subnet.network}`,
+
+            `Première adresse du bloc : ${ipv6Subnet.first}`,
+
+            `Dernière adresse du bloc : ${ipv6Subnet.last}`,
+
+            `Nombre total d'adresses : ${formatNumber(ipv6Subnet.total)}`,
+
+            `Masque hexadécimal : ${ipv6Subnet.mask}`,
+
+            `Adresse binaire : ${ipv6Subnet.binaryIP}`,
+
+            `Masque binaire : ${ipv6Subnet.binaryMask}`,
+
+            "",
+
+            ipv6Subnet.note
+
+          ]
+
+        : ["Aucun sous-réseau IPv6 calculé."];
 
       const report = [
 
@@ -1159,7 +1563,13 @@
 
         "",
 
-        "4. INFORMATIONS ET LIMITES",
+        "4. CALCUL DE SOUS-RÉSEAU IPV6",
+
+        ...ipv6Lines,
+
+        "",
+
+        "5. INFORMATIONS ET LIMITES",
 
         "",
 
@@ -1169,9 +1579,13 @@
 
         "Les catégories d'adresses IP ne garantissent pas leur accessibilité ou leur routage.",
 
-        "Les capacités de sous-réseau sont théoriques et ne garantissent pas la disponibilité effective des adresses.",
+        "Les capacités de sous-réseau sont mathématiques et ne garantissent pas la disponibilité effective des adresses.",
 
-        "Les préfixes /31 sont interprétés dans le contexte des liaisons point à point.",
+        "Les préfixes IPv4 /31 sont interprétés dans le contexte des liaisons point à point.",
+
+        "IPv6 ne possède pas d'adresse de broadcast.",
+
+        "Les calculs IPv6 sont réalisés avec BigInt sur 128 bits.",
 
         "Les chemins, noms et valeurs des paramètres, contenus des fragments et résultats d'encodage ne sont pas inclus dans le rapport.",
 
@@ -1229,11 +1643,19 @@
     const resetInspector = () => {
 
       [
+
         "ni-url-input",
+
         "ni-ip-input",
+
         "ni-subnet-input",
+
+        "ni-ipv6-subnet-input",
+
         "ni-codec-input",
+
         "ni-codec-output"
+
       ].forEach(id => {
 
         const element = getElement(id);
@@ -1243,11 +1665,9 @@
         }
       });
 
-      clearResult("url");
-
-      clearResult("ip");
-
-      clearResult("subnet");
+      Object.keys(resultFields).forEach(
+        clearResult
+      );
 
       setValue(
         "ni-url-status",
@@ -1262,6 +1682,11 @@
       setValue(
         "ni-subnet-status",
         "En attente d'une adresse IPv4 avec préfixe CIDR."
+      );
+
+      setValue(
+        "ni-ipv6-subnet-status",
+        "En attente d'une adresse IPv6 avec préfixe CIDR."
       );
 
       setValue(
@@ -1305,6 +1730,11 @@
     );
 
     bindForm(
+      "ni-ipv6-subnet-form",
+      runIPv6SubnetAnalysis
+    );
+
+    bindForm(
       "ni-codec-form",
       () => runCodec("encode")
     );
@@ -1331,9 +1761,15 @@
     );
 
     [
+
       ["ni-url-input", "url"],
+
       ["ni-ip-input", "ip"],
-      ["ni-subnet-input", "subnet"]
+
+      ["ni-subnet-input", "subnet"],
+
+      ["ni-ipv6-subnet-input", "ipv6-subnet"]
+
     ].forEach(([id, type]) => {
 
       getElement(id)?.addEventListener(
@@ -1361,6 +1797,7 @@
         );
 
         if (output) {
+
           output.value = "";
         }
 
