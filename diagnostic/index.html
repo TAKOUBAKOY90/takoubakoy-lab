@@ -2,6 +2,7 @@
 <html lang="fr">
 
 <head>
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -14,7 +15,8 @@
 
   <link rel="canonical" href="https://takoubakoy90.github.io/takoubakoy-lab/diagnostic/">
 
-  <!-- Open Graph -->
+  <!-- OPEN GRAPH -->
+
   <meta property="og:type" content="website">
   <meta property="og:title" content="System Diagnostic — TAKOUBAKOY LAB">
   <meta property="og:description" content="Explorez votre environnement numérique et mesurez les performances de votre connexion.">
@@ -28,7 +30,17 @@
 
   <style>
 
-    /* SYSTEM DIAGNOSTIC DASHBOARD */
+    /* ========================================
+       TAKOUBAKOY LAB
+       SYSTEM DIAGNOSTIC DASHBOARD
+       Interface 1.8.0
+    ======================================== */
+
+    .diagnostic-page [hidden] {
+      display: none !important;
+    }
+
+    /* PRÉSENTATION */
 
     .diagnostic-hero {
       max-width: var(--content-width);
@@ -53,7 +65,7 @@
       padding: 36px 24px;
     }
 
-    /* Barre d'actions */
+    /* BARRE D'ACTIONS */
 
     .diagnostic-toolbar {
       display: flex;
@@ -66,6 +78,7 @@
     .diagnostic-page button {
       font: inherit;
       cursor: pointer;
+      min-height: 44px;
     }
 
     .diagnostic-page button:disabled {
@@ -79,12 +92,19 @@
       color: var(--text-main);
     }
 
+    .diagnostic-page button:focus-visible,
+    .diagnostic-page input:focus-visible,
+    .diagnostic-page a:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 4px;
+    }
+
     #diag-last-update {
       color: var(--text-muted);
       font-size: 0.85rem;
     }
 
-    /* Informations système */
+    /* INFORMATIONS SYSTÈME */
 
     .system-grid {
       display: grid;
@@ -118,6 +138,7 @@
     .system-details {
       display: grid;
       gap: 12px;
+      margin: 0;
     }
 
     .system-details dt {
@@ -126,6 +147,7 @@
     }
 
     .system-details dd {
+      margin: 0 0 6px;
       color: var(--text-main);
       font-size: 0.96rem;
       font-weight: 600;
@@ -136,7 +158,7 @@
       grid-column: span 2;
     }
 
-    /* Connexion réseau */
+    /* CONNEXION RÉSEAU */
 
     .diagnostic-network-grid {
       display: grid;
@@ -166,25 +188,29 @@
       margin-top: 12px;
     }
 
+    .network-test-result {
+      margin: 24px 0 16px;
+    }
+
+    .network-test-result strong {
+      display: block;
+      color: var(--accent-blue);
+      font-size: 1.8rem;
+      line-height: 1.3;
+      overflow-wrap: anywhere;
+    }
+
+    .test-status {
+      margin-top: 16px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      overflow-wrap: anywhere;
+    }
+
+    /* TEST DE DÉBIT */
+
     .speed-test-panel {
       min-width: 0;
-    }
-
-    .speed-quality-panel {
-      margin-top: 24px;
-      padding: 20px;
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      background: var(--bg-secondary);
-    }
-
-    .speed-quality-panel h4 {
-      margin-bottom: 10px;
-      font-size: 1rem;
-    }
-
-    .speed-quality-panel p {
-      margin-bottom: 0;
     }
 
     .consent-control {
@@ -209,30 +235,33 @@
       accent-color: var(--accent-blue);
     }
 
-    .network-test-result {
-      margin: 24px 0 16px;
+    .speed-quality-panel {
+      margin-top: 24px;
+      padding: 20px;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      background: var(--bg-secondary);
     }
 
-    .network-test-result strong {
-      display: block;
-      color: var(--accent-blue);
-      font-size: 1.8rem;
-      line-height: 1.3;
-      overflow-wrap: anywhere;
+    .speed-quality-panel h4 {
+      margin-bottom: 10px;
+      font-size: 1rem;
     }
 
-    .test-status {
-      margin-top: 16px;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      overflow-wrap: anywhere;
+    .speed-quality-panel p {
+      margin-bottom: 0;
     }
 
-    /* Tableau de bord des performances */
+    /* STATISTIQUES RÉSEAU */
 
     .network-dashboard {
       min-width: 0;
       max-width: 100%;
+    }
+
+    .network-statistics-heading {
+      margin: 0 0 18px;
+      font-size: 1.1rem;
     }
 
     .network-statistics {
@@ -261,11 +290,17 @@
       display: block;
       color: var(--accent-blue);
       font-size: 1.5rem;
+      font-weight: 800;
       line-height: 1.4;
       overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
     }
 
-    /* Graphiques */
+    .latency-statistic strong {
+      color: var(--accent-red);
+    }
+
+    /* GRAPHIQUES */
 
     .chart-grid {
       display: grid;
@@ -299,41 +334,67 @@
       font-size: 0.85rem;
     }
 
-    /* Historique */
+    /* HISTORIQUES */
 
-    .speed-history-panel {
-      margin-top: 24px;
+    .network-history-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-top: 26px;
+    }
+
+    .network-history-grid > :only-child {
+      grid-column: 1 / -1;
+    }
+
+    .network-history-grid > #diag-latency-history-panel[hidden] {
+      display: none !important;
+    }
+
+    .network-history-grid:has(#diag-latency-history-panel[hidden]) {
+      grid-template-columns: 1fr;
+    }
+
+    .speed-history-panel,
+    .latency-history-panel {
+      min-width: 0;
       padding: 28px;
       border: 1px solid var(--border-color);
       border-radius: var(--radius);
       background: var(--bg-card);
     }
 
-    .speed-history-panel h3 {
+    .speed-history-panel h3,
+    .latency-history-panel h3 {
       margin-bottom: 20px;
+      font-size: 1.1rem;
     }
 
-    #diag-speed-history {
+    .diagnostic-history-list {
       display: grid;
       gap: 12px;
-      margin-bottom: 24px;
+      margin: 0;
+      padding: 0;
       list-style: none;
     }
 
-    #diag-speed-history li {
+    .diagnostic-history-list li {
       padding: 16px;
       border: 1px solid var(--border-color);
       border-radius: 8px;
       background: var(--bg-secondary);
       color: var(--text-muted);
       font-size: 0.92rem;
+      line-height: 1.6;
       overflow-wrap: anywhere;
     }
 
-    .history-note {
-      margin-top: 20px;
-      color: var(--text-muted);
-      font-size: 0.85rem;
+    .history-actions {
+      margin-top: 22px;
+      padding: 22px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-card);
     }
 
     .history-clear-button {
@@ -341,7 +402,14 @@
       background: rgba(255, 83, 100, 0.06);
     }
 
-    /* Informations et confidentialité */
+    .history-note {
+      margin-top: 16px;
+      margin-bottom: 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* CONFIDENTIALITÉ */
 
     .diagnostic-note {
       padding: 24px;
@@ -366,17 +434,22 @@
       margin-top: 22px;
     }
 
+    /* TABLETTES */
+
     @media (max-width: 900px) {
 
       .system-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .chart-grid {
+      .chart-grid,
+      .network-history-grid {
         grid-template-columns: 1fr;
       }
 
     }
+
+    /* SMARTPHONES */
 
     @media (max-width: 600px) {
 
@@ -385,7 +458,7 @@
       }
 
       .diagnostic-hero h1 {
-        font-size: 2.5rem;
+        font-size: clamp(2rem, 9vw, 2.5rem);
       }
 
       .diagnostic-section {
@@ -404,10 +477,19 @@
 
       .system-card,
       .diagnostic-panel,
-      .network-chart,
       .network-statistic,
-      .speed-history-panel {
+      .speed-history-panel,
+      .latency-history-panel,
+      .history-actions {
         padding: 22px;
+      }
+
+      .network-chart {
+        padding: 18px;
+      }
+
+      .chart-grid {
+        gap: 16px;
       }
 
       .diagnostic-toolbar {
@@ -415,7 +497,9 @@
         flex-direction: column;
       }
 
-      .diagnostic-toolbar button {
+      .diagnostic-toolbar button,
+      .diagnostic-panel button,
+      .history-actions button {
         justify-content: center;
         width: 100%;
       }
@@ -428,7 +512,8 @@
 
   </style>
 
-  <!-- JavaScript TAKOUBAKOY LAB -->
+  <!-- JAVASCRIPT TAKOUBAKOY LAB -->
+
   <script src="../assets/js/modules/browser-info.js" defer></script>
   <script src="../assets/js/modules/system-diagnostic.js" defer></script>
   <script src="../assets/js/main.js" defer></script>
@@ -437,11 +522,12 @@
 
 <body>
 
-  <!-- EN-TÊTE -->
   <header class="site-header">
 
-    <a href="../index.html" class="brand"
-       aria-label="TAKOUBAKOY LAB - Accueil">
+    <a
+      href="../index.html"
+      class="brand"
+      aria-label="TAKOUBAKOY LAB — Accueil">
 
       <img
         src="../assets/images/takoubakoy-lab-logo.svg"
@@ -481,21 +567,19 @@
   <main class="diagnostic-page">
 
     <!-- PRÉSENTATION -->
+
     <section class="diagnostic-hero">
 
       <p class="eyebrow">
         OUTIL DE DIAGNOSTIC INFORMATIQUE
       </p>
 
-      <h1>
-        System <span>Diagnostic</span>
-      </h1>
+      <h1>System <span>Diagnostic</span></h1>
 
       <p class="hero-description">
-        Explorez les informations techniques
-        accessibles depuis votre navigateur,
-        analysez votre environnement numérique
-        et mesurez les performances de votre connexion.
+        Explorez les informations techniques accessibles
+        depuis votre navigateur, analysez votre environnement
+        numérique et mesurez les performances de votre connexion.
       </p>
 
       <div class="diagnostic-toolbar">
@@ -538,22 +622,24 @@
     </section>
 
     <!-- INFORMATIONS SYSTÈME -->
-    <section class="diagnostic-section" id="diagnostic">
+
+    <section
+      class="diagnostic-section"
+      id="diagnostic">
 
       <div class="section-heading">
 
         <h2>Informations système</h2>
 
         <p>
-          Caractéristiques disponibles
-          depuis votre environnement de navigation.
+          Caractéristiques disponibles depuis
+          votre environnement de navigation.
         </p>
 
       </div>
 
       <div class="system-grid">
 
-        <!-- NAVIGATEUR -->
         <article class="system-card">
 
           <h3>Navigateur &amp; plateforme</h3>
@@ -573,7 +659,6 @@
 
         </article>
 
-        <!-- PROCESSEUR -->
         <article class="system-card">
 
           <h3>Processeur</h3>
@@ -583,12 +668,13 @@
           <strong
             id="diag-cores"
             class="system-value">
+
             En attente
+
           </strong>
 
         </article>
 
-        <!-- MÉMOIRE -->
         <article class="system-card">
 
           <h3>Mémoire estimée</h3>
@@ -598,12 +684,13 @@
           <strong
             id="diag-memory"
             class="system-value">
+
             En attente
+
           </strong>
 
         </article>
 
-        <!-- ÉCRAN -->
         <article class="system-card">
 
           <h3>Affichage</h3>
@@ -620,7 +707,6 @@
 
         </article>
 
-        <!-- GPU -->
         <article class="system-card system-card-wide">
 
           <h3>Processeur graphique &amp; WebGL</h3>
@@ -645,7 +731,10 @@
     </section>
 
     <!-- CONNEXION RÉSEAU -->
-    <section class="diagnostic-section" id="connexion">
+
+    <section
+      class="diagnostic-section"
+      id="connexion">
 
       <div class="section-heading">
 
@@ -688,15 +777,13 @@
 
         </article>
 
-        <!-- LATENCE HTTP -->
         <article class="diagnostic-panel">
 
           <h3>Latence HTTP</h3>
 
           <p>
-            Mesure du temps de réponse
-            de trois requêtes HTTP
-            vers le serveur du site TAKOUBAKOY LAB.
+            Mesure du temps de réponse de trois requêtes
+            HTTP vers le serveur du site TAKOUBAKOY LAB.
           </p>
 
           <div class="network-test-result">
@@ -732,7 +819,10 @@
     </section>
 
     <!-- TEST DE DÉBIT -->
-    <section class="diagnostic-section" id="test-debit">
+
+    <section
+      class="diagnostic-section"
+      id="test-debit">
 
       <div class="section-heading">
 
@@ -743,10 +833,9 @@
       <div class="diagnostic-panel speed-test-panel">
 
         <p>
-          Estimez le débit descendant
-          en téléchargeant un fichier de test
-          depuis le serveur du site.
-          La limite visée est de 1 Mo de données.
+          Estimez le débit descendant en téléchargeant
+          un fichier de test depuis le serveur du site.
+          La limite de lecture du fichier est de 1 Mo.
         </p>
 
         <label class="consent-control">
@@ -756,8 +845,8 @@
             id="diag-speed-consent">
 
           <span>
-            J'autorise le téléchargement
-            des données nécessaires au test de débit.
+            J'autorise le téléchargement des données
+            nécessaires au test de débit.
           </span>
 
         </label>
@@ -795,7 +884,9 @@
 
           <h4>Évaluation indicative du débit</h4>
 
-          <p id="diag-speed-quality" aria-live="polite">
+          <p
+            id="diag-speed-quality"
+            aria-live="polite">
 
             En attente d'un test.
 
@@ -807,21 +898,30 @@
 
     </section>
 
-    <!-- TABLEAU DE BORD RÉSEAU -->
-    <section class="diagnostic-section" id="performances">
+    <!-- PERFORMANCES RÉSEAU -->
+
+    <section
+      class="diagnostic-section"
+      id="performances">
 
       <div class="section-heading">
 
         <h2>Performances réseau</h2>
 
         <p>
-          Statistiques établies à partir
-          des trois dernières mesures conservées.
+          Statistiques établies à partir des trois
+          dernières mesures conservées pour chaque type de test.
         </p>
 
       </div>
 
       <div class="network-dashboard">
+
+        <!-- STATISTIQUES DE DÉBIT -->
+
+        <h3 class="network-statistics-heading">
+          Débit descendant
+        </h3>
 
         <div class="network-statistics">
 
@@ -857,9 +957,54 @@
 
         </div>
 
+        <!-- STATISTIQUES DE LATENCE -->
+
+        <div id="diag-latency-details" hidden>
+
+          <h3 class="network-statistics-heading">
+            Latence HTTP
+          </h3>
+
+          <div class="network-statistics">
+
+            <article class="network-statistic latency-statistic">
+
+              <span>Latence minimale</span>
+
+              <strong id="diag-latency-min">
+                Non disponible
+              </strong>
+
+            </article>
+
+            <article class="network-statistic latency-statistic">
+
+              <span>Latence moyenne</span>
+
+              <strong id="diag-latency-average">
+                Non disponible
+              </strong>
+
+            </article>
+
+            <article class="network-statistic latency-statistic">
+
+              <span>Latence maximale</span>
+
+              <strong id="diag-latency-max">
+                Non disponible
+              </strong>
+
+            </article>
+
+          </div>
+
+        </div>
+
+        <!-- GRAPHIQUES -->
+
         <div class="chart-grid">
 
-          <!-- GRAPHIQUE DÉBIT -->
           <article class="network-chart">
 
             <h3>Évolution du débit descendant</h3>
@@ -877,7 +1022,6 @@
 
           </article>
 
-          <!-- GRAPHIQUE LATENCE -->
           <article class="network-chart">
 
             <h3>Évolution de la latence HTTP</h3>
@@ -887,7 +1031,7 @@
               width="600"
               height="220"
               role="img"
-              aria-label="Graphique de l'évolution de la latence HTTP">
+              aria-label="Graphique de l'évolution des latences HTTP">
 
               Graphique des latences HTTP mesurées.
 
@@ -898,24 +1042,53 @@
         </div>
 
         <p class="network-dashboard-note">
-
           Les graphiques représentent les mesures
-          enregistrées localement dans ce navigateur.
-
+          enregistrées localement dans ce navigateur,
+          de la plus ancienne à la plus récente.
         </p>
 
       </div>
 
-      <!-- HISTORIQUE -->
-      <div class="speed-history-panel">
+      <!-- HISTORIQUES LOCAUX -->
 
-        <h3>Historique des tests de débit</h3>
+      <div class="network-history-grid">
 
-        <ul id="diag-speed-history" aria-live="polite">
+        <article class="speed-history-panel">
 
-          <li>Aucun test enregistré.</li>
+          <h3>Historique des tests de débit</h3>
 
-        </ul>
+          <ul
+            id="diag-speed-history"
+            class="diagnostic-history-list"
+            aria-live="polite">
+
+            <li>Aucun test enregistré.</li>
+
+          </ul>
+
+        </article>
+
+        <article
+          class="latency-history-panel"
+          id="diag-latency-history-panel"
+          hidden>
+
+          <h3>Historique des latences HTTP</h3>
+
+          <ul
+            id="diag-latency-history"
+            class="diagnostic-history-list"
+            aria-live="polite">
+
+            <li>Aucun test enregistré.</li>
+
+          </ul>
+
+        </article>
+
+      </div>
+
+      <div class="history-actions">
 
         <button
           type="button"
@@ -927,19 +1100,20 @@
         </button>
 
         <p class="history-note">
-
-          Cette action efface les historiques
-          de débit et de latence HTTP conservés
-          par l'outil dans ce navigateur.
-
+          Cette action efface les historiques de débit
+          et de latence HTTP conservés par l'outil
+          dans ce navigateur.
         </p>
 
       </div>
 
     </section>
 
-    <!-- INFORMATIONS ET CONFIDENTIALITÉ -->
-    <section class="diagnostic-section" id="confidentialite">
+    <!-- CONFIDENTIALITÉ ET LIMITES -->
+
+    <section
+      class="diagnostic-section"
+      id="confidentialite">
 
       <div class="section-heading">
 
@@ -952,38 +1126,43 @@
         <h3>Comprendre la portée du diagnostic</h3>
 
         <p>
-          Les informations système dépendent
-          des fonctionnalités et des règles
-          de confidentialité du navigateur.
+          Les informations système dépendent des fonctionnalités
+          et des règles de confidentialité du navigateur.
         </p>
 
         <p>
-          Les estimations de mémoire,
-          les processeurs logiques,
-          les informations graphiques
-          et les données réseau ne constituent pas
-          un inventaire exhaustif du matériel.
+          Les estimations de mémoire, les processeurs logiques,
+          les informations graphiques et les données réseau
+          ne constituent pas un inventaire exhaustif du matériel.
         </p>
 
         <p>
-          Les mesures HTTP et de débit
-          correspondent à des échanges avec le serveur
-          du site. Elles ne représentent pas
+          La résolution exposée par le navigateur peut différer
+          de la résolution physique de l'écran.
+        </p>
+
+        <p>
+          Les mesures HTTP et de débit correspondent à des échanges
+          avec le serveur du site. Elles ne représentent pas
           nécessairement les performances maximales
           de la connexion Internet.
         </p>
 
         <p>
-          Le module génère le rapport
-          et conserve les historiques localement.
-          Les tests réseau déclenchent toutefois
+          La limite de lecture du fichier de test ne constitue pas
+          une garantie absolue de consommation réseau totale.
+        </p>
+
+        <p>
+          Le module génère le rapport et conserve les historiques
+          localement. Les tests réseau déclenchent toutefois
           des requêtes vers le serveur du site.
         </p>
 
         <p>
-          Le rapport exporté peut contenir
-          des informations techniques sur votre appareil.
-          Vérifiez son contenu avant de le partager.
+          Le rapport exporté peut contenir des informations
+          techniques sur votre appareil. Vérifiez son contenu
+          avant de le partager.
         </p>
 
         <a
@@ -1002,13 +1181,16 @@
   </main>
 
   <!-- PIED DE PAGE -->
+
   <footer class="site-footer">
 
     <p class="footer-brand">TAKOUBAKOY LAB</p>
 
     <p class="footer-tagline">Digital Independence</p>
 
-    <nav class="footer-nav" aria-label="Navigation de pied de page">
+    <nav
+      class="footer-nav"
+      aria-label="Navigation de pied de page">
 
       <a href="../outils-solutions/">IA &amp; Solutions</a>
       <a href="../securite/">Cybersécurité</a>
