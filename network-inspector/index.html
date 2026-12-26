@@ -8,7 +8,7 @@
 
   <title>Network Inspector — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Analysez les URL, les adresses IPv4 et IPv6, calculez les sous-réseaux CIDR et encodez les composants d'URL directement depuis votre navigateur.">
+  <meta name="description" content="Analysez les URL, les adresses IPv4 et IPv6, calculez les sous-réseaux CIDR et convertissez les adresses IP entre représentations décimales, binaires et hexadécimales.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Network Inspector — TAKOUBAKOY LAB">
-  <meta property="og:description" content="Outil local d'analyse URL, IPv4, IPv6 et de calcul des sous-réseaux CIDR.">
+  <meta property="og:description" content="Outil local d'analyse URL, IPv4, IPv6, de calcul des sous-réseaux CIDR et de conversion des adresses IP sur 32 et 128 bits.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/network-inspector/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:locale" content="fr_FR">
@@ -33,7 +33,8 @@
     /* ========================================
        TAKOUBAKOY LAB
        NETWORK INSPECTOR
-       Interface 0.3.0
+       Interface 0.4.0
+       IP Address Converter
     ======================================== */
 
     .inspector-page [hidden] {
@@ -134,7 +135,8 @@
     }
 
     .inspector-page input,
-    .inspector-page textarea {
+    .inspector-page textarea,
+    .inspector-page select {
       display: block;
       box-sizing: border-box;
       width: 100%;
@@ -151,8 +153,19 @@
       line-height: 1.6;
     }
 
-    .inspector-page input {
+    .inspector-page input,
+    .inspector-page select {
       min-height: 50px;
+    }
+
+    .inspector-page select {
+      color-scheme: dark;
+      cursor: pointer;
+    }
+
+    .inspector-page select option {
+      background: var(--bg-secondary, #0c1522);
+      color: var(--text-main);
     }
 
     .inspector-page textarea {
@@ -171,7 +184,8 @@
     }
 
     .inspector-page input:focus,
-    .inspector-page textarea:focus {
+    .inspector-page textarea:focus,
+    .inspector-page select:focus {
       border-color: var(--accent-blue);
     }
 
@@ -194,6 +208,7 @@
 
     .inspector-page input:focus-visible,
     .inspector-page textarea:focus-visible,
+    .inspector-page select:focus-visible,
     .inspector-page button:focus-visible,
     .inspector-page a:focus-visible {
       outline: 2px solid var(--accent-blue);
@@ -351,6 +366,74 @@
       line-height: 1.7;
     }
 
+    /* IP ADDRESS CONVERTER */
+
+    .converter-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .converter-option {
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .converter-examples {
+      min-width: 0;
+      padding: 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-secondary, #0c1522);
+    }
+
+    .converter-examples summary {
+      color: var(--text-main);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .converter-examples summary:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 4px;
+    }
+
+    .converter-examples ul {
+      margin: 16px 0 0;
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1.8;
+    }
+
+    .converter-examples li + li {
+      margin-top: 8px;
+    }
+
+    .converter-examples code {
+      color: var(--text-main);
+      font-family: monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .converter-value dd {
+      font-family: monospace;
+      font-size: 0.95rem;
+      line-height: 1.75;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+      word-break: normal;
+      user-select: text;
+    }
+
+    .converter-decimal dd {
+      color: var(--accent-blue);
+      font-size: clamp(1rem, 2.8vw, 1.25rem);
+      font-weight: 700;
+    }
+
     /* RAPPORT */
 
     .inspector-reset {
@@ -405,7 +488,8 @@
         padding: 22px;
       }
 
-      .inspector-result-grid {
+      .inspector-result-grid,
+      .converter-options {
         grid-template-columns: 1fr;
       }
 
@@ -437,13 +521,19 @@
       }
 
       .inspector-page input,
-      .inspector-page textarea {
+      .inspector-page textarea,
+      .inspector-page select {
         padding: 12px;
       }
 
       .subnet-binary dd,
-      .ipv6-address dd {
+      .ipv6-address dd,
+      .converter-value dd {
         font-size: 0.85rem;
+      }
+
+      .converter-decimal dd {
+        font-size: 1rem;
       }
 
     }
@@ -452,7 +542,7 @@
 
   <!-- JAVASCRIPT -->
 
-  <script src="../assets/js/modules/network-inspector.js?v=0.3.0" defer></script>
+  <script src="../assets/js/modules/network-inspector.js?v=0.4.0" defer></script>
   <script src="../assets/js/main.js" defer></script>
 
 </head>
@@ -520,7 +610,8 @@
       <p class="hero-description">
         Analysez les adresses web et IP,
         calculez les sous-réseaux IPv4 et IPv6
-        et explorez les composants des URL
+        et convertissez les adresses réseau
+        entre différentes représentations numériques,
         directement dans votre navigateur.
       </p>
 
@@ -535,6 +626,8 @@
         <a href="#subnet-calculator">Sous-réseaux IPv4</a>
 
         <a href="#ipv6-subnet-calculator">Sous-réseaux IPv6</a>
+
+        <a href="#ip-converter">Conversion IP</a>
 
         <a href="#url-codec">Encodage</a>
 
@@ -1280,6 +1373,332 @@
 
     </section>
 
+    <!-- IP ADDRESS CONVERTER -->
+
+    <section
+      class="inspector-section"
+      id="ip-converter">
+
+      <div class="section-heading">
+
+        <h2>IP Address Converter</h2>
+
+        <p>
+          Convertissez les adresses IPv4 et IPv6
+          entre représentations décimales,
+          binaires et hexadécimales,
+          avec une précision entière sur 32 et 128 bits.
+        </p>
+
+      </div>
+
+      <div class="inspector-panel">
+
+        <form
+          id="ni-converter-form"
+          class="inspector-form"
+          autocomplete="off">
+
+          <!-- OPTIONS DE CONVERSION -->
+
+          <div class="converter-options">
+
+            <div class="converter-option">
+
+              <label for="ni-converter-family">
+                Famille d'adresses
+              </label>
+
+              <select
+                id="ni-converter-family"
+                required>
+
+                <option value="ipv4" selected>
+                  IPv4 — 32 bits
+                </option>
+
+                <option value="ipv6">
+                  IPv6 — 128 bits
+                </option>
+
+              </select>
+
+            </div>
+
+            <div class="converter-option">
+
+              <label for="ni-converter-format">
+                Format d'entrée
+              </label>
+
+              <select
+                id="ni-converter-format"
+                required>
+
+                <option value="address" selected>
+                  Adresse IP
+                </option>
+
+                <option value="decimal">
+                  Entier décimal
+                </option>
+
+                <option value="binary">
+                  Binaire
+                </option>
+
+                <option value="hexadecimal">
+                  Hexadécimal
+                </option>
+
+              </select>
+
+            </div>
+
+          </div>
+
+          <!-- SAISIE -->
+
+          <label for="ni-converter-input">
+            Valeur à convertir
+          </label>
+
+          <input
+            type="text"
+            id="ni-converter-input"
+            placeholder="Saisissez une adresse ou une valeur numérique"
+            maxlength="4096"
+            autocapitalize="none"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="ni-converter-help"
+            required>
+
+          <p
+            id="ni-converter-help"
+            class="inspector-help">
+
+            Sélectionnez la famille IP et le format
+            correspondant à votre saisie.
+            Les entiers décimaux doivent être non signés
+            et ne pas contenir de séparateurs.
+
+          </p>
+
+          <!-- EXEMPLES -->
+
+          <details class="converter-examples">
+
+            <summary>
+              Exemples de formats acceptés
+            </summary>
+
+            <ul>
+
+              <li>
+                Adresse IPv4 :
+                <code>192.168.1.1</code>
+              </li>
+
+              <li>
+                Adresse IPv6 :
+                <code>2001:db8::1</code>
+              </li>
+
+              <li>
+                Entier décimal :
+                <code>3232235777</code>
+              </li>
+
+              <li>
+                Binaire :
+                <code>11000000101010000000000100000001</code>
+              </li>
+
+              <li>
+                Binaire IPv4 groupé :
+                <code>11000000.10101000.00000001.00000001</code>
+              </li>
+
+              <li>
+                Hexadécimal :
+                <code>0xc0a80101</code>
+              </li>
+
+              <li>
+                Hexadécimal IPv6 :
+                <code>0x20010db8000000000000000000000001</code>
+              </li>
+
+            </ul>
+
+            <p class="inspector-help">
+
+              Les valeurs binaires peuvent utiliser
+              le préfixe 0b ou être saisies sans préfixe.
+
+              Les représentations binaires IPv6 complètes
+              peuvent être organisées en huit groupes
+              de 16 bits séparés par des deux-points.
+
+              Les valeurs hexadécimales peuvent utiliser
+              le préfixe 0x ou être saisies sans préfixe.
+
+            </p>
+
+          </details>
+
+          <div class="inspector-actions">
+
+            <button type="submit" class="primary-link">
+
+              Convertir la valeur
+              <span aria-hidden="true">→</span>
+
+            </button>
+
+          </div>
+
+        </form>
+
+        <p
+          id="ni-converter-status"
+          class="inspector-status"
+          role="status">
+
+          En attente d'une valeur à convertir.
+
+        </p>
+
+        <!-- RÉSULTATS DE CONVERSION -->
+
+        <div
+          id="ni-converter-results"
+          class="inspector-results"
+          hidden>
+
+          <h3>Résultats de la conversion</h3>
+
+          <!-- IDENTIFICATION -->
+
+          <dl class="inspector-result-grid">
+
+            <div class="inspector-result inspector-result-highlight">
+
+              <dt>Version IP</dt>
+              <dd id="ni-converter-version">Non disponible</dd>
+
+            </div>
+
+            <div class="inspector-result">
+
+              <dt>Format d'entrée</dt>
+              <dd id="ni-converter-input-format">Non disponible</dd>
+
+            </div>
+
+            <div class="inspector-result inspector-result-wide inspector-result-highlight converter-value">
+
+              <dt>Adresse IP normalisée</dt>
+              <dd id="ni-converter-normalized">Non disponible</dd>
+
+            </div>
+
+            <div class="inspector-result inspector-result-wide">
+
+              <dt>Longueur de l'adresse en bits</dt>
+              <dd id="ni-converter-bits">Non disponible</dd>
+
+            </div>
+
+          </dl>
+
+          <!-- REPRÉSENTATIONS NUMÉRIQUES -->
+
+          <div class="subnet-group">
+
+            <h4>Représentations numériques</h4>
+
+            <dl class="inspector-result-grid">
+
+              <div class="inspector-result inspector-result-wide converter-value converter-decimal">
+
+                <dt>Entier décimal exact</dt>
+                <dd id="ni-converter-decimal">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide converter-value">
+
+                <dt>Valeur hexadécimale</dt>
+                <dd id="ni-converter-hexadecimal">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide converter-value">
+
+                <dt>Représentation binaire</dt>
+                <dd id="ni-converter-binary">Non disponible</dd>
+
+              </div>
+
+            </dl>
+
+          </div>
+
+          <!-- REPRÉSENTATIONS IPV6 -->
+
+          <div class="subnet-group">
+
+            <h4>Notations IPv6</h4>
+
+            <dl class="inspector-result-grid">
+
+              <div class="inspector-result inspector-result-wide converter-value">
+
+                <dt>Adresse développée</dt>
+                <dd id="ni-converter-expanded">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide converter-value">
+
+                <dt>Adresse compressée</dt>
+                <dd id="ni-converter-compressed">Non disponible</dd>
+
+              </div>
+
+            </dl>
+
+          </div>
+
+          <p class="subnet-note">
+
+            Les conversions numériques utilisent
+            des entiers exacts et respectent les limites
+            des espaces d'adressage IPv4 et IPv6.
+
+            Une conversion change la représentation
+            d'une adresse, mais ne transforme pas
+            une adresse IPv4 en adresse IPv6,
+            ni inversement.
+
+          </p>
+
+          <p class="inspector-help">
+
+            Vous pouvez sélectionner et copier une valeur
+            obtenue, puis la réutiliser dans le convertisseur
+            en choisissant le format d'entrée correspondant.
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
     <!-- URL ENCODER / DECODER -->
 
     <section
@@ -1381,9 +1800,10 @@
         <h2>Rapport technique</h2>
 
         <p>
-          Exportez les analyses URL, IP et les calculs
-          de sous-réseaux IPv4 et IPv6 dans un fichier
-          texte généré localement.
+          Exportez les analyses URL, IP,
+          les calculs de sous-réseaux IPv4 et IPv6
+          ainsi que les conversions d'adresses IP
+          dans un fichier texte généré localement.
         </p>
 
       </div>
@@ -1392,17 +1812,21 @@
 
         <p>
           Le rapport contient les informations principales
-          des analyses et des calculs réalisés.
-          Les chemins d'URL, paramètres, contenus
-          des fragments et résultats d'encodage
-          ne sont pas inclus dans le fichier.
+          des analyses, des calculs et des conversions
+          d'adresses IP réalisés.
+        </p>
+
+        <p>
+          Les chemins d'URL, paramètres,
+          contenus des fragments et résultats
+          d'encodage ne sont pas inclus dans le fichier.
         </p>
 
         <p class="inspector-help">
 
-          Effectuez au moins une analyse URL, IP
-          ou un calcul de sous-réseau pour activer
-          le téléchargement.
+          Effectuez au moins une analyse URL ou IP,
+          un calcul de sous-réseau ou une conversion IP
+          pour activer le téléchargement.
 
         </p>
 
@@ -1433,9 +1857,9 @@
         <p class="inspector-help">
 
           Le fichier peut contenir des noms d'hôtes,
-          des adresses IP et des informations
-          de sous-réseau. Vérifiez son contenu
-          avant de le partager.
+          des adresses IP, leurs représentations numériques
+          et des informations de sous-réseau.
+          Vérifiez son contenu avant de le partager.
 
         </p>
 
@@ -1500,6 +1924,21 @@
           Les calculs IPv6 sont effectués sur 128 bits
           avec BigInt pour préserver la précision.
           IPv6 ne possède pas d'adresse de broadcast.
+        </p>
+
+        <p>
+          Le convertisseur d'adresses IP utilise
+          l'arithmétique BigInt pour représenter
+          les valeurs numériques exactes.
+          Il refuse les valeurs hors des limites
+          de la famille d'adresses sélectionnée.
+        </p>
+
+        <p>
+          La conversion numérique ne réalise pas
+          de traduction entre les protocoles IPv4 et IPv6.
+          Elle permet uniquement de représenter
+          une même adresse sous différentes formes.
         </p>
 
         <p>
