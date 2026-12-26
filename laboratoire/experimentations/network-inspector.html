@@ -8,7 +8,7 @@
 
   <title>Expérimentation 06 — Network Inspector | TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Documentation technique de Network Inspector v0.3.0 : analyse URL, IPv4, IPv6, calcul de sous-réseaux CIDR sur 32 et 128 bits, encodage et confidentialité.">
+  <meta name="description" content="Documentation technique de Network Inspector v0.4.0 : analyse URL et IP, calcul des sous-réseaux IPv4 et IPv6, conversion numérique bidirectionnelle et validation expérimentale.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="article">
   <meta property="og:title" content="Expérimentation 06 — Network Inspector">
-  <meta property="og:description" content="Conception et validation d'un outil local d'analyse d'adresses réseau et de calcul des sous-réseaux IPv4 et IPv6 sur 128 bits.">
+  <meta property="og:description" content="Conception et validation d'une suite locale d'analyse réseau, de calcul CIDR et de conversion d'adresses IPv4 et IPv6.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/experimentations/network-inspector.html">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:locale" content="fr_FR">
@@ -32,7 +32,7 @@
 
   <style>
 
-    .main-nav a[aria-current="page"] {
+    .main-nav a[aria-current="location"] {
       color: var(--accent-blue);
     }
 
@@ -86,6 +86,37 @@
 
     .experiment-page .technical-note p:last-child {
       margin-bottom: 0;
+    }
+
+    .experiment-page a:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 4px;
+    }
+
+    .experiment-page .validation-list {
+      display: grid;
+      gap: 12px;
+      padding: 0;
+      margin: 24px 0;
+      list-style: none;
+    }
+
+    .validation-list li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-width: 0;
+      padding: 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-card);
+    }
+
+    .validation-list strong {
+      color: var(--accent-blue);
+      font-variant-numeric: tabular-nums;
     }
 
     @media (max-width: 600px) {
@@ -170,16 +201,17 @@
       </h1>
 
       <p class="hero-description">
-        Développement d'une boîte à outils web
+        Développement d'une suite d'outils web
         consacrée à l'analyse des URL,
-        à l'identification des adresses IP
-        et au calcul précis des sous-réseaux
-        IPv4 et IPv6.
+        à l'identification des adresses IP,
+        au calcul des sous-réseaux
+        et à la conversion numérique
+        des adresses IPv4 et IPv6.
       </p>
 
       <p>
-        Version du module : 0.3.0<br>
-        Dernière validation expérimentale : 25 décembre 2026.<br>
+        Version du module : 0.4.0<br>
+        Dernière validation expérimentale : 26 décembre 2026.<br>
         Documentation actualisée le 26 décembre 2026.
       </p>
 
@@ -187,22 +219,22 @@
 
         <div class="experiment-metric">
           <p>Version actuelle</p>
-          <strong>0.3.0</strong>
+          <strong>0.4.0</strong>
         </div>
 
         <div class="experiment-metric">
-          <p>Adressage IPv4</p>
-          <strong>32 bits</strong>
+          <p>Modules fonctionnels</p>
+          <strong>6</strong>
         </div>
 
         <div class="experiment-metric">
-          <p>Adressage IPv6</p>
+          <p>Précision des conversions IPv6</p>
           <strong>128 bits</strong>
         </div>
 
         <div class="experiment-metric">
-          <p>Traitement des analyses</p>
-          <strong>Local</strong>
+          <p>Vérifications de la version 0.4.0</p>
+          <strong>61 / 61 réussies</strong>
         </div>
 
       </div>
@@ -232,21 +264,14 @@
 
       <p>
         Cette expérimentation vise à concevoir
-        une boîte à outils d'analyse des adresses
-        et des caractéristiques réseau,
-        accessible directement depuis un navigateur.
+        une suite d'outils d'analyse réseau
+        accessible directement depuis un navigateur,
+        sans infrastructure applicative supplémentaire.
       </p>
 
       <p>
         Network Inspector complète System Diagnostic,
         premier outil développé par TAKOUBAKOY LAB.
-      </p>
-
-      <p>
-        L'objectif est de faciliter la compréhension
-        de l'adressage IP, de la structure des URL
-        et du fonctionnement des sous-réseaux
-        IPv4 et IPv6.
       </p>
 
       <ul>
@@ -255,17 +280,19 @@
 
         <li>Identifier les protocoles, noms d'hôtes et ports.</li>
 
-        <li>Décomposer les paramètres et chemins d'URL.</li>
+        <li>Décomposer les chemins et paramètres d'URL.</li>
 
-        <li>Reconnaître les adresses IPv4 et IPv6.</li>
-
-        <li>Normaliser les adresses IP.</li>
+        <li>Reconnaître et normaliser les adresses IPv4 et IPv6.</li>
 
         <li>Calculer les caractéristiques des sous-réseaux IPv4.</li>
 
-        <li>Calculer les préfixes et limites des blocs IPv6.</li>
+        <li>Calculer les limites et capacités des blocs IPv6.</li>
 
-        <li>Manipuler précisément les entiers sur 128 bits.</li>
+        <li>Convertir les adresses IP en représentations numériques.</li>
+
+        <li>Reconstruire les adresses IP à partir de valeurs numériques.</li>
+
+        <li>Préserver la précision des entiers sur 128 bits.</li>
 
         <li>Encoder et décoder des composants d'URL.</li>
 
@@ -293,15 +320,13 @@
 
         <li>Logique applicative : JavaScript natif.</li>
 
-        <li>Analyse des adresses web : URL API.</li>
-
-        <li>Analyse des paramètres : URLSearchParams.</li>
+        <li>Analyse des URL : URL API et URLSearchParams.</li>
 
         <li>Calcul IPv4 : arithmétique numérique sur 32 bits.</li>
 
         <li>Calcul IPv6 : arithmétique entière BigInt.</li>
 
-        <li>Manipulation des adresses IPv6 sur 128 bits.</li>
+        <li>Conversions numériques : BigInt et conversion de bases.</li>
 
         <li>Encodage : encodeURIComponent.</li>
 
@@ -313,9 +338,9 @@
 
         <li>Hébergement : GitHub Pages.</li>
 
-        <li>Environnement de validation : smartphone Android.</li>
+        <li>Tests arithmétiques v0.4.0 : Node.js.</li>
 
-        <li>Navigateur : Samsung Internet.</li>
+        <li>Validation fonctionnelle : Android et Samsung Internet.</li>
 
       </ul>
 
@@ -336,15 +361,16 @@
       </ul>
 
       <p>
-        Les fonctionnalités sont réalisées côté navigateur,
-        sans serveur applicatif supplémentaire
-        ni bibliothèque JavaScript externe.
+        Les caractéristiques matérielles proviennent
+        des diagnostics précédemment réalisés
+        dans l'environnement de validation.
+        Elles constituent des informations indicatives.
       </p>
 
       <p>
-        Les caractéristiques matérielles exposées
-        par le navigateur constituent des informations
-        indicatives et non un inventaire matériel complet.
+        Les analyses et calculs ne nécessitent
+        ni bibliothèque JavaScript externe
+        ni serveur applicatif supplémentaire.
       </p>
 
     </section>
@@ -361,7 +387,7 @@
 
       </div>
 
-      <pre><code>NETWORK INSPECTOR 0.3.0
+      <pre><code>NETWORK INSPECTOR 0.4.0
     |
     +-- Interface utilisateur
     |     network-inspector/index.html
@@ -378,45 +404,49 @@
           +-- URL Inspector
           |
           +-- IP Inspector
-          |     IPv4 / IPv6
           |
           +-- IPv4 Subnet Calculator
-          |     Arithmétique 32 bits
-          |     CIDR / Masques
-          |     Réseau / Broadcast
-          |     Plage d'hôtes / Binaire
+          |     CIDR /0 à /32
+          |     Masques et broadcast
+          |     Plages et capacités
           |
           +-- IPv6 Subnet Calculator
-          |     Arithmétique BigInt
-          |     Préfixes /0 à /128
-          |     Compression / Expansion
-          |     Limites des blocs
-          |     Capacité exacte
-          |     Masques et binaire
+          |     CIDR /0 à /128
+          |     BigInt
+          |     Limites et capacités
+          |
+          +-- IP Address Converter
+          |     Adresse IP
+          |     Décimal
+          |     Binaire
+          |     Hexadécimal
           |
           +-- URL Encoder / Decoder
           |
           +-- Exportation TXT
           |
-          +-- Réinitialisation</code></pre>
+          +-- Réinitialisation générale</code></pre>
 
       <p>
-        Les cinq modules fonctionnels partagent
+        Les six modules fonctionnels partagent
         une interface unique.
-        Les quatre modules d'analyse et de calcul
-        disposent d'un mécanisme commun
-        d'exportation des résultats.
+        Les cinq modules d'analyse, de calcul
+        et de conversion IP peuvent alimenter
+        le rapport technique combiné.
       </p>
 
       <p>
-        Le module JavaScript est chargé avec
-        une adresse versionnée afin de limiter
-        la réutilisation d'anciennes versions
-        conservées dans le cache du navigateur.
+        Le module d'encodage URL fonctionne indépendamment.
+        Ses résultats ne sont pas inclus dans le rapport.
+      </p>
+
+      <p>
+        La référence JavaScript est versionnée
+        afin de limiter les problèmes de cache.
       </p>
 
       <pre><code>&lt;script
-  src="../assets/js/modules/network-inspector.js?v=0.3.0"
+  src="../assets/js/modules/network-inspector.js?v=0.4.0"
   defer&gt;
 &lt;/script&gt;</code></pre>
 
@@ -435,51 +465,41 @@
       </div>
 
       <p>
-        Ce module analyse les adresses
+        Le module interprète les adresses
         utilisant les protocoles HTTP et HTTPS.
-        Le navigateur interprète leur structure
-        et normalise les composants reconnus.
+        Il identifie leurs composants
+        à partir des fonctionnalités du navigateur.
       </p>
 
       <pre><code>https://example.com:8443/recherche?q=linux&amp;lang=fr#resultats
 
-Protocole :
-HTTPS
+Protocole : HTTPS
 
-Nom d'hôte :
-example.com
+Nom d'hôte : example.com
 
-Port :
-8443
+Port : 8443
 
-Chemin :
-/recherche
+Chemin : /recherche
 
 Paramètres :
+
 q = linux
 lang = fr
 
-Fragment :
-Présent</code></pre>
+Fragment : Présent</code></pre>
 
       <p>
-        Lorsque le port normalisé correspond
-        au port standard du protocole,
-        l'outil affiche 80 pour HTTP
-        ou 443 pour HTTPS.
+        Les ports standards sont affichés sous
+        les valeurs 80 pour HTTP et 443 pour HTTPS.
       </p>
 
       <p>
-        La normalisation effectuée par le navigateur
-        peut modifier la représentation initiale
-        du nom d'hôte, du chemin ou du port.
-      </p>
-
-      <p>
-        L'analyse ne réalise aucune connexion
-        vers l'adresse saisie et ne confirme pas
-        la disponibilité du serveur ou la validité
-        de son certificat HTTPS.
+        La normalisation peut modifier
+        la représentation initiale de l'adresse.
+        L'analyse n'effectue aucune connexion
+        vers l'URL saisie et ne vérifie pas
+        la disponibilité du serveur
+        ou la validité de son certificat.
       </p>
 
     </section>
@@ -499,15 +519,11 @@ Présent</code></pre>
       <h3>5.1 — IPv4</h3>
 
       <p>
-        Le moteur vérifie qu'une adresse IPv4
-        comprend quatre composantes numériques
-        séparées par des points, chacune comprise
-        entre 0 et 255.
-      </p>
-
-      <p>
-        Les écritures ambiguës utilisant
-        des zéros initiaux sont refusées.
+        Une adresse IPv4 doit contenir
+        quatre composantes numériques
+        comprises entre 0 et 255.
+        Les représentations ambiguës
+        comportant des zéros initiaux sont refusées.
       </p>
 
       <pre><code>192.168.1.1
@@ -518,9 +534,9 @@ Catégorie : Adresse privée IPv4</code></pre>
       <h3>5.2 — IPv6</h3>
 
       <p>
-        Le moteur interprète et normalise
-        les adresses IPv6 avec les fonctionnalités
-        du navigateur.
+        Le moteur utilise les fonctionnalités
+        du navigateur pour reconnaître
+        et normaliser les adresses IPv6.
       </p>
 
       <pre><code>2001:0db8:0000:0000:0000:0000:0000:0001
@@ -554,16 +570,10 @@ Adresse normalisée :
       </ul>
 
       <p>
-        La classification est indicative
-        et non exhaustive. Elle ne confirme
-        pas l'accessibilité ou le routage
-        d'une adresse sur un réseau réel.
-      </p>
-
-      <p>
-        Les préfixes CIDR IPv4 et IPv6 sont pris en charge
-        par les calculateurs de sous-réseaux dédiés,
-        et non par IP Inspector.
+        Cette classification est indicative
+        et non exhaustive.
+        Elle ne confirme pas l'accessibilité
+        ou le routage d'une adresse réelle.
       </p>
 
     </section>
@@ -582,687 +592,68 @@ Adresse normalisée :
 
       <p>
         Introduit dans la version 0.2.0,
-        ce module calcule les caractéristiques
+        ce calculateur détermine les caractéristiques
         d'un sous-réseau IPv4 à partir
-        d'une adresse et d'un préfixe CIDR.
+        d'une adresse accompagnée de son préfixe CIDR.
       </p>
 
       <h3>6.1 — Fonctionnalités</h3>
 
       <ul>
 
-        <li>Prise en charge des préfixes /0 à /32.</li>
+        <li>Préfixes /0 à /32.</li>
 
-        <li>Calcul de l'adresse réseau.</li>
+        <li>Adresse réseau.</li>
 
-        <li>Calcul du masque de sous-réseau.</li>
+        <li>Masque de sous-réseau.</li>
 
-        <li>Calcul du masque inverse (wildcard).</li>
+        <li>Masque inverse ou wildcard.</li>
 
-        <li>Calcul de l'adresse de broadcast.</li>
+        <li>Adresse de broadcast.</li>
 
-        <li>Détermination de la plage d'adresses hôtes.</li>
+        <li>Plage théorique d'adresses hôtes.</li>
 
-        <li>Calcul du nombre total d'adresses.</li>
+        <li>Nombre total d'adresses.</li>
 
-        <li>Calcul du nombre théorique d'hôtes.</li>
+        <li>Nombre théorique d'hôtes.</li>
 
-        <li>Représentation binaire de l'adresse et du masque.</li>
+        <li>Représentations binaires sur 32 bits.</li>
 
       </ul>
 
       <h3>6.2 — Méthode de calcul</h3>
 
-      <p>
-        L'adresse IPv4 est convertie
-        en une représentation numérique
-        non signée.
-      </p>
-
-      <pre><code>Adresse IPv4 numérique :
-
-A = a × 256³
+      <pre><code>A = a × 256³
   + b × 256²
   + c × 256
-  + d</code></pre>
+  + d
 
-      <p>
-        Le nombre d'adresses du bloc est calculé
-        à partir de la longueur du préfixe CIDR.
-      </p>
-
-      <pre><code>p = longueur du préfixe
+p = longueur du préfixe CIDR
 
 N = 2^(32 - p)
 
-Adresse réseau :
-
 R = partie entière(A / N) × N
-
-Dernière adresse du bloc :
 
 F = R + N - 1
 
-Masque numérique :
-
 M = 2^32 - N
-
-Masque inverse :
 
 W = N - 1</code></pre>
 
       <p>
-        Les opérations arithmétiques sont réalisées
-        sans conversion en entier signé sur 32 bits,
-        afin de représenter également les valeurs
-        élevées de l'espace IPv4.
-      </p>
-
-      <h3>6.3 — Capacité des sous-réseaux</h3>
-
-      <pre><code>Préfixes /0 à /30 :
-
-Nombre total = 2^(32 - p)
-
-Nombre théorique d'hôtes =
-Nombre total - 2</code></pre>
-
-      <p>
-        Pour les sous-réseaux conventionnels,
-        les deux extrémités du bloc correspondent
-        à l'adresse réseau et à l'adresse de diffusion.
-        Les capacités calculées sont théoriques.
-      </p>
-
-      <h3>6.4 — Cas particulier /31</h3>
-
-      <p>
-        Le préfixe /31 contient deux adresses.
-        Dans le contexte d'une liaison point à point,
-        celles-ci peuvent être utilisées comme
-        les deux adresses hôtes de la liaison,
-        sans broadcast dirigé distinct.
+        A représente la valeur numérique de l'adresse,
+        N la capacité du bloc,
+        R l'adresse réseau,
+        F la dernière adresse,
+        M le masque et W le masque inverse.
       </p>
 
       <p>
-        Ce traitement repose sur les principes
-        décrits dans la RFC 3021.
+        Les calculs évitent la conversion
+        en entier signé sur 32 bits.
       </p>
 
-      <h3>6.5 — Cas particulier /32</h3>
-
-      <p>
-        Le préfixe /32 représente une seule adresse IPv4,
-        correspondant à une route hôte.
-        Le moteur ne soustrait donc pas deux adresses
-        à ce type de bloc.
-      </p>
-
-      <h3>6.6 — Limite inférieure /0</h3>
-
-      <p>
-        Le préfixe /0 couvre mathématiquement
-        l'intégralité de l'espace IPv4.
-      </p>
-
-      <pre><code>Nombre total d'adresses :
-
-2^32 = 4 294 967 296</code></pre>
-
-      <p>
-        Ce nombre ne représente pas une quantité
-        d'adresses réellement disponibles à l'attribution.
-        Le calculateur présente explicitement
-        cette limite à l'utilisateur.
-      </p>
-
-    </section>
-
-    <!-- IPV6 SUBNET CALCULATOR -->
-
-    <section class="content-section" id="calcul-ipv6">
-
-      <div class="section-heading">
-
-        <p class="eyebrow">SOUS-RÉSEAUX IPV6</p>
-
-        <h2>7. IPv6 Subnet Calculator</h2>
-
-      </div>
-
-      <p>
-        Introduit dans la version 0.3.0,
-        le calculateur IPv6 étend Network Inspector
-        à l'analyse des blocs d'adresses sur 128 bits.
-      </p>
-
-      <p>
-        Le moteur détermine le préfixe réseau,
-        les limites mathématiques du bloc,
-        les représentations de l'adresse
-        et sa capacité exacte.
-      </p>
-
-      <h3>7.1 — Fonctionnalités</h3>
-
-      <ul>
-
-        <li>Prise en charge des préfixes /0 à /128.</li>
-
-        <li>Validation syntaxique des adresses IPv6.</li>
-
-        <li>Normalisation de l'adresse saisie.</li>
-
-        <li>Développement en huit groupes hexadécimaux.</li>
-
-        <li>Compression des groupes de zéros.</li>
-
-        <li>Calcul du nombre de bits hors préfixe.</li>
-
-        <li>Détermination du préfixe réseau.</li>
-
-        <li>Calcul de la première adresse du bloc.</li>
-
-        <li>Calcul de la dernière adresse du bloc.</li>
-
-        <li>Calcul du nombre total exact d'adresses.</li>
-
-        <li>Génération du masque hexadécimal.</li>
-
-        <li>Représentation binaire sur 128 bits.</li>
-
-      </ul>
-
-      <h3>7.2 — Organisation d'une adresse IPv6</h3>
-
-      <p>
-        Une adresse IPv6 contient 128 bits,
-        généralement représentés sous la forme
-        de huit groupes de 16 bits.
-      </p>
-
-      <pre><code>Adresse développée :
-
-2001:0db8:abcd:1234:0000:0000:0000:0042
-
-Adresse compressée :
-
-2001:db8:abcd:1234::42</code></pre>
-
-      <p>
-        La représentation compressée permet notamment
-        de supprimer les zéros initiaux de chaque groupe
-        et de remplacer une séquence de groupes nuls
-        par une double ponctuation (::).
-      </p>
-
-      <p>
-        Cette notation compressée ne modifie pas
-        la valeur numérique de l'adresse.
-      </p>
-
-      <h3>7.3 — Précision numérique avec BigInt</h3>
-
-      <p>
-        Le type Number de JavaScript ne permet pas
-        de représenter exactement tous les entiers
-        nécessaires aux calculs IPv6.
-      </p>
-
-      <p>
-        Sa limite supérieure pour les entiers sûrs
-        est égale à 2^53 - 1.
-      </p>
-
-      <pre><code>Number.MAX_SAFE_INTEGER
-
-9 007 199 254 740 991</code></pre>
-
-      <p>
-        Le moteur utilise donc BigInt,
-        qui permet de réaliser les opérations
-        sur des entiers de grande taille
-        sans perte de précision liée
-        à la représentation flottante.
-      </p>
-
-      <div class="technical-note">
-
-        <p>
-          Les adresses IPv6, leurs masques et les capacités
-          des blocs sont calculés sous forme d'entiers
-          exacts, sans conversion des grandes valeurs
-          en Number.
-        </p>
-
-      </div>
-
-      <h3>7.4 — Méthode mathématique</h3>
-
-      <p>
-        L'adresse IPv6 est convertie
-        en un entier non négatif
-        représentant sa valeur sur 128 bits.
-      </p>
-
-      <pre><code>A = valeur numérique de l'adresse
-
-p = longueur du préfixe
-
-h = 128 - p
-
-Nombre total d'adresses :
-
-N = 2^h
-
-Première adresse du bloc :
-
-R = partie entière(A / N) × N
-
-Dernière adresse du bloc :
-
-F = R + N - 1
-
-Masque :
-
-M = 2^128 - N</code></pre>
-
-      <p>
-        La méthode utilise des opérations entières
-        et des décalages binaires BigInt
-        pour déterminer les limites exactes
-        du bloc d'adresses.
-      </p>
-
-      <h3>7.5 — Exemple de calcul /64</h3>
-
-      <pre><code>Adresse saisie :
-
-2001:db8:abcd:1234::42/64
-
-Préfixe réseau :
-
-2001:db8:abcd:1234::/64
-
-Bits hors préfixe :
-
-64
-
-Première adresse :
-
-2001:db8:abcd:1234::
-
-Dernière adresse :
-
-2001:db8:abcd:1234:ffff:ffff:ffff:ffff
-
-Nombre total :
-
-18 446 744 073 709 551 616
-
-Masque :
-
-ffff:ffff:ffff:ffff:0000:0000:0000:0000</code></pre>
-
-      <h3>7.6 — Préfixes non alignés</h3>
-
-      <p>
-        Le moteur prend également en charge
-        les préfixes qui ne correspondent pas
-        à une frontière entre groupes hexadécimaux.
-      </p>
-
-      <pre><code>Adresse :
-
-2001:db8:0:1:abcd::1/73
-
-Préfixe réseau :
-
-2001:db8:0:1:ab80::/73
-
-Masque :
-
-ffff:ffff:ffff:ffff:ff80:0000:0000:0000</code></pre>
-
-      <p>
-        Ce traitement nécessite un calcul précis
-        de la position de chaque bit du préfixe.
-      </p>
-
-      <h3>7.7 — Cas particulier /127</h3>
-
-      <p>
-        Un préfixe /127 contient exactement
-        deux adresses IPv6.
-        Leur utilisation effective dépend
-        de la configuration du réseau.
-      </p>
-
-      <pre><code>2001:db8::3/127
-
-Préfixe réseau :
-
-2001:db8::2/127
-
-Première adresse :
-
-2001:db8::2
-
-Dernière adresse :
-
-2001:db8::3
-
-Nombre total : 2</code></pre>
-
-      <h3>7.8 — Cas particulier /128</h3>
-
-      <p>
-        Un préfixe /128 représente une adresse unique.
-        La première et la dernière adresse du bloc
-        sont donc identiques.
-      </p>
-
-      <pre><code>2001:db8::1/128
-
-Nombre de bits hors préfixe : 0
-
-Nombre total d'adresses : 1</code></pre>
-
-      <h3>7.9 — Limite inférieure /0</h3>
-
-      <p>
-        Le préfixe /0 représente mathématiquement
-        la totalité de l'espace d'adressage IPv6.
-      </p>
-
-      <pre><code>Première adresse :
-
-::
-
-Dernière adresse :
-
-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
-
-Nombre total exact :
-
-340 282 366 920 938 463 463 374 607 431 768 211 456</code></pre>
-
-      <div class="technical-note">
-
-        <p>
-          Cette valeur correspond à 2^128.
-          Elle représente une capacité mathématique
-          et non un nombre d'adresses effectivement
-          disponibles pour l'attribution.
-        </p>
-
-        <p>
-          Contrairement à IPv4, IPv6 ne possède
-          pas d'adresse de broadcast.
-          Les limites calculées ne doivent donc pas
-          être interprétées comme une adresse réseau
-          et une adresse de diffusion IPv4.
-        </p>
-
-      </div>
-
-    </section>
-
-    <!-- ENCODAGE -->
-
-    <section class="content-section" id="encodage">
-
-      <div class="section-heading">
-
-        <p class="eyebrow">ENCODAGE</p>
-
-        <h2>8. URL Encoder / Decoder</h2>
-
-      </div>
-
-      <p>
-        Ce module permet d'encoder et de décoder
-        les caractères utilisés dans les composants
-        d'une URL.
-      </p>
-
-      <pre><code>TAKOUBAKOY LAB &amp; Sécurité
-
-Résultat encodé :
-
-TAKOUBAKOY%20LAB%20%26%20S%C3%A9curit%C3%A9</code></pre>
-
-      <p>
-        Le décodage d'une séquence valide
-        permet de retrouver la chaîne initiale.
-      </p>
-
-      <p>
-        L'encodage concerne un composant d'URL.
-        Appliqué à une URL complète, il peut
-        transformer ses séparateurs et sa structure.
-      </p>
-
-    </section>
-
-    <!-- PROTECTIONS -->
-
-    <section class="content-section" id="protections">
-
-      <div class="section-heading">
-
-        <p class="eyebrow">SÉCURITÉ</p>
-
-        <h2>9. Validation et protections intégrées</h2>
-
-      </div>
-
-      <ul>
-
-        <li>Limite de saisie de 4 096 caractères.</li>
-
-        <li>Restriction des URL aux protocoles HTTP et HTTPS.</li>
-
-        <li>Refus des URL contenant des identifiants.</li>
-
-        <li>Validation syntaxique des adresses IP.</li>
-
-        <li>Contrôle indépendant des préfixes CIDR.</li>
-
-        <li>Restriction des préfixes IPv4 à /0–/32.</li>
-
-        <li>Restriction des préfixes IPv6 à /0–/128.</li>
-
-        <li>Gestion des cas particuliers IPv4 /31 et /32.</li>
-
-        <li>Rejet des adresses IPv6 syntaxiquement invalides.</li>
-
-        <li>Rejet des crochets et identifiants de zone dans le calculateur IPv6.</li>
-
-        <li>Utilisation de BigInt pour préserver la précision des calculs IPv6.</li>
-
-        <li>Gestion des chaînes d'encodage invalides.</li>
-
-        <li>Affichage textuel des résultats.</li>
-
-        <li>Limitation de l'affichage à 50 paramètres d'URL.</li>
-
-        <li>Invalidation des résultats après modification de la saisie.</li>
-
-        <li>Réinitialisation générale des modules.</li>
-
-      </ul>
-
-      <p>
-        Le moteur ne prévoit aucune requête réseau
-        vers les adresses saisies.
-        Les protections décrites correspondent
-        aux mécanismes implémentés,
-        dont certains nécessitent encore
-        des tests spécifiques.
-      </p>
-
-      <p>
-        Ces mécanismes ne constituent pas
-        une certification de sécurité
-        ni un audit exhaustif de l'application.
-      </p>
-
-    </section>
-
-    <!-- CONFIDENTIALITÉ -->
-
-    <section class="content-section" id="confidentialite">
-
-      <div class="section-heading">
-
-        <p class="eyebrow">CONFIDENTIALITÉ</p>
-
-        <h2>10. Traitement et exportation des données</h2>
-
-      </div>
-
-      <p>
-        Les analyses et calculs sont réalisés
-        dans le navigateur.
-        Le module ne met pas en place
-        de stockage persistant des saisies.
-      </p>
-
-      <p>
-        La version 0.3.0 permet de réunir
-        les résultats de quatre catégories d'analyses
-        dans un rapport unique.
-      </p>
-
-      <pre><code>RAPPORT NETWORK INSPECTOR
-
-1. ANALYSE URL
-
-2. ANALYSE IP
-
-3. CALCUL DE SOUS-RÉSEAU IPV4
-
-4. CALCUL DE SOUS-RÉSEAU IPV6
-
-5. INFORMATIONS ET LIMITES</code></pre>
-
-      <p>
-        Les chemins complets des URL, les noms
-        et valeurs des paramètres, les contenus
-        des fragments et les résultats d'encodage
-        ne sont pas inclus dans le fichier exporté.
-      </p>
-
-      <p>
-        Le rapport IPv6 préserve les valeurs numériques
-        exactes, notamment les capacités des blocs,
-        ainsi que les représentations binaires
-        et hexadécimales.
-      </p>
-
-      <p>
-        Le rapport peut néanmoins contenir
-        des noms d'hôtes, des adresses IP
-        et des informations de sous-réseau.
-        Son contenu doit être vérifié avant partage.
-      </p>
-
-      <pre><code>Fichier généré :
-
-takoubakoy-network-inspector.txt</code></pre>
-
-      <div class="technical-note">
-
-        <p>
-          Le traitement local concerne les données saisies
-          et les calculs effectués par Network Inspector.
-          Le chargement initial de la page et de ses ressources
-          nécessite normalement une connexion
-          vers le site hébergé sur GitHub Pages.
-        </p>
-
-      </div>
-
-    </section>
-
-    <!-- VALIDATION -->
-
-    <section class="content-section" id="validation">
-
-      <div class="section-heading">
-
-        <p class="eyebrow">VALIDATION</p>
-
-        <h2>11. Résultats expérimentaux</h2>
-
-      </div>
-
-      <p>
-        Les tests fonctionnels documentés
-        ont été réalisés le 25 décembre 2026
-        sur smartphone Android avec Samsung Internet.
-      </p>
-
-      <h3>11.1 — Validation initiale v0.1.0</h3>
-
-      <p>
-        Sept scénarios fonctionnels ont été
-        exécutés avec succès :
-      </p>
-
-      <ul>
-
-        <li>Analyse d'une URL HTTPS.</li>
-
-        <li>Reconnaissance d'une adresse privée IPv4.</li>
-
-        <li>Analyse et normalisation IPv6.</li>
-
-        <li>Rejet d'une adresse IPv4 invalide.</li>
-
-        <li>Encodage UTF-8 d'une chaîne.</li>
-
-        <li>Décodage et restitution de la chaîne initiale.</li>
-
-        <li>Exportation du rapport TXT.</li>
-
-      </ul>
-
-      <h3>11.2 — Vérifications isolées du moteur IPv4</h3>
-
-      <p>
-        Le cœur du calculateur IPv4 a fait l'objet
-        de neuf vérifications isolées avant intégration :
-        cinq calculs correspondant aux préfixes
-        /24, /26, /31, /32 et /0,
-        ainsi que quatre tests de saisies invalides.
-      </p>
-
-      <p>
-        Les neuf vérifications ont réussi.
-        Ces essais ne constituaient pas encore
-        une validation complète de l'interface web.
-      </p>
-
-      <h3>11.3 — Test mobile IPv4 /24</h3>
-
-      <pre><code>Adresse :
-
-192.168.1.42/24
-
-Masque binaire observé :
-
-11111111.11111111.11111111.00000000</code></pre>
-
-      <p>
-        Résultat : masque binaire et avertissement
-        sur la capacité théorique confirmés.
-        Les autres valeurs de ce scénario
-        n'ont pas été documentées.
-      </p>
-
-      <h3>11.4 — Test mobile IPv4 /26</h3>
+      <h3>6.3 — Exemple /26</h3>
 
       <pre><code>Adresse : 192.168.1.130/26
 
@@ -1282,134 +673,108 @@ Nombre total : 64
 
 Nombre théorique d'hôtes : 62</code></pre>
 
-      <p>
-        Résultat : toutes les valeurs observées
-        correspondent aux résultats attendus.
-      </p>
-
-      <h3>11.5 — Test mobile IPv4 /31</h3>
-
-      <pre><code>Adresse : 10.0.0.7/31
-
-Réseau : 10.0.0.6/31
-
-Masque : 255.255.255.254
-
-Wildcard : 0.0.0.1
-
-Broadcast : Non applicable
-
-Premier hôte : 10.0.0.6
-
-Dernier hôte : 10.0.0.7
-
-Nombre total : 2
-
-Nombre théorique d'hôtes : 2</code></pre>
+      <h3>6.4 — Cas particuliers</h3>
 
       <p>
-        Résultat : traitement du cas particulier
-        d'une liaison point à point validé
-        sur l'interface.
-      </p>
-
-      <h3>11.6 — Test mobile IPv4 /32</h3>
-
-      <pre><code>Adresse : 203.0.113.8/32
-
-Réseau : 203.0.113.8/32
-
-Masque : 255.255.255.255
-
-Wildcard : 0.0.0.0
-
-Broadcast : Non applicable
-
-Premier hôte : 203.0.113.8
-
-Dernier hôte : 203.0.113.8
-
-Nombre total : 1
-
-Nombre théorique d'hôtes : 1</code></pre>
-
-      <p>
-        Résultat : traitement du bloc
-        contenant une adresse unique validé.
-      </p>
-
-      <h3>11.7 — Test mobile IPv4 /0</h3>
-
-      <pre><code>Adresse : 0.0.0.0/0
-
-Réseau : 0.0.0.0/0
-
-Masque : 0.0.0.0
-
-Wildcard : 255.255.255.255
-
-Broadcast calculé : 255.255.255.255
-
-Nombre total :
-
-4 294 967 296
-
-Nombre théorique d'hôtes :
-
-4 294 967 294</code></pre>
-
-      <p>
-        Résultat : calcul de la totalité
-        de l'espace IPv4 validé,
-        sans débordement numérique observé.
-      </p>
-
-      <h3>11.8 — Rejet des saisies IPv4 invalides</h3>
-
-      <pre><code>192.168.1.1/33
-
-Préfixe CIDR invalide.
-
-
-256.168.1.1/24
-
-Adresse IPv4 invalide.</code></pre>
-
-      <p>
-        Résultat : les deux saisies ont été rejetées
-        sur le smartphone de validation.
-      </p>
-
-      <h3>11.9 — Exportation du rapport v0.2.0</h3>
-
-      <p>
-        Un rapport regroupant une analyse URL,
-        une analyse IPv6 et un calcul de sous-réseau /26
-        a été généré et examiné.
+        Un préfixe /31 contient deux adresses.
+        Dans le contexte d'une liaison point à point,
+        les deux adresses sont utilisables
+        conformément aux principes de la RFC 3021,
+        sans broadcast dirigé distinct.
       </p>
 
       <p>
-        Les quatre sections du rapport étaient présentes.
-        Les valeurs numériques, les représentations
-        binaires et le numéro de version 0.2.0
-        ont été confirmés.
-      </p>
-
-      <h3>11.10 — Vérifications isolées du moteur IPv6</h3>
-
-      <p>
-        Six scénarios arithmétiques ont été exécutés
-        avant les essais sur l'interface web :
-        /48, /64, /73, /127, /128 et /0.
+        Un préfixe /32 représente une adresse unique
+        correspondant à une route hôte.
       </p>
 
       <p>
-        Les six vérifications isolées ont réussi.
-        Les résultats ont confirmé les limites des blocs,
-        les masques de préfixe et les capacités exactes.
+        Le préfixe /0 couvre mathématiquement
+        l'espace IPv4 complet,
+        soit 4 294 967 296 adresses.
+        Cette capacité ne correspond pas
+        au nombre réellement attribuable.
       </p>
 
-      <h3>11.11 — Test mobile IPv6 /64</h3>
+    </section>
+
+    <!-- IPV6 SUBNET CALCULATOR -->
+
+    <section class="content-section" id="calcul-ipv6">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">SOUS-RÉSEAUX IPV6</p>
+
+        <h2>7. IPv6 Subnet Calculator</h2>
+
+      </div>
+
+      <p>
+        Introduit dans la version 0.3.0,
+        ce module calcule les limites exactes
+        des blocs IPv6 sur 128 bits.
+      </p>
+
+      <h3>7.1 — Fonctionnalités</h3>
+
+      <ul>
+
+        <li>Préfixes /0 à /128.</li>
+
+        <li>Validation et normalisation IPv6.</li>
+
+        <li>Développement et compression des adresses.</li>
+
+        <li>Nombre de bits hors préfixe.</li>
+
+        <li>Calcul du préfixe réseau.</li>
+
+        <li>Première et dernière adresse du bloc.</li>
+
+        <li>Capacité mathématique exacte.</li>
+
+        <li>Masques hexadécimaux.</li>
+
+        <li>Représentations binaires sur 128 bits.</li>
+
+      </ul>
+
+      <h3>7.2 — Précision BigInt</h3>
+
+      <p>
+        Le type Number de JavaScript possède
+        une limite de représentation sûre
+        des entiers égale à 2^53 - 1.
+      </p>
+
+      <pre><code>Number.MAX_SAFE_INTEGER
+
+9 007 199 254 740 991</code></pre>
+
+      <p>
+        Le moteur utilise BigInt pour préserver
+        la précision des valeurs IPv6
+        et des capacités des blocs.
+      </p>
+
+      <h3>7.3 — Méthode mathématique</h3>
+
+      <pre><code>A = valeur numérique de l'adresse
+
+p = longueur du préfixe
+
+h = 128 - p
+
+N = 2^h
+
+R = partie entière(A / N) × N
+
+F = R + N - 1
+
+M = 2^128 - N</code></pre>
+
+      <h3>7.4 — Exemple /64</h3>
 
       <pre><code>Adresse :
 
@@ -1418,8 +783,6 @@ Adresse IPv4 invalide.</code></pre>
 Préfixe réseau :
 
 2001:db8:abcd:1234::/64
-
-Bits hors préfixe : 64
 
 Première adresse :
 
@@ -1437,18 +800,11 @@ Masque :
 
 ffff:ffff:ffff:ffff:0000:0000:0000:0000</code></pre>
 
-      <p>
-        Résultat : calcul du bloc /64 confirmé
-        par le retour visuel de l'interface mobile.
-      </p>
-
-      <h3>11.12 — Test mobile IPv6 /73</h3>
+      <h3>7.5 — Préfixe non aligné /73</h3>
 
       <pre><code>Adresse :
 
 2001:db8:0:1:abcd::1/73
-
-Bits hors préfixe : 55
 
 Préfixe réseau :
 
@@ -1470,155 +826,896 @@ Masque :
 
 ffff:ffff:ffff:ffff:ff80:0000:0000:0000</code></pre>
 
+      <h3>7.6 — Cas particuliers</h3>
+
+      <ul>
+
+        <li>Préfixe /127 : deux adresses.</li>
+
+        <li>Préfixe /128 : une seule adresse.</li>
+
+        <li>Préfixe /0 : totalité de l'espace IPv6.</li>
+
+      </ul>
+
+      <pre><code>Capacité mathématique du bloc /0 :
+
+2^128 =
+
+340 282 366 920 938 463 463 374 607 431 768 211 456</code></pre>
+
+      <div class="technical-note">
+
+        <p>
+          IPv6 ne possède pas d'adresse de broadcast.
+          Les limites calculées représentent
+          les extrémités mathématiques du bloc.
+          Elles ne déterminent pas à elles seules
+          les adresses disponibles à l'attribution.
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- IP ADDRESS CONVERTER -->
+
+    <section class="content-section" id="convertisseur">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">CONVERSIONS NUMÉRIQUES</p>
+
+        <h2>8. IP Address Converter</h2>
+
+      </div>
+
       <p>
-        Résultat : le masque binaire a été confirmé
-        lors du test initial.
-        Les autres valeurs ont ensuite été confirmées
-        par l'examen du rapport technique v0.3.0.
+        Introduit dans la version 0.4.0,
+        IP Address Converter permet de convertir
+        une adresse IPv4 ou IPv6
+        entre différentes représentations numériques.
       </p>
 
-      <h3>11.13 — Test mobile IPv6 /127</h3>
+      <p>
+        Le moteur prend également en charge
+        les conversions inverses permettant
+        de retrouver une adresse IP
+        à partir de sa valeur numérique.
+      </p>
+
+      <h3>8.1 — Formats d'entrée</h3>
+
+      <ul>
+
+        <li>Adresse IPv4 ou IPv6.</li>
+
+        <li>Entier décimal non signé.</li>
+
+        <li>Représentation binaire.</li>
+
+        <li>Représentation hexadécimale.</li>
+
+      </ul>
+
+      <h3>8.2 — Informations produites</h3>
+
+      <ul>
+
+        <li>Famille d'adresses IPv4 ou IPv6.</li>
+
+        <li>Format d'entrée sélectionné.</li>
+
+        <li>Adresse IP normalisée.</li>
+
+        <li>Longueur de l'adresse en bits.</li>
+
+        <li>Entier décimal exact.</li>
+
+        <li>Valeur hexadécimale.</li>
+
+        <li>Représentation binaire.</li>
+
+        <li>Adresse IPv6 développée.</li>
+
+        <li>Adresse IPv6 compressée.</li>
+
+      </ul>
+
+      <h3>8.3 — Architecture du convertisseur</h3>
+
+      <pre><code>Valeur saisie
+    |
+    +-- Sélection IPv4 / IPv6
+    |
+    +-- Sélection du format
+    |
+    +-- Validation syntaxique
+    |
+    +-- Conversion en entier exact
+    |
+    +-- Contrôle des limites
+    |
+    +-- Génération des représentations
+    |
+    +-- Affichage et rapport local</code></pre>
+
+      <p>
+        La sélection explicite de la famille
+        et du format d'entrée évite
+        les ambiguïtés d'interprétation.
+      </p>
+
+      <p>
+        Les valeurs numériques sont interprétées
+        sous forme d'entiers BigInt.
+        Les conversions de représentation
+        utilisent les bases 2, 10 et 16.
+      </p>
+
+      <h3>8.4 — Conversion IPv4</h3>
 
       <pre><code>Adresse :
 
-2001:db8::3/127
+192.168.1.1
 
-Préfixe réseau :
+Longueur :
 
-2001:db8::2/127
+32 bits
 
-Bits hors préfixe : 1
+Entier décimal exact :
 
-Première adresse :
+3232235777
 
-2001:db8::2
+Hexadécimal :
 
-Dernière adresse :
+0xc0a80101
 
-2001:db8::3
+Binaire :
 
-Nombre total : 2
-
-Masque :
-
-ffff:ffff:ffff:ffff:ffff:ffff:ffff:fffe</code></pre>
+11000000.10101000.00000001.00000001</code></pre>
 
       <p>
-        Résultat : limites du bloc,
-        capacité exacte et masque binaire validés.
+        Chaque octet représente huit bits.
+        Les quatre octets de l'adresse sont réunis
+        dans un entier non signé de 32 bits.
       </p>
 
-      <h3>11.14 — Test mobile IPv6 /128</h3>
+      <p>
+        Les valeurs numériques obtenues
+        peuvent être réintroduites dans le convertisseur
+        afin de retrouver l'adresse initiale.
+      </p>
+
+      <h3>8.5 — Conversion IPv6</h3>
 
       <pre><code>Adresse :
 
-2001:db8::1/128
-
-Préfixe réseau :
-
-2001:db8::1/128
-
-Bits hors préfixe : 0
-
-Première adresse :
-
 2001:db8::1
 
-Dernière adresse :
+Longueur :
 
-2001:db8::1
+128 bits
 
-Nombre total : 1
+Entier décimal exact :
 
-Masque :
+42540766411282592856903984951653826561
+
+Hexadécimal :
+
+0x20010db8000000000000000000000001
+
+Binaire :
+
+0010000000000001:0000110110111000:0000000000000000:0000000000000000:0000000000000000:0000000000000000:0000000000000000:0000000000000001
+
+Adresse développée :
+
+2001:0db8:0000:0000:0000:0000:0000:0001
+
+Adresse compressée :
+
+2001:db8::1</code></pre>
+
+      <p>
+        Le moteur conserve la valeur numérique
+        exacte de l'adresse sans conversion
+        des grandes valeurs IPv6 vers Number.
+      </p>
+
+      <h3>8.6 — Contrôle des limites numériques</h3>
+
+      <p>
+        Une adresse IP de longueur n bits
+        représente un entier compris
+        entre 0 et 2^n - 1.
+      </p>
+
+      <pre><code>IPv4
+
+Minimum : 0
+
+Maximum : 2^32 - 1
+
+4294967295
+
+Adresse maximale :
+
+255.255.255.255</code></pre>
+
+      <pre><code>IPv6
+
+Minimum : 0
+
+Maximum : 2^128 - 1
+
+340282366920938463463374607431768211455
+
+Adresse maximale :
 
 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</code></pre>
 
       <p>
-        Résultat : traitement du bloc
-        contenant une seule adresse IPv6 validé.
+        Le moteur refuse les valeurs négatives,
+        les dépassements des limites
+        et les caractères non conformes
+        au format numérique sélectionné.
       </p>
 
-      <h3>11.15 — Test mobile IPv6 /0</h3>
+      <h3>8.7 — Conversion bidirectionnelle</h3>
 
-      <pre><code>Adresse :
+      <pre><code>Adresse IP
+    |
+    +-- Entier décimal
+    |
+    +-- Binaire
+    |
+    +-- Hexadécimal
 
-::/0
-
-Préfixe réseau :
-
-::/0
-
-Bits hors préfixe : 128
-
-Première adresse :
-
-::
-
-Dernière adresse :
-
-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
-
-Nombre total exact :
-
-340 282 366 920 938 463 463 374 607 431 768 211 456
-
-Masque :
-
-0000:0000:0000:0000:0000:0000:0000:0000</code></pre>
+Chaque représentation numérique valide
+peut être convertie vers l'adresse
+de la famille IP sélectionnée.</code></pre>
 
       <p>
-        Résultat : calcul de la totalité
-        de l'espace IPv6 validé.
-        La capacité 2^128 a été affichée intégralement,
-        sans arrondi ni notation scientifique.
+        Les résultats décimaux sont affichés
+        sans séparateur de milliers
+        afin de faciliter leur réutilisation.
       </p>
 
-      <h3>11.16 — Rejet des saisies IPv6 invalides</h3>
+      <p>
+        Les valeurs binaires et hexadécimales
+        peuvent être saisies avec leurs préfixes
+        respectifs 0b et 0x.
+      </p>
 
-      <pre><code>Test 1 :
+      <p>
+        Les représentations binaires complètes
+        peuvent également utiliser des groupes
+        de huit bits pour IPv4
+        ou de seize bits pour IPv6.
+      </p>
+
+      <div class="technical-note">
+
+        <p>
+          Le convertisseur modifie uniquement
+          la représentation d'une adresse.
+          Il ne réalise pas de traduction
+          de protocole entre IPv4 et IPv6.
+        </p>
+
+      </div>
+
+      <a
+        href="../../network-inspector/#ip-converter"
+        class="primary-link">
+
+        Ouvrir IP Address Converter
+        <span aria-hidden="true">→</span>
+
+      </a>
+
+    </section>
+
+    <!-- ENCODAGE -->
+
+    <section class="content-section" id="encodage">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">ENCODAGE</p>
+
+        <h2>9. URL Encoder / Decoder</h2>
+
+      </div>
+
+      <p>
+        Ce module encode et décode
+        les caractères utilisés
+        dans les composants d'une URL.
+      </p>
+
+      <pre><code>Texte initial :
+
+TAKOUBAKOY LAB &amp; Sécurité
+
+Résultat encodé :
+
+TAKOUBAKOY%20LAB%20%26%20S%C3%A9curit%C3%A9
+
+Résultat décodé :
+
+TAKOUBAKOY LAB &amp; Sécurité</code></pre>
+
+      <p>
+        L'encodage concerne un composant d'URL.
+        Appliqué à une URL complète, il peut
+        transformer ses séparateurs et sa structure.
+      </p>
+
+      <p>
+        La version 0.4.0 a fait l'objet
+        de tests de non-régression
+        de l'encodage, du décodage
+        et du traitement des chaînes invalides.
+      </p>
+
+    </section>
+
+    <!-- PROTECTIONS -->
+
+    <section class="content-section" id="protections">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">SÉCURITÉ</p>
+
+        <h2>10. Validation et protections intégrées</h2>
+
+      </div>
+
+      <ul>
+
+        <li>Limite de saisie de 4 096 caractères.</li>
+
+        <li>Restriction des URL à HTTP et HTTPS.</li>
+
+        <li>Refus des URL contenant des identifiants.</li>
+
+        <li>Validation syntaxique des adresses IP.</li>
+
+        <li>Contrôle indépendant des préfixes CIDR.</li>
+
+        <li>Restriction des préfixes IPv4 à /0–/32.</li>
+
+        <li>Restriction des préfixes IPv6 à /0–/128.</li>
+
+        <li>Contrôle de la famille IP sélectionnée.</li>
+
+        <li>Contrôle du format numérique sélectionné.</li>
+
+        <li>Rejet des entiers négatifs.</li>
+
+        <li>Contrôle des dépassements numériques.</li>
+
+        <li>Validation des caractères binaires et hexadécimaux.</li>
+
+        <li>Affichage textuel des résultats.</li>
+
+        <li>Limitation de l'affichage à 50 paramètres d'URL.</li>
+
+        <li>Invalidation des résultats après modification de la saisie.</li>
+
+        <li>Réinitialisation générale des modules.</li>
+
+      </ul>
+
+      <p>
+        Les mécanismes de validation protègent
+        la cohérence des calculs et des résultats.
+        Ils ne constituent pas une certification
+        de sécurité de l'application.
+      </p>
+
+    </section>
+
+    <!-- CONFIDENTIALITÉ -->
+
+    <section class="content-section" id="confidentialite">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">CONFIDENTIALITÉ</p>
+
+        <h2>11. Traitement et exportation des données</h2>
+
+      </div>
+
+      <p>
+        Les analyses, calculs et conversions
+        sont exécutés côté navigateur.
+        Le module ne met pas en place
+        de stockage persistant des saisies.
+      </p>
+
+      <p>
+        La version 0.4.0 réunit
+        cinq catégories de résultats
+        dans un rapport unique.
+      </p>
+
+      <pre><code>RAPPORT NETWORK INSPECTOR
+
+1. ANALYSE URL
+
+2. ANALYSE IP
+
+3. CALCUL DE SOUS-RÉSEAU IPV4
+
+4. CALCUL DE SOUS-RÉSEAU IPV6
+
+5. CONVERSION D'ADRESSE IP
+
+6. INFORMATIONS ET LIMITES</code></pre>
+
+      <p>
+        Les chemins complets des URL,
+        les noms et valeurs des paramètres,
+        les contenus des fragments
+        et les résultats d'encodage URL
+        sont exclus du fichier exporté.
+      </p>
+
+      <p>
+        Les représentations numériques
+        issues du convertisseur sont en revanche
+        incluses dans le rapport.
+      </p>
+
+      <p>
+        Le rapport peut contenir
+        des noms d'hôtes, des adresses IP,
+        des représentations numériques
+        et des informations de sous-réseau sensibles.
+      </p>
+
+      <pre><code>Fichier généré :
+
+takoubakoy-network-inspector.txt</code></pre>
+
+      <div class="technical-note">
+
+        <p>
+          Les analyses effectuées par le moteur
+          ne nécessitent aucune connexion
+          vers les adresses saisies.
+          Le chargement initial de la page
+          et de ses ressources peut toutefois
+          nécessiter une connexion au site hébergé.
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- VALIDATION -->
+
+    <section class="content-section" id="validation">
+
+      <div class="section-heading">
+
+        <p class="eyebrow">VALIDATION</p>
+
+        <h2>12. Résultats expérimentaux</h2>
+
+      </div>
+
+      <p>
+        Les essais documentés ont été réalisés
+        les 25 et 26 décembre 2026.
+        Les résultats distinguent les vérifications
+        arithmétiques isolées et les tests fonctionnels
+        sur l'interface mobile.
+      </p>
+
+      <h3>12.1 — Validation initiale v0.1.0</h3>
+
+      <p>
+        Sept scénarios fonctionnels
+        ont été exécutés avec succès :
+      </p>
+
+      <ul>
+
+        <li>Analyse d'une URL HTTPS.</li>
+
+        <li>Identification d'une adresse privée IPv4.</li>
+
+        <li>Normalisation d'une adresse IPv6.</li>
+
+        <li>Rejet d'une adresse IPv4 invalide.</li>
+
+        <li>Encodage UTF-8.</li>
+
+        <li>Décodage et restitution du texte initial.</li>
+
+        <li>Exportation du rapport TXT.</li>
+
+      </ul>
+
+      <h3>12.2 — Validation IPv4 v0.2.0</h3>
+
+      <p>
+        Neuf vérifications isolées du moteur IPv4
+        ont été réalisées avec succès :
+        cinq calculs et quatre saisies invalides.
+      </p>
+
+      <pre><code>Scénarios mobiles confirmés :
+
+192.168.1.130/26
+
+Réseau : 192.168.1.128/26
+Total : 64
+Hôtes théoriques : 62
+
+
+10.0.0.7/31
+
+Réseau : 10.0.0.6/31
+Total : 2
+Broadcast : Non applicable
+
+
+203.0.113.8/32
+
+Réseau : 203.0.113.8/32
+Total : 1
+Broadcast : Non applicable
+
+
+0.0.0.0/0
+
+Réseau : 0.0.0.0/0
+Total : 4 294 967 296
+Hôtes théoriques : 4 294 967 294</code></pre>
+
+      <p>
+        Le scénario /24 a fait l'objet
+        d'une validation partielle :
+        le masque binaire et l'avertissement
+        sur la capacité théorique ont été confirmés.
+      </p>
+
+      <pre><code>Saisies invalides rejetées :
+
+192.168.1.1/33
+
+256.168.1.1/24</code></pre>
+
+      <p>
+        L'exportation du rapport combinant
+        les analyses URL, IP et IPv4
+        a également été validée.
+      </p>
+
+      <h3>12.3 — Validation IPv6 v0.3.0</h3>
+
+      <p>
+        Six vérifications isolées du moteur IPv6
+        ont été exécutées avec succès.
+      </p>
+
+      <pre><code>Préfixes testés isolément :
+
+/48
+/64
+/73
+/127
+/128
+/0</code></pre>
+
+      <p>
+        Cinq préfixes ont ensuite été confirmés
+        dans l'environnement mobile :
+      </p>
+
+      <pre><code>/64
+
+2001:db8:abcd:1234::42/64
+
+Réseau : 2001:db8:abcd:1234::/64
+
+Total : 18 446 744 073 709 551 616
+
+
+/73
+
+2001:db8:0:1:abcd::1/73
+
+Réseau : 2001:db8:0:1:ab80::/73
+
+Total : 36 028 797 018 963 968
+
+
+/127
+
+2001:db8::3/127
+
+Réseau : 2001:db8::2/127
+
+Total : 2
+
+
+/128
+
+2001:db8::1/128
+
+Réseau : 2001:db8::1/128
+
+Total : 1
+
+
+/0
+
+::/0
+
+Total :
+
+340 282 366 920 938 463 463 374 607 431 768 211 456</code></pre>
+
+      <p>
+        Le scénario /73 a été confirmé
+        par l'examen du rapport technique v0.3.0
+        après la vérification initiale
+        du masque binaire sur l'interface.
+      </p>
+
+      <pre><code>Saisies IPv6 invalides rejetées :
 
 2001:db8::1/129
 
-Résultat :
-Préfixe CIDR hors limites.
-
-
-Test 2 :
-
 2001:db8::g/64
 
-Résultat :
-Adresse IPv6 invalide.
-
-
-Test 3 :
-
-2001::db8::1/64
-
-Résultat :
-Adresse IPv6 invalide.</code></pre>
-
-      <p>
-        Les trois saisies ont été correctement refusées
-        par le calculateur IPv6.
-      </p>
-
-      <p>
-        Le refus d'une adresse IPv6 saisie
-        dans le calculateur IPv4 a également
-        été observé sur l'interface.
-      </p>
-
-      <h3>11.17 — Validation du rapport combiné v0.3.0</h3>
+2001::db8::1/64</code></pre>
 
       <p>
         Le 25 décembre 2026 à 22:54:08,
-        un rapport technique combinant quatre analyses
-        a été généré sur le smartphone de validation.
+        un rapport technique combinant
+        les quatre analyses URL, IP,
+        IPv4 et IPv6 a été généré
+        et examiné avec succès.
       </p>
 
-      <pre><code>Version du module : 0.3.0
+      <h3>12.4 — Vérifications isolées v0.4.0</h3>
+
+      <p>
+        Le moteur du convertisseur a été testé
+        isolément avec Node.js avant intégration
+        à l'interface web.
+      </p>
+
+      <ul class="validation-list">
+
+        <li>
+          <span>Conversions IPv4 et IPv6</span>
+          <strong>13 / 13</strong>
+        </li>
+
+        <li>
+          <span>Conversions binaires aller-retour</span>
+          <strong>13 / 13</strong>
+        </li>
+
+        <li>
+          <span>Rejet des valeurs invalides</span>
+          <strong>14 / 14</strong>
+        </li>
+
+      </ul>
+
+      <p>
+        Résultat : 40 vérifications isolées réussies.
+        Ces tests couvraient le moteur de conversion,
+        et non la totalité de l'application web.
+      </p>
+
+      <h3>12.5 — Conversions mobiles IPv4</h3>
+
+      <p>
+        Quatre formats d'entrée ont été testés
+        successivement sur smartphone.
+      </p>
+
+      <pre><code>Adresse IP :
+
+192.168.1.1
+
+Entier décimal :
+
+3232235777
+
+Binaire :
+
+11000000.10101000.00000001.00000001
+
+Hexadécimal :
+
+0xc0a80101</code></pre>
+
+      <p>
+        Pour les quatre formats,
+        le moteur a reconstruit l'adresse
+        192.168.1.1 et produit
+        les représentations numériques attendues.
+      </p>
+
+      <p>
+        Résultat : quatre scénarios réussis.
+      </p>
+
+      <h3>12.6 — Conversions mobiles IPv6</h3>
+
+      <pre><code>Adresse IP :
+
+2001:db8::1
+
+Entier décimal :
+
+42540766411282592856903984951653826561
+
+Binaire :
+
+0010000000000001:0000110110111000:0000000000000000:0000000000000000:0000000000000000:0000000000000000:0000000000000000:0000000000000001
+
+Hexadécimal :
+
+0x20010db8000000000000000000000001</code></pre>
+
+      <p>
+        Les quatre formats d'entrée ont permis
+        de retrouver exactement la même adresse IPv6.
+      </p>
+
+      <p>
+        Les résultats décimaux, binaires,
+        hexadécimaux, développés et compressés
+        ont été examinés.
+      </p>
+
+      <p>
+        Résultat : quatre scénarios réussis.
+      </p>
+
+      <h3>12.7 — Valeur maximale IPv4</h3>
+
+      <pre><code>Valeur testée :
+
+4294967295
+
+Adresse obtenue :
+
+255.255.255.255
+
+Hexadécimal :
+
+0xffffffff
+
+Binaire :
+
+11111111.11111111.11111111.11111111</code></pre>
+
+      <p>
+        Résultat : limite maximale de 32 bits
+        correctement convertie.
+      </p>
+
+      <h3>12.8 — Valeur maximale IPv6</h3>
+
+      <pre><code>Valeur testée :
+
+340282366920938463463374607431768211455
+
+Adresse obtenue :
+
+ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+
+Hexadécimal :
+
+0xffffffffffffffffffffffffffffffff</code></pre>
+
+      <p>
+        Le résultat binaire contenait 128 bits à 1.
+        La valeur décimale a été affichée intégralement,
+        sans arrondi ni notation scientifique.
+      </p>
+
+      <p>
+        Résultat : limite maximale de 128 bits
+        correctement convertie.
+      </p>
+
+      <h3>12.9 — Dépassements numériques</h3>
+
+      <pre><code>Test IPv4 :
+
+4294967296
+
+Résultat :
+
+Valeur hors de l'espace d'adressage IPv4.
+
+
+Test IPv6 :
+
+340282366920938463463374607431768211456
+
+Résultat :
+
+Valeur hors de l'espace d'adressage IPv6.</code></pre>
+
+      <p>
+        Résultat : les deux dépassements
+        ont été correctement rejetés.
+      </p>
+
+      <h3>12.10 — Entiers négatifs et erreurs syntaxiques</h3>
+
+      <pre><code>Entier décimal IPv4 :
+
+-1
+
+Résultat :
+
+Saisissez un entier décimal non signé,
+sans séparateur.
+
+
+Binaire IPv4 :
+
+102101
+
+Résultat :
+
+Saisissez au maximum 32 bits binaires,
+ou une représentation complète groupée.
+
+
+Hexadécimal IPv6 :
+
+0x2001db8g
+
+Résultat :
+
+Saisissez au maximum 32 chiffres hexadécimaux.
+
+
+Adresse IPv6 :
+
+2001::db8::1
+
+Résultat :
+
+Adresse IPv6 invalide.</code></pre>
+
+      <p>
+        Les quatre saisies ont été rejetées.
+        Les messages binaires et hexadécimaux
+        pourraient toutefois être précisés
+        afin de distinguer explicitement
+        une erreur de caractère
+        d'un dépassement de longueur.
+      </p>
+
+      <h3>12.11 — Rapport technique v0.4.0</h3>
+
+      <p>
+        Le 26 décembre 2026 à 16:22:05,
+        un rapport technique complet a été généré
+        sur le smartphone de validation.
+      </p>
+
+      <pre><code>Version : 0.4.0
 
 ANALYSE URL
 
@@ -1634,71 +1731,199 @@ ANALYSE IP
 
 Version : IPv6
 Adresse : 2001:db8::1
-Catégorie : Documentation
 
 CALCUL IPV4
 
 Adresse : 192.168.1.130/26
 Réseau : 192.168.1.128/26
-Nombre total : 64
-Nombre théorique d'hôtes : 62
+Total : 64
+Hôtes théoriques : 62
 
 CALCUL IPV6
 
 Adresse : 2001:db8:0:1:abcd::1/73
 Réseau : 2001:db8:0:1:ab80::/73
-Nombre total : 36 028 797 018 963 968</code></pre>
+Total : 36 028 797 018 963 968
+
+CONVERSION IP
+
+Version : IPv6
+
+Format : Entier décimal
+
+Adresse : 2001:db8::1
+
+Entier exact :
+
+42540766411282592856903984951653826561
+
+Hexadécimal :
+
+0x20010db8000000000000000000000001</code></pre>
 
       <p>
-        L'examen du rapport a confirmé :
+        L'examen du rapport complet a confirmé :
       </p>
 
       <ul>
 
-        <li>La présence des cinq sections attendues.</li>
+        <li>La présence des six sections attendues.</li>
 
-        <li>La conservation simultanée des quatre analyses.</li>
+        <li>La conservation simultanée des cinq analyses.</li>
 
         <li>La cohérence des résultats IPv4 et IPv6.</li>
 
-        <li>La présence des représentations binaires.</li>
-
         <li>La conservation des grandes valeurs numériques exactes.</li>
 
-        <li>L'absence du chemin complet de l'URL.</li>
+        <li>La présence des résultats de conversion.</li>
 
         <li>L'exclusion des noms et valeurs des paramètres d'URL.</li>
 
-        <li>L'exclusion du contenu du fragment d'URL.</li>
+        <li>L'exclusion du chemin complet et du contenu du fragment.</li>
 
-        <li>La présence des informations et limites techniques.</li>
+        <li>La présence des avertissements techniques.</li>
 
-        <li>La confirmation du numéro de version 0.3.0.</li>
+        <li>La confirmation du numéro de version 0.4.0.</li>
 
       </ul>
 
-      <h3>11.18 — Synthèse de validation</h3>
+      <h3>12.12 — Non-régression de l'encodage</h3>
+
+      <pre><code>Texte initial :
+
+TAKOUBAKOY LAB &amp; Sécurité
+
+Encodage obtenu :
+
+TAKOUBAKOY%20LAB%20%26%20S%C3%A9curit%C3%A9
+
+Décodage obtenu :
+
+TAKOUBAKOY LAB &amp; Sécurité
+
+
+Chaîne invalide :
+
+%C3%ZZ
+
+Résultat :
+
+Impossible de traiter cette chaîne :
+encodage invalide.</code></pre>
+
+      <p>
+        Les trois scénarios ont réussi.
+        Le résultat précédent a également
+        été effacé après l'erreur de décodage.
+      </p>
+
+      <h3>12.13 — Réinitialisation générale</h3>
+
+      <p>
+        La procédure de réinitialisation
+        a été exécutée à la fin
+        du programme de validation mobile.
+      </p>
+
+      <p>
+        Le fonctionnement de cette commande
+        a été confirmé par l'utilisateur
+        dans l'environnement de test.
+      </p>
+
+      <h3>12.14 — Bilan de la version 0.4.0</h3>
+
+      <ul class="validation-list">
+
+        <li>
+          <span>Conversions isolées</span>
+          <strong>13 / 13</strong>
+        </li>
+
+        <li>
+          <span>Conversions binaires aller-retour isolées</span>
+          <strong>13 / 13</strong>
+        </li>
+
+        <li>
+          <span>Rejets de saisies isolés</span>
+          <strong>14 / 14</strong>
+        </li>
+
+        <li>
+          <span>Conversions mobiles IPv4</span>
+          <strong>4 / 4</strong>
+        </li>
+
+        <li>
+          <span>Conversions mobiles IPv6</span>
+          <strong>4 / 4</strong>
+        </li>
+
+        <li>
+          <span>Valeurs maximales</span>
+          <strong>2 / 2</strong>
+        </li>
+
+        <li>
+          <span>Dépassements numériques</span>
+          <strong>2 / 2</strong>
+        </li>
+
+        <li>
+          <span>Entier négatif et saisies invalides</span>
+          <strong>4 / 4</strong>
+        </li>
+
+        <li>
+          <span>Rapport technique combiné</span>
+          <strong>1 / 1</strong>
+        </li>
+
+        <li>
+          <span>Encodage et décodage</span>
+          <strong>3 / 3</strong>
+        </li>
+
+        <li>
+          <span>Réinitialisation générale</span>
+          <strong>1 / 1</strong>
+        </li>
+
+      </ul>
 
       <div class="experiment-summary">
 
         <div class="experiment-metric">
-          <p>Calculs IPv6 isolés</p>
-          <strong>6 / 6 réussis</strong>
+
+          <p>Vérifications isolées</p>
+
+          <strong>40 / 40</strong>
+
         </div>
 
         <div class="experiment-metric">
-          <p>Préfixes IPv6 confirmés sur mobile</p>
-          <strong>5</strong>
+
+          <p>Scénarios fonctionnels mobiles</p>
+
+          <strong>21 / 21</strong>
+
         </div>
 
         <div class="experiment-metric">
-          <p>Saisies IPv6 invalides testées</p>
-          <strong>3 / 3 rejetées</strong>
+
+          <p>Total des vérifications v0.4.0</p>
+
+          <strong>61 / 61</strong>
+
         </div>
 
         <div class="experiment-metric">
-          <p>Rapport combiné v0.3.0</p>
-          <strong>Validé</strong>
+
+          <p>Échecs observés dans ces scénarios</p>
+
+          <strong>0</strong>
+
         </div>
 
       </div>
@@ -1706,16 +1931,21 @@ Nombre total : 36 028 797 018 963 968</code></pre>
       <div class="technical-note">
 
         <p>
-          Les résultats confirment le fonctionnement
-          des principaux calculs IPv6 et de l'exportation
-          combinée dans l'environnement mobile testé.
+          Les 61 vérifications correspondent
+          à la somme des essais isolés
+          et des scénarios fonctionnels documentés
+          pour cette version.
+          Elles ne représentent pas 61 fonctionnalités
+          distinctes ni une couverture exhaustive du code.
         </p>
 
         <p>
-          Cette validation ne couvre pas encore
-          l'ensemble des navigateurs,
-          des cas de saisie possibles
-          ni des mécanismes de sécurité.
+          Les résultats confirment
+          le fonctionnement des scénarios testés.
+          La compatibilité avec tous les navigateurs,
+          l'exhaustivité des contrôles de saisie
+          et la sécurité globale de l'application
+          restent à étudier.
         </p>
 
       </div>
@@ -1730,7 +1960,7 @@ Nombre total : 36 028 797 018 963 968</code></pre>
 
         <p class="eyebrow">DÉVELOPPEMENT</p>
 
-        <h2>12. Historique des versions</h2>
+        <h2>13. Historique des versions</h2>
 
       </div>
 
@@ -1738,15 +1968,15 @@ Nombre total : 36 028 797 018 963 968</code></pre>
 
       <ul>
 
-        <li>Création du moteur d'analyse URL.</li>
+        <li>Moteur d'analyse URL.</li>
 
         <li>Reconnaissance et normalisation IPv4/IPv6.</li>
 
-        <li>Encodage et décodage des composants d'URL.</li>
+        <li>Encodage et décodage URL.</li>
 
         <li>Interface adaptative.</li>
 
-        <li>Exportation du rapport technique.</li>
+        <li>Rapport technique local.</li>
 
       </ul>
 
@@ -1754,21 +1984,19 @@ Nombre total : 36 028 797 018 963 968</code></pre>
 
       <ul>
 
-        <li>Introduction du calculateur de sous-réseaux IPv4.</li>
+        <li>Calculateur de sous-réseaux IPv4.</li>
 
-        <li>Prise en charge des préfixes /0 à /32.</li>
+        <li>Préfixes /0 à /32.</li>
 
-        <li>Calcul des masques et du wildcard.</li>
+        <li>Masques, wildcard et broadcast.</li>
 
-        <li>Calcul des plages d'adresses hôtes.</li>
+        <li>Capacités et plages d'adresses.</li>
 
-        <li>Représentation binaire des adresses et masques.</li>
+        <li>Représentations binaires.</li>
 
-        <li>Traitement des cas particuliers /31 et /32.</li>
+        <li>Cas particuliers /31 et /32.</li>
 
         <li>Extension du rapport technique.</li>
-
-        <li>Intégration de la documentation à l'interface.</li>
 
       </ul>
 
@@ -1776,37 +2004,55 @@ Nombre total : 36 028 797 018 963 968</code></pre>
 
       <ul>
 
-        <li>Introduction du calculateur de sous-réseaux IPv6.</li>
+        <li>Calculateur de sous-réseaux IPv6.</li>
 
-        <li>Prise en charge des préfixes /0 à /128.</li>
+        <li>Préfixes /0 à /128.</li>
 
-        <li>Intégration de l'arithmétique BigInt.</li>
+        <li>Arithmétique BigInt sur 128 bits.</li>
 
-        <li>Calcul exact des capacités des blocs IPv6.</li>
+        <li>Développement et compression IPv6.</li>
 
-        <li>Développement et compression des adresses.</li>
+        <li>Limites exactes des blocs.</li>
 
-        <li>Calcul des limites des blocs IPv6.</li>
+        <li>Masques hexadécimaux et représentations binaires.</li>
 
-        <li>Génération des masques hexadécimaux.</li>
+        <li>Calculs des préfixes non alignés.</li>
 
-        <li>Représentations binaires sur 128 bits.</li>
+        <li>Rapport combiné IPv4 et IPv6.</li>
 
-        <li>Traitement des préfixes non alignés.</li>
+      </ul>
 
-        <li>Validation des cas particuliers /0, /127 et /128.</li>
+      <h3>Version 0.4.0</h3>
 
-        <li>Extension du rapport technique aux calculs IPv6.</li>
+      <ul>
 
-        <li>Adaptation de l'affichage des longues valeurs numériques.</li>
+        <li>Introduction d'IP Address Converter.</li>
 
-        <li>Validation fonctionnelle sur smartphone.</li>
+        <li>Conversion bidirectionnelle IPv4 et IPv6.</li>
+
+        <li>Formats adresse, décimal, binaire et hexadécimal.</li>
+
+        <li>Sélection explicite de la famille IP.</li>
+
+        <li>Calculs exacts avec BigInt.</li>
+
+        <li>Contrôle des limites numériques sur 32 et 128 bits.</li>
+
+        <li>Rejet des entiers négatifs et caractères invalides.</li>
+
+        <li>Affichage des adresses développées et compressées.</li>
+
+        <li>Intégration des conversions au rapport technique.</li>
+
+        <li>Intégration à la réinitialisation générale.</li>
+
+        <li>Validation isolée et fonctionnelle documentée.</li>
 
       </ul>
 
     </section>
 
-    <!-- LIMITES -->
+    <!-- LIMITES ET PERSPECTIVES -->
 
     <section class="content-section" id="limites">
 
@@ -1814,20 +2060,17 @@ Nombre total : 36 028 797 018 963 968</code></pre>
 
         <p class="eyebrow">ANALYSE</p>
 
-        <h2>13. Limites et perspectives</h2>
+        <h2>14. Limites et perspectives</h2>
 
       </div>
 
       <p>
-        Network Inspector est un outil
-        d'analyse syntaxique et de calcul réseau.
+        Network Inspector est une suite d'analyse
+        syntaxique, de calcul et de conversion réseau.
         Il ne réalise pas de scan actif.
       </p>
 
-      <p>
-        Les fonctionnalités suivantes ne sont pas
-        proposées dans la version 0.3.0 :
-      </p>
+      <h3>Fonctionnalités non proposées en v0.4.0</h3>
 
       <ul>
 
@@ -1835,13 +2078,19 @@ Nombre total : 36 028 797 018 963 968</code></pre>
 
         <li>Scan de ports distants.</li>
 
-        <li>Vérification de la disponibilité des serveurs.</li>
+        <li>Vérification de disponibilité des serveurs.</li>
 
         <li>Analyse des certificats TLS.</li>
 
-        <li>Recherche géographique des adresses IP.</li>
+        <li>Géolocalisation des adresses IP.</li>
 
-        <li>Vérification de la réputation des domaines.</li>
+        <li>Vérification de réputation des domaines.</li>
+
+        <li>Comparaison automatique de blocs CIDR.</li>
+
+        <li>Vérification d'appartenance à un sous-réseau.</li>
+
+        <li>Détection des chevauchements de sous-réseaux.</li>
 
       </ul>
 
@@ -1853,19 +2102,17 @@ Nombre total : 36 028 797 018 963 968</code></pre>
 
         <li>Validation sur d'autres navigateurs mobiles.</li>
 
-        <li>Tests des URL contenant des identifiants.</li>
+        <li>Essais des URL contenant des identifiants.</li>
 
-        <li>Tests des protocoles non autorisés.</li>
+        <li>Essais des protocoles non autorisés.</li>
 
-        <li>Tests des chaînes d'encodage invalides.</li>
+        <li>Vérification des limites de longueur des saisies.</li>
 
-        <li>Tests de non-régression de l'encodeur et du décodeur en v0.3.0.</li>
+        <li>Tests complémentaires des notations IPv6.</li>
 
-        <li>Validation de la réinitialisation générale en v0.3.0.</li>
+        <li>Tests de nouvelles combinaisons numériques.</li>
 
-        <li>Vérification complémentaire des différentes notations IPv6.</li>
-
-        <li>Vérification des limites de saisie.</li>
+        <li>Amélioration des messages d'erreur.</li>
 
         <li>Audit de l'interface et de son accessibilité.</li>
 
@@ -1873,22 +2120,42 @@ Nombre total : 36 028 797 018 963 968</code></pre>
 
       </ul>
 
-      <h3>Perspectives fonctionnelles</h3>
+      <h3>Perspective — Subnet Analyzer</h3>
 
       <p>
-        Les évolutions futures pourront porter
-        sur la conversion entre représentations décimales,
-        binaires et hexadécimales,
-        la comparaison de blocs CIDR,
-        la vérification d'appartenance d'une adresse
-        à un sous-réseau et l'étude de subdivisions
-        de réseaux.
+        L'évolution envisagée pour la version 0.5.0
+        concerne l'analyse des relations
+        entre adresses IP et blocs CIDR.
       </p>
 
+      <ul>
+
+        <li>
+          Vérifier si une adresse appartient
+          à un sous-réseau IPv4 ou IPv6.
+        </li>
+
+        <li>
+          Comparer deux blocs de même famille IP.
+        </li>
+
+        <li>
+          Identifier les blocs identiques,
+          distincts ou inclus l'un dans l'autre.
+        </li>
+
+        <li>
+          Déterminer les éventuelles intersections
+          entre blocs d'adresses.
+        </li>
+
+      </ul>
+
       <p>
-        Toute nouvelle fonctionnalité devra faire l'objet
-        de tests et de validations spécifiques,
-        conformément à la méthodologie du laboratoire.
+        Ces fonctionnalités constituent
+        des objectifs de développement.
+        Elles ne sont pas encore disponibles
+        dans la version 0.4.0.
       </p>
 
       <h3>Références techniques</h3>
@@ -1896,64 +2163,40 @@ Nombre total : 36 028 797 018 963 968</code></pre>
       <ul>
 
         <li>
-
           <a href="https://www.rfc-editor.org/rfc/rfc3021">
-
             RFC 3021 — Using 31-Bit Prefixes
             on IPv4 Point-to-Point Links
-
           </a>
-
         </li>
 
         <li>
-
           <a href="https://www.rfc-editor.org/rfc/rfc4632">
-
             RFC 4632 — Classless Inter-domain Routing (CIDR)
-
           </a>
-
         </li>
 
         <li>
-
           <a href="https://www.rfc-editor.org/rfc/rfc4291">
-
             RFC 4291 — IP Version 6 Addressing Architecture
-
           </a>
-
         </li>
 
         <li>
-
           <a href="https://www.rfc-editor.org/rfc/rfc5952">
-
             RFC 5952 — A Recommendation for IPv6 Address Text Representation
-
           </a>
-
         </li>
 
         <li>
-
           <a href="https://www.rfc-editor.org/rfc/rfc6164">
-
             RFC 6164 — Using 127-Bit IPv6 Prefixes on Inter-Router Links
-
           </a>
-
         </li>
 
         <li>
-
           <a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/BigInt">
-
             JavaScript — Documentation du type BigInt
-
           </a>
-
         </li>
 
       </ul>
@@ -1968,54 +2211,62 @@ Nombre total : 36 028 797 018 963 968</code></pre>
 
         <p class="eyebrow">CONCLUSION</p>
 
-        <h2>14. Conclusion technique</h2>
+        <h2>15. Conclusion technique</h2>
 
       </div>
 
       <p>
-        Network Inspector v0.3.0 constitue
-        une nouvelle étape du développement
-        des outils numériques de TAKOUBAKOY LAB.
+        Network Inspector v0.4.0 constitue
+        une évolution de l'environnement
+        d'analyse réseau développé
+        par TAKOUBAKOY LAB.
       </p>
 
       <p>
-        L'intégration du calculateur IPv6
-        étend les capacités de l'application
-        aux adresses sur 128 bits,
-        avec des opérations arithmétiques exactes
-        réalisées grâce à BigInt.
+        L'intégration d'IP Address Converter permet
+        d'explorer les représentations numériques
+        des adresses IPv4 et IPv6
+        dans un environnement local.
       </p>
 
       <p>
         Les résultats expérimentaux confirment
-        le fonctionnement des principaux calculs,
-        y compris les préfixes particuliers,
-        les limites numériques maximales
-        et le rejet des saisies invalides testées.
+        le fonctionnement des conversions
+        bidirectionnelles testées,
+        la précision des grandes valeurs numériques
+        et le contrôle des limites d'adressage.
       </p>
 
       <p>
-        La génération d'un rapport combinant
-        l'analyse URL, l'analyse IP
-        et les calculs de sous-réseaux IPv4 et IPv6
-        a également été validée.
+        Le programme de validation de cette version
+        comprend 40 vérifications isolées
+        et 21 scénarios fonctionnels mobiles réussis.
       </p>
 
       <p>
-        L'outil constitue une base pour la poursuite
-        des travaux du laboratoire consacrés
-        à l'adressage, aux réseaux informatiques
+        Les analyses URL et IP,
+        les calculateurs de sous-réseaux,
+        le convertisseur et le rapport combiné
+        ont fonctionné conjointement
+        dans les scénarios documentés.
+      </p>
+
+      <p>
+        Network Inspector constitue ainsi
+        une base évolutive pour les travaux
+        du laboratoire consacrés à l'ingénierie réseau,
+        à la compréhension des systèmes
         et à l'indépendance numérique.
       </p>
 
       <div class="project-panel">
 
-        <h3>Network Inspector v0.3.0</h3>
+        <h3>Network Inspector v0.4.0</h3>
 
         <p>
-          Outil public d'analyse des adresses réseau,
-          de calcul IPv4 sur 32 bits
-          et de calcul IPv6 sur 128 bits.
+          Suite publique d'analyse des adresses réseau,
+          de calcul CIDR et de conversion numérique
+          bidirectionnelle IPv4 et IPv6.
         </p>
 
         <a
@@ -2037,8 +2288,6 @@ Nombre total : 36 028 797 018 963 968</code></pre>
 
       <div class="section-heading">
 
-        <p class="eyebrow">NAVIGATION</p>
-
         <h2>Autres travaux du laboratoire</h2>
 
       </div>
@@ -2046,7 +2295,9 @@ Nombre total : 36 028 797 018 963 968</code></pre>
       <p>
 
         <a href="../" class="primary-link">
+
           Retour à la recherche →
+
         </a>
 
       </p>
