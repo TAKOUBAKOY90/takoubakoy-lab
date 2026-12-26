@@ -1,9 +1,16 @@
 /* ========================================
    TAKOUBAKOY LAB — Network Inspector
-   Module : Analyse des adresses réseau
-   Version : 0.4.0
+
+   Version : 0.5.0
+
+   URL & IP Inspector
    IPv4 & IPv6 Subnet Calculators
    IP Address Converter
+   IP Membership Checker
+   CIDR Comparator
+   URL Encoder / Decoder
+
+   External module : subnet-analyzer.js
 ======================================== */
 
 (() => {
@@ -17,8 +24,10 @@
 
     if (!root) return;
 
-    const VERSION = "0.4.0";
+    const VERSION = "0.5.0";
+
     const MAX_INPUT_LENGTH = 4096;
+
     const MAX_DISPLAYED_PARAMETERS = 50;
 
     const state = {
@@ -26,7 +35,9 @@
       ip: null,
       subnet: null,
       "ipv6-subnet": null,
-      converter: null
+      converter: null,
+      membership: null,
+      comparison: null
     };
 
     /* ========================================
@@ -47,6 +58,7 @@
       const element = getElement(id);
 
       if (element) {
+
         element.textContent =
           String(value ?? "Non disponible");
       }
@@ -57,6 +69,7 @@
       const element = getElement(id);
 
       if (element) {
+
         element.hidden = hidden;
       }
     };
@@ -93,8 +106,53 @@
       const button = getElement("ni-export");
 
       if (button) {
+
         button.disabled = !hasResults();
       }
+    };
+
+    /* ========================================
+       CONNEXION SUBNET ANALYZER
+    ======================================== */
+
+    const getSubnetAnalyzer = () => {
+
+      const analyzer =
+        window.TAKOUBAKOY_SUBNET_ANALYZER;
+
+      if (
+        !analyzer ||
+
+        typeof analyzer.analyzeMembership !== "function" ||
+
+        typeof analyzer.compareSubnets !== "function"
+      ) {
+
+        throw new Error(
+          "Le moteur Subnet Analyzer n'est pas disponible. Actualisez la page et réessayez."
+        );
+      }
+
+      return analyzer;
+    };
+
+    const getRelationLabel = relation => {
+
+      const labels = {
+
+        equal: "Les deux blocs sont identiques",
+
+        disjoint: "Les deux blocs sont disjoints",
+
+        "a-contains-b":
+          "Le bloc A contient entièrement le bloc B",
+
+        "b-contains-a":
+          "Le bloc B contient entièrement le bloc A"
+      };
+
+      return labels[relation] ||
+        "Relation non déterminée";
     };
 
     /* ========================================
@@ -138,15 +196,10 @@
 
       if (
         a === 10 ||
-        (
-          a === 172 &&
-          b >= 16 &&
-          b <= 31
-        ) ||
-        (
-          a === 192 &&
-          b === 168
-        )
+
+        (a === 172 && b >= 16 && b <= 31) ||
+
+        (a === 192 && b === 168)
       ) {
         return "Adresse privée IPv4";
       }
@@ -155,11 +208,7 @@
         return "Adresse de liaison locale";
       }
 
-      if (
-        a === 100 &&
-        b >= 64 &&
-        b <= 127
-      ) {
+      if (a === 100 && b >= 64 && b <= 127) {
         return "Espace d'adressage partagé";
       }
 
@@ -190,6 +239,7 @@
         address.startsWith("[") &&
         address.endsWith("]")
       ) {
+
         address = address.slice(1, -1);
       }
 
@@ -221,6 +271,7 @@
           .toLowerCase();
 
       } catch (error) {
+
         return null;
       }
     };
@@ -330,10 +381,7 @@
         return "Nom d'hôte local";
       }
 
-      const domain = hostname.replace(
-        /\.$/,
-        ""
-      );
+      const domain = hostname.replace(/\.$/, "");
 
       if (
         domain.length === 0 ||
@@ -347,9 +395,10 @@
       const valid = labels.every(label =>
 
         label.length >= 1 &&
-        label.length <= 63 &&
-        /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label)
 
+        label.length <= 63 &&
+
+        /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label)
       );
 
       if (!valid) {
@@ -372,6 +421,7 @@
       const value = input.trim();
 
       if (!value) {
+
         throw new Error(
           "Saisissez une URL à analyser."
         );
@@ -456,9 +506,7 @@
 
         hostname: url.hostname,
 
-        hostType: inspectHostname(
-          url.hostname
-        ),
+        hostType: inspectHostname(url.hostname),
 
         port: url.port || standardPort,
 
@@ -481,8 +529,10 @@
     const ipToNumber = octets => {
 
       return octets.reduce(
+
         (value, octet) =>
           value * 256 + octet,
+
         0
       );
     };
@@ -490,8 +540,10 @@
     const numberToIP = value => {
 
       return [24, 16, 8, 0].map(
+
         shift =>
           Math.floor(value / 2 ** shift) % 256
+
       ).join(".");
     };
 
@@ -656,9 +708,13 @@
         }
 
         groups = [
+
           ...left,
+
           ...Array(missing).fill("0"),
+
           ...right
+
         ];
 
       } else {
@@ -668,6 +724,7 @@
 
       if (
         groups.length !== 8 ||
+
         groups.some(
           group => !/^[0-9a-f]{1,4}$/i.test(group)
         )
@@ -707,6 +764,7 @@
         );
 
       let best = -1;
+
       let length = 0;
 
       for (let i = 0; i < 8;) {
@@ -744,9 +802,13 @@
       }
 
       return (
+
         `${groups.slice(0, best).join(":")}` +
+
         "::" +
+
         `${groups.slice(best + length).join(":")}`
+
       );
     };
 
@@ -921,7 +983,6 @@
 
     /* ========================================
        IP ADDRESS CONVERTER
-       INTRODUIT EN VERSION 0.4.0
     ======================================== */
 
     const convertIPAddress = (
@@ -964,8 +1025,6 @@
 
       let value;
 
-      /* SAISIE D'UNE ADRESSE IP */
-
       if (format === "address") {
 
         if (isIPv4) {
@@ -1006,12 +1065,11 @@
           );
         }
 
-      /* SAISIE D'UN ENTIER DÉCIMAL */
-
       } else if (format === "decimal") {
 
         if (
           !/^\d+$/.test(address) ||
+
           address.length > (isIPv4 ? 10 : 39)
         ) {
 
@@ -1021,8 +1079,6 @@
         }
 
         value = BigInt(address);
-
-      /* SAISIE BINAIRE */
 
       } else if (format === "binary") {
 
@@ -1050,8 +1106,6 @@
 
         value = BigInt("0b" + digits);
 
-      /* SAISIE HEXADÉCIMALE */
-
       } else if (format === "hexadecimal") {
 
         const digits = address.replace(
@@ -1061,6 +1115,7 @@
 
         if (
           !/^[0-9a-f]+$/i.test(digits) ||
+
           digits.length > bits / 4
         ) {
 
@@ -1078,8 +1133,6 @@
         );
       }
 
-      /* CONTRÔLE DES LIMITES NUMÉRIQUES */
-
       if (
         value < BigInt(0) ||
         value > max
@@ -1089,8 +1142,6 @@
           `Valeur hors de l'espace d'adressage ${isIPv4 ? "IPv4" : "IPv6"}.`
         );
       }
-
-      /* CONSTRUCTION DES REPRÉSENTATIONS */
 
       const normalized = isIPv4
 
@@ -1201,71 +1252,166 @@
     };
 
     /* ========================================
-       EFFACEMENT DES RÉSULTATS
+       CHAMPS DE RÉSULTATS
     ======================================== */
 
     const resultFields = {
 
       url: [
+
         "protocol",
+
         "host",
+
         "host-type",
+
         "port",
+
         "path",
+
         "query-count",
+
         "fragment"
       ],
 
       ip: [
+
         "version",
+
         "normalized",
+
         "scope"
       ],
 
       subnet: [
+
         "input-value",
+
         "prefix",
+
         "network",
+
         "mask",
+
         "wildcard",
+
         "broadcast",
+
         "first",
+
         "last",
+
         "total",
+
         "hosts",
+
         "binary-ip",
+
         "binary-mask",
+
         "note"
       ],
 
       "ipv6-subnet": [
+
         "input-value",
+
         "prefix",
+
         "host-bits",
+
         "expanded",
+
         "compressed",
+
         "network",
+
         "first",
+
         "last",
+
         "total",
+
         "mask",
+
         "binary-ip",
+
         "binary-mask",
+
         "note"
       ],
 
       converter: [
+
         "version",
+
         "input-format",
+
         "normalized",
+
         "bits",
+
         "decimal",
+
         "hexadecimal",
+
         "binary",
+
         "expanded",
+
         "compressed"
+      ],
+
+      membership: [
+
+        "version",
+
+        "address",
+
+        "network",
+
+        "first",
+
+        "last",
+
+        "member",
+
+        "position",
+
+        "offset",
+
+        "total"
+      ],
+
+      comparison: [
+
+        "version",
+
+        "network-a",
+
+        "network-b",
+
+        "total-a",
+
+        "total-b",
+
+        "overlap",
+
+        "relation",
+
+        "intersection",
+
+        "first",
+
+        "last",
+
+        "common-count"
       ]
     };
+
+    /* ========================================
+       GESTION DES RÉSULTATS
+    ======================================== */
 
     const clearResult = type => {
 
@@ -1337,16 +1483,19 @@
             "host-type": result.hostType,
 
             port: result.standardPort
+
               ? `${result.port} (standard)`
+
               : result.port,
 
             path: result.pathname,
 
-            "query-count":
-              result.parameterCount,
+            "query-count": result.parameterCount,
 
             fragment: result.hasFragment
+
               ? "Présent"
+
               : "Absent"
           }
         );
@@ -1411,8 +1560,11 @@
         renderResult(
           "ip",
           {
+
             version: result.version,
+
             normalized: result.normalized,
+
             scope: result.scope
           }
         );
@@ -1632,6 +1784,153 @@
     };
 
     /* ========================================
+       IP MEMBERSHIP CHECKER
+       INTRODUIT EN VERSION 0.5.0
+    ======================================== */
+
+    const runMembershipAnalysis = () => {
+
+      clearResult("membership");
+
+      try {
+
+        const analyzer = getSubnetAnalyzer();
+
+        const result = analyzer.analyzeMembership(
+
+          readInput("ni-membership-address-input"),
+
+          readInput("ni-membership-cidr-input")
+
+        );
+
+        state.membership = result;
+
+        renderResult(
+          "membership",
+          {
+
+            version: result.family,
+
+            address: result.address,
+
+            network: result.network,
+
+            first: result.first,
+
+            last: result.last,
+
+            member: result.member
+
+              ? "Oui — adresse incluse"
+
+              : "Non — adresse hors du bloc",
+
+            position: result.position,
+
+            offset: result.offset,
+
+            total: result.total
+          }
+        );
+
+        setValue(
+          "ni-membership-status",
+
+          result.member
+
+            ? "Analyse terminée : l'adresse appartient au bloc CIDR."
+
+            : "Analyse terminée : l'adresse n'appartient pas au bloc CIDR."
+        );
+
+      } catch (error) {
+
+        clearResult("membership");
+
+        setValue(
+          "ni-membership-status",
+          error.message
+        );
+      }
+
+      updateExportControl();
+    };
+
+    /* ========================================
+       CIDR COMPARATOR
+       INTRODUIT EN VERSION 0.5.0
+    ======================================== */
+
+    const runCIDRComparison = () => {
+
+      clearResult("comparison");
+
+      try {
+
+        const analyzer = getSubnetAnalyzer();
+
+        const result = analyzer.compareSubnets(
+
+          readInput("ni-comparison-a-input"),
+
+          readInput("ni-comparison-b-input")
+
+        );
+
+        state.comparison = result;
+
+        renderResult(
+          "comparison",
+          {
+
+            version: result.family,
+
+            "network-a": result.networkA,
+
+            "network-b": result.networkB,
+
+            "total-a": result.totalA,
+
+            "total-b": result.totalB,
+
+            overlap: result.overlap
+              ? "Oui"
+              : "Non",
+
+            relation: getRelationLabel(
+              result.relation
+            ),
+
+            intersection: result.intersection,
+
+            first: result.first,
+
+            last: result.last,
+
+            "common-count": result.commonCount
+          }
+        );
+
+        setValue(
+          "ni-comparison-status",
+          "Comparaison CIDR terminée. Aucune requête réseau effectuée."
+        );
+
+      } catch (error) {
+
+        clearResult("comparison");
+
+        setValue(
+          "ni-comparison-status",
+          error.message
+        );
+      }
+
+      updateExportControl();
+    };
+
+    /* ========================================
        ENCODAGE ET DÉCODAGE
     ======================================== */
 
@@ -1669,7 +1968,9 @@
         setValue(
           "ni-codec-status",
           mode === "decode"
+
             ? "Décodage terminé."
+
             : "Encodage terminé."
         );
 
@@ -1701,11 +2002,15 @@
 
       const subnet = state.subnet;
 
-      const ipv6Subnet =
-        state["ipv6-subnet"];
+      const ipv6Subnet = state["ipv6-subnet"];
 
-      const converter =
-        state.converter;
+      const converter = state.converter;
+
+      const membership = state.membership;
+
+      const comparison = state.comparison;
+
+      /* ANALYSE URL */
 
       const urlLines = url
 
@@ -1731,6 +2036,8 @@
 
         : ["Aucune URL analysée."];
 
+      /* ANALYSE IP */
+
       const ipLines = ip
 
         ? [
@@ -1744,6 +2051,8 @@
           ]
 
         : ["Aucune adresse IP analysée."];
+
+      /* CALCUL IPV4 */
 
       const subnetLines = subnet
 
@@ -1781,6 +2090,8 @@
 
         : ["Aucun sous-réseau IPv4 calculé."];
 
+      /* CALCUL IPV6 */
+
       const ipv6Lines = ipv6Subnet
 
         ? [
@@ -1817,6 +2128,8 @@
 
         : ["Aucun sous-réseau IPv6 calculé."];
 
+      /* CONVERSION IP */
+
       const converterLines = converter
 
         ? [
@@ -1842,6 +2155,68 @@
           ]
 
         : ["Aucune conversion d'adresse IP effectuée."];
+
+      /* APPARTENANCE CIDR */
+
+      const membershipLines = membership
+
+        ? [
+
+            `Version IP : ${membership.family}`,
+
+            `Adresse analysée : ${membership.address}`,
+
+            `Bloc CIDR normalisé : ${membership.network}`,
+
+            `Appartenance : ${membership.member ? "Oui" : "Non"}`,
+
+            `Première adresse du bloc : ${membership.first}`,
+
+            `Dernière adresse du bloc : ${membership.last}`,
+
+            `Position : ${membership.position}`,
+
+            `Décalage depuis le début du bloc : ${membership.offset}`,
+
+            `Nombre total d'adresses du bloc : ${membership.total}`
+
+          ]
+
+        : ["Aucune analyse d'appartenance effectuée."];
+
+      /* COMPARAISON CIDR */
+
+      const comparisonLines = comparison
+
+        ? [
+
+            `Version IP : ${comparison.family}`,
+
+            `Bloc A : ${comparison.networkA}`,
+
+            `Bloc B : ${comparison.networkB}`,
+
+            `Capacité du bloc A : ${comparison.totalA}`,
+
+            `Capacité du bloc B : ${comparison.totalB}`,
+
+            `Chevauchement : ${comparison.overlap ? "Oui" : "Non"}`,
+
+            `Relation : ${getRelationLabel(comparison.relation)}`,
+
+            `Intersection CIDR : ${comparison.intersection}`,
+
+            `Première adresse commune : ${comparison.first}`,
+
+            `Dernière adresse commune : ${comparison.last}`,
+
+            `Nombre exact d'adresses communes : ${comparison.commonCount}`
+
+          ]
+
+        : ["Aucune comparaison de blocs CIDR effectuée."];
+
+      /* CONSTRUCTION DU RAPPORT FINAL */
 
       const report = [
 
@@ -1889,7 +2264,19 @@
 
         "",
 
-        "6. INFORMATIONS ET LIMITES",
+        "6. APPARTENANCE À UN SOUS-RÉSEAU",
+
+        ...membershipLines,
+
+        "",
+
+        "7. COMPARAISON DE BLOCS CIDR",
+
+        ...comparisonLines,
+
+        "",
+
+        "8. INFORMATIONS ET LIMITES",
 
         "",
 
@@ -1911,6 +2298,12 @@
 
         "Les conversions changent la représentation d'une adresse, et non son protocole IP.",
 
+        "L'appartenance à un bloc CIDR est une propriété mathématique et ne garantit pas qu'une adresse est attribuable ou accessible.",
+
+        "Les comparaisons CIDR portent uniquement sur des blocs de même famille IP.",
+
+        "Les intersections représentent des blocs d'adresses mathématiques et non des machines détectées sur un réseau.",
+
         "Les chemins, noms et valeurs des paramètres, contenus des fragments et résultats d'encodage ne sont pas inclus dans le rapport.",
 
         "Le rapport peut contenir des noms d'hôtes, des adresses IP, leurs représentations numériques et des informations de sous-réseau sensibles.",
@@ -1926,6 +2319,8 @@
         "Digital Independence"
 
       ].join("\n");
+
+      /* TÉLÉCHARGEMENT LOCAL */
 
       const blob = new Blob(
         [report],
@@ -1978,6 +2373,14 @@
 
         "ni-converter-input",
 
+        "ni-membership-address-input",
+
+        "ni-membership-cidr-input",
+
+        "ni-comparison-a-input",
+
+        "ni-comparison-b-input",
+
         "ni-codec-input",
 
         "ni-codec-output"
@@ -1987,6 +2390,7 @@
         const element = getElement(id);
 
         if (element) {
+
           element.value = "";
         }
       });
@@ -2039,6 +2443,16 @@
       );
 
       setValue(
+        "ni-membership-status",
+        "En attente d'une adresse IP et d'un bloc CIDR."
+      );
+
+      setValue(
+        "ni-comparison-status",
+        "En attente de deux blocs CIDR à comparer."
+      );
+
+      setValue(
         "ni-codec-status",
         "En attente d'une chaîne à traiter."
       );
@@ -2047,7 +2461,7 @@
     };
 
     /* ========================================
-       ÉVÉNEMENTS
+       ÉVÉNEMENTS DES FORMULAIRES
     ======================================== */
 
     const bindForm = (id, handler) => {
@@ -2089,9 +2503,23 @@
     );
 
     bindForm(
+      "ni-membership-form",
+      runMembershipAnalysis
+    );
+
+    bindForm(
+      "ni-comparison-form",
+      runCIDRComparison
+    );
+
+    bindForm(
       "ni-codec-form",
       () => runCodec("encode")
     );
+
+    /* ========================================
+       ÉVÉNEMENTS DES BOUTONS
+    ======================================== */
 
     getElement(
       "ni-codec-decode"
@@ -2114,6 +2542,10 @@
       resetInspector
     );
 
+    /* ========================================
+       INVALIDATION DES RÉSULTATS
+    ======================================== */
+
     [
 
       ["ni-url-input", "url"],
@@ -2124,7 +2556,15 @@
 
       ["ni-ipv6-subnet-input", "ipv6-subnet"],
 
-      ["ni-converter-input", "converter"]
+      ["ni-converter-input", "converter"],
+
+      ["ni-membership-address-input", "membership"],
+
+      ["ni-membership-cidr-input", "membership"],
+
+      ["ni-comparison-a-input", "comparison"],
+
+      ["ni-comparison-b-input", "comparison"]
 
     ].forEach(([id, type]) => {
 
@@ -2141,6 +2581,10 @@
         }
       );
     });
+
+    /* ========================================
+       SÉLECTEURS DU CONVERTISSEUR
+    ======================================== */
 
     [
 
@@ -2163,6 +2607,10 @@
         }
       );
     });
+
+    /* ========================================
+       RÉINITIALISATION DU CODEC
+    ======================================== */
 
     getElement(
       "ni-codec-input"
