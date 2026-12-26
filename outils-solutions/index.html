@@ -8,7 +8,7 @@
 
   <title>IA &amp; Solutions — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Découvrez System Diagnostic, Network Inspector, le calculateur de sous-réseaux IPv4 et les travaux de TAKOUBAKOY LAB autour de l'intelligence artificielle et des solutions numériques indépendantes.">
+  <meta name="description" content="Découvrez System Diagnostic, Network Inspector, les calculateurs de sous-réseaux IPv4 et IPv6 sur 32 et 128 bits, ainsi que les travaux de TAKOUBAKOY LAB autour de l'intelligence artificielle et des solutions numériques indépendantes.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="IA &amp; Solutions — TAKOUBAKOY LAB">
-  <meta property="og:description" content="Outils numériques, diagnostic informatique, analyse réseau et intelligence artificielle au service de l'indépendance numérique.">
+  <meta property="og:description" content="Outils numériques, diagnostic informatique, calcul des sous-réseaux IPv4 et IPv6 et intelligence artificielle au service de l'indépendance numérique.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/outils-solutions/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:image:width" content="1200">
@@ -117,6 +117,17 @@
       line-height: 1.7;
     }
 
+    /* VERSION DES OUTILS */
+
+    .tool-version {
+      margin-bottom: 18px;
+      color: var(--accent-blue) !important;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* FONCTIONNALITÉS */
+
     .tool-catalog-features {
       display: grid;
       gap: 10px;
@@ -134,9 +145,51 @@
       color: var(--accent-blue);
     }
 
-    .tool-catalog-card .primary-link {
-      align-self: flex-start;
+    /* INFORMATIONS TECHNIQUES */
+
+    .tool-technical-note {
+      margin-bottom: 24px;
+      padding: 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-secondary);
+    }
+
+    .tool-technical-note p {
+      margin-bottom: 0;
+      font-size: 0.85rem;
+      line-height: 1.7;
+    }
+
+    /* LIENS DES OUTILS */
+
+    .tool-catalog-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
       margin-top: auto;
+    }
+
+    .tool-catalog-actions .primary-link {
+      box-sizing: border-box;
+      max-width: 100%;
+      white-space: normal;
+    }
+
+    .tool-documentation-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      color: var(--accent-blue);
+      text-decoration: none;
+      font-size: 0.87rem;
+      line-height: 1.5;
+    }
+
+    .tool-documentation-link:hover {
+      text-decoration: underline;
     }
 
     .tools-page a:focus-visible {
@@ -164,15 +217,20 @@
         padding: 22px;
       }
 
-      .tools-hero-actions {
+      .tools-hero-actions,
+      .tool-catalog-actions {
         align-items: stretch;
         flex-direction: column;
       }
 
       .tools-hero-actions .primary-link,
-      .tool-catalog-card .primary-link {
+      .tool-catalog-actions .primary-link {
         box-sizing: border-box;
         width: 100%;
+        justify-content: center;
+      }
+
+      .tool-documentation-link {
         justify-content: center;
       }
 
@@ -292,7 +350,9 @@
 
         <p>
           Des outils développés par TAKOUBAKOY LAB,
-          accessibles directement depuis votre navigateur.
+          accessibles directement depuis votre navigateur,
+          pour explorer les systèmes informatiques
+          et mieux comprendre les réseaux.
         </p>
 
       </div>
@@ -314,24 +374,68 @@
 
           <ul class="tool-catalog-features">
 
-            <li>Navigateur, processeur, mémoire et GPU.</li>
+            <li>
+              Informations sur le navigateur,
+              le processeur, la mémoire et le GPU.
+            </li>
 
-            <li>Tests de latence HTTP et de débit Internet.</li>
+            <li>
+              Résolution d'écran,
+              densité de pixels et capacités WebGL.
+            </li>
 
-            <li>Statistiques et graphiques adaptatifs.</li>
+            <li>
+              Tests de latence HTTP
+              et de débit Internet.
+            </li>
 
-            <li>Historiques locaux et rapport technique.</li>
+            <li>
+              Statistiques et graphiques adaptatifs.
+            </li>
+
+            <li>
+              Historique local des mesures réseau.
+            </li>
+
+            <li>
+              Exportation d'un rapport
+              de diagnostic système.
+            </li>
 
           </ul>
 
-          <a
-            href="../diagnostic/"
-            class="primary-link">
+          <div class="tool-technical-note">
 
-            Ouvrir System Diagnostic
-            <span aria-hidden="true">→</span>
+            <p>
+              Les informations système dépendent
+              des fonctionnalités du navigateur.
+              Les tests réseau effectuent des requêtes
+              vers le serveur du site.
+            </p>
 
-          </a>
+          </div>
+
+          <div class="tool-catalog-actions">
+
+            <a
+              href="../diagnostic/"
+              class="primary-link">
+
+              Ouvrir System Diagnostic
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a
+              href="../laboratoire/experimentations/diagnostic-systeme.html"
+              class="tool-documentation-link">
+
+              Documentation technique
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+          </div>
 
         </article>
 
@@ -343,9 +447,13 @@
             Network <span>Inspector</span>
           </h3>
 
+          <p class="tool-version">
+            Version 0.3.0
+          </p>
+
           <p>
             Analysez les adresses web et IP,
-            explorez les sous-réseaux IPv4
+            explorez les sous-réseaux IPv4 et IPv6
             et manipulez les composants d'URL
             directement dans votre navigateur.
           </p>
@@ -354,6 +462,11 @@
 
             <li>
               Analyse des URL HTTP et HTTPS,
+              des protocoles, noms d'hôtes et ports.
+            </li>
+
+            <li>
+              Identification et normalisation
               des adresses IPv4 et IPv6.
             </li>
 
@@ -363,30 +476,75 @@
             </li>
 
             <li>
-              Masques, broadcast, plages d'hôtes
-              et représentation binaire.
+              Calcul des masques, du broadcast
+              et des plages d'adresses hôtes IPv4.
             </li>
 
             <li>
-              Encodage et décodage de composants d'URL
-              et exportation d'un rapport technique.
+              Calcul des blocs IPv6
+              avec préfixes CIDR de /0 à /128.
             </li>
 
             <li>
-              Analyse locale sans requête réseau
-              vers les adresses saisies.
+              Précision numérique BigInt
+              pour les calculs IPv6 sur 128 bits.
+            </li>
+
+            <li>
+              Compression et développement
+              des adresses IPv6.
+            </li>
+
+            <li>
+              Représentations binaires
+              et masques hexadécimaux.
+            </li>
+
+            <li>
+              Encodage et décodage
+              des composants d'URL.
+            </li>
+
+            <li>
+              Exportation d'un rapport combinant
+              les analyses URL, IP, IPv4 et IPv6.
             </li>
 
           </ul>
 
-          <a
-            href="../network-inspector/"
-            class="primary-link">
+          <div class="tool-technical-note">
 
-            Ouvrir Network Inspector
-            <span aria-hidden="true">→</span>
+            <p>
+              Les analyses et calculs sont réalisés
+              côté navigateur, sans requête réseau
+              vers les adresses saisies.
+              Les résultats peuvent contenir
+              des informations réseau sensibles.
+            </p>
 
-          </a>
+          </div>
+
+          <div class="tool-catalog-actions">
+
+            <a
+              href="../network-inspector/"
+              class="primary-link">
+
+              Ouvrir Network Inspector
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a
+              href="../laboratoire/experimentations/network-inspector.html"
+              class="tool-documentation-link">
+
+              Documentation technique
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+          </div>
 
         </article>
 
