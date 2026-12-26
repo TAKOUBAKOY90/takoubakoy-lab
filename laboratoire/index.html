@@ -8,7 +8,7 @@
 
   <title>Recherche &amp; Innovation — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Laboratoire indépendant de recherche informatique, d'intelligence artificielle, d'ingénierie logicielle et d'expérimentation technologique. Découvrez les travaux documentés et les outils numériques de TAKOUBAKOY LAB.">
+  <meta name="description" content="Laboratoire indépendant de recherche informatique, d'intelligence artificielle, d'ingénierie logicielle et d'expérimentation technologique. Découvrez nos expérimentations, System Diagnostic et Network Inspector avec calcul IPv4 et IPv6.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -64,6 +64,38 @@
       outline-offset: 4px;
     }
 
+    /* SYNTHÈSE DES TRAVAUX */
+
+    .research-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 32px;
+      margin-bottom: 28px;
+    }
+
+    .research-metric {
+      min-width: 0;
+      padding: 22px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    .research-metric strong {
+      display: block;
+      margin-bottom: 8px;
+      color: var(--accent-blue);
+      font-size: 1.8rem;
+      line-height: 1.3;
+    }
+
+    .research-metric p {
+      margin-bottom: 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
     /* EXPÉRIMENTATIONS DOCUMENTÉES */
 
     .experiment-grid {
@@ -105,6 +137,12 @@
       font-size: 0.95rem;
     }
 
+    .experiment-version {
+      color: var(--accent-blue) !important;
+      font-size: 0.85rem !important;
+      font-weight: 700;
+    }
+
     .experiment-details {
       margin-bottom: 24px;
       padding: 18px;
@@ -122,6 +160,18 @@
     .experiment-details p {
       margin-bottom: 0;
       font-size: 0.9rem;
+    }
+
+    .experiment-details ul {
+      padding-left: 18px;
+      margin-bottom: 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      line-height: 1.7;
+    }
+
+    .experiment-details li + li {
+      margin-top: 8px;
     }
 
     .experiment-actions {
@@ -184,6 +234,19 @@
 
       .research-page .domain-card {
         min-height: auto;
+      }
+
+      .research-summary {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .research-metric {
+        padding: 20px;
+      }
+
+      .research-metric strong {
+        font-size: 1.6rem;
       }
 
       .experiment-card {
@@ -505,6 +568,34 @@
 
       </div>
 
+      <div class="research-summary">
+
+        <div class="research-metric">
+
+          <strong>6</strong>
+
+          <p>Expérimentations documentées</p>
+
+        </div>
+
+        <div class="research-metric">
+
+          <strong>2</strong>
+
+          <p>Outils numériques accessibles</p>
+
+        </div>
+
+        <div class="research-metric">
+
+          <strong>IPv4 / IPv6</strong>
+
+          <p>Calculs réseau sur 32 et 128 bits</p>
+
+        </div>
+
+      </div>
+
       <div class="experiment-grid">
 
         <!-- EXPÉRIMENTATION 01 -->
@@ -750,26 +841,89 @@
 
           <h3>Network Inspector</h3>
 
+          <p class="experiment-version">
+            Version 0.3.0
+          </p>
+
           <p>
-            Développement d'un environnement web
-            d'analyse des URL, des adresses IPv4 et IPv6,
-            d'encodage et de calcul des sous-réseaux
-            IPv4 avec notation CIDR.
+            Développement d'une boîte à outils web
+            d'analyse des URL, des adresses IP
+            et de calcul des sous-réseaux IPv4 et IPv6,
+            avec arithmétique BigInt pour préserver
+            la précision des calculs sur 128 bits.
           </p>
 
           <div class="experiment-details">
 
-            <h4>Tests documentés</h4>
+            <h4>Fonctionnalités étudiées</h4>
 
-            <p>
-              Analyse URL et IP, encodage UTF-8,
-              calcul des masques et plages d'hôtes,
-              préfixes /26, /31, /32 et /0,
-              rejet des saisies invalides
-              et exportation du rapport enrichi.
-            </p>
+            <ul>
+
+              <li>Analyse syntaxique des URL HTTP et HTTPS.</li>
+
+              <li>Identification et normalisation IPv4/IPv6.</li>
+
+              <li>Calcul des sous-réseaux IPv4 de /0 à /32.</li>
+
+              <li>Calcul des blocs IPv6 de /0 à /128.</li>
+
+              <li>Représentations binaires et hexadécimales.</li>
+
+              <li>Calcul exact des capacités IPv6 avec BigInt.</li>
+
+              <li>Encodage et décodage de composants d'URL.</li>
+
+              <li>Exportation d'un rapport technique combiné.</li>
+
+            </ul>
 
           </div>
+
+          <div class="experiment-details">
+
+            <h4>Résultats documentés</h4>
+
+            <ul>
+
+              <li>
+                Calculs IPv4 et traitement
+                des cas particuliers /31, /32 et /0.
+              </li>
+
+              <li>
+                Six vérifications arithmétiques
+                isolées du moteur IPv6 réussies.
+              </li>
+
+              <li>
+                Préfixes IPv6 /64, /73, /127,
+                /128 et /0 confirmés sur mobile.
+              </li>
+
+              <li>
+                Rejet des trois saisies IPv6
+                invalides testées.
+              </li>
+
+              <li>
+                Précision numérique jusqu'à 2^128.
+              </li>
+
+              <li>
+                Rapport combiné URL, IP,
+                sous-réseaux IPv4 et IPv6 validé.
+              </li>
+
+            </ul>
+
+          </div>
+
+          <p>
+            Validation fonctionnelle réalisée
+            le 25 décembre 2026 sur smartphone Android.
+            Les essais complémentaires de compatibilité
+            et de non-régression restent à effectuer.
+          </p>
 
           <div class="experiment-actions">
 
@@ -914,6 +1068,8 @@
 
       <div class="experiment-grid">
 
+        <!-- SYSTEM DIAGNOSTIC -->
+
         <article class="experiment-card">
 
           <h3>System Diagnostic</h3>
@@ -924,6 +1080,28 @@
             les capacités graphiques et
             les caractéristiques de votre connexion.
           </p>
+
+          <div class="experiment-details">
+
+            <h4>Principales fonctionnalités</h4>
+
+            <ul>
+
+              <li>Diagnostic de l'environnement informatique.</li>
+
+              <li>Informations matérielles et graphiques.</li>
+
+              <li>Mesures de latence HTTP et de débit.</li>
+
+              <li>Statistiques et graphiques adaptatifs.</li>
+
+              <li>Historique local des mesures.</li>
+
+              <li>Exportation d'un rapport technique.</li>
+
+            </ul>
+
+          </div>
 
           <div class="experiment-actions">
 
@@ -940,17 +1118,46 @@
 
         </article>
 
+        <!-- NETWORK INSPECTOR -->
+
         <article class="experiment-card">
 
           <h3>Network Inspector</h3>
 
-          <p>
-            Analysez les URL et les adresses IPv4/IPv6,
-            calculez les sous-réseaux CIDR,
-            les masques et les plages d'hôtes,
-            puis exportez les résultats
-            dans un rapport technique local.
+          <p class="experiment-version">
+            Version 0.3.0
           </p>
+
+          <p>
+            Analysez les adresses web et réseau,
+            calculez les sous-réseaux IPv4 et IPv6
+            et explorez la structure des adresses
+            sur 32 et 128 bits.
+          </p>
+
+          <div class="experiment-details">
+
+            <h4>Principales fonctionnalités</h4>
+
+            <ul>
+
+              <li>URL Inspector.</li>
+
+              <li>IP Inspector.</li>
+
+              <li>IPv4 Subnet Calculator.</li>
+
+              <li>IPv6 Subnet Calculator.</li>
+
+              <li>URL Encoder / Decoder.</li>
+
+              <li>Exportation du rapport combiné.</li>
+
+              <li>Analyse et calculs côté navigateur.</li>
+
+            </ul>
+
+          </div>
 
           <div class="experiment-actions">
 
