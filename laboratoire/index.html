@@ -8,7 +8,7 @@
 
   <title>Recherche &amp; Innovation — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Laboratoire indépendant de recherche informatique, d'intelligence artificielle, d'ingénierie logicielle et d'expérimentation technologique. Découvrez nos expérimentations, System Diagnostic et Network Inspector avec calcul IPv4 et IPv6.">
+  <meta name="description" content="Laboratoire indépendant de recherche informatique, d'intelligence artificielle et d'ingénierie logicielle. Découvrez nos expérimentations, System Diagnostic et Network Inspector v0.4.0 avec calcul et conversion IPv4 et IPv6.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -88,6 +88,7 @@
       color: var(--accent-blue);
       font-size: 1.8rem;
       line-height: 1.3;
+      overflow-wrap: anywhere;
     }
 
     .research-metric p {
@@ -186,6 +187,30 @@
       max-width: 100%;
       font-size: 0.86rem;
       white-space: normal;
+    }
+
+    /* VALIDATION EXPÉRIMENTALE */
+
+    .experiment-validation {
+      margin-bottom: 24px;
+      padding: 20px;
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 8px;
+      background: var(--bg-secondary);
+    }
+
+    .experiment-validation strong {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--accent-blue);
+      font-size: 1.5rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .experiment-validation p {
+      margin-bottom: 0;
+      font-size: 0.88rem;
+      line-height: 1.7;
     }
 
     /* MÉTHODOLOGIE */
@@ -365,9 +390,7 @@
 
     <!-- VISION -->
 
-    <section
-      class="philosophy-section"
-      id="vision">
+    <section class="philosophy-section" id="vision">
 
       <p class="eyebrow">NOTRE VISION</p>
 
@@ -395,9 +418,7 @@
 
     <!-- AXES DE RECHERCHE -->
 
-    <section
-      class="content-section"
-      id="axes-recherche">
+    <section class="content-section" id="axes-recherche">
 
       <div class="section-heading">
 
@@ -492,9 +513,7 @@
 
     <!-- ENVIRONNEMENTS EXPÉRIMENTAUX -->
 
-    <section
-      class="content-section"
-      id="experimentation">
+    <section class="content-section" id="experimentation">
 
       <div class="section-heading">
 
@@ -590,7 +609,7 @@
 
           <strong>IPv4 / IPv6</strong>
 
-          <p>Calculs réseau sur 32 et 128 bits</p>
+          <p>Calculs et conversions réseau</p>
 
         </div>
 
@@ -631,9 +650,7 @@
 
           <div class="experiment-actions">
 
-            <a
-              href="../diagnostic/"
-              class="primary-link">
+            <a href="../diagnostic/" class="primary-link">
 
               Accéder à l'outil
               <span aria-hidden="true">→</span>
@@ -842,15 +859,15 @@
           <h3>Network Inspector</h3>
 
           <p class="experiment-version">
-            Version 0.3.0
+            Version 0.4.0
           </p>
 
           <p>
-            Développement d'une boîte à outils web
-            d'analyse des URL, des adresses IP
-            et de calcul des sous-réseaux IPv4 et IPv6,
-            avec arithmétique BigInt pour préserver
-            la précision des calculs sur 128 bits.
+            Développement d'une suite d'outils web
+            d'analyse des URL et des adresses IP,
+            de calcul des sous-réseaux IPv4 et IPv6
+            et de conversion numérique bidirectionnelle
+            sur 32 et 128 bits.
           </p>
 
           <div class="experiment-details">
@@ -867,15 +884,33 @@
 
               <li>Calcul des blocs IPv6 de /0 à /128.</li>
 
-              <li>Représentations binaires et hexadécimales.</li>
-
               <li>Calcul exact des capacités IPv6 avec BigInt.</li>
+
+              <li>
+                Conversion bidirectionnelle
+                adresse IP, décimal, binaire et hexadécimal.
+              </li>
+
+              <li>Contrôle des limites numériques.</li>
 
               <li>Encodage et décodage de composants d'URL.</li>
 
               <li>Exportation d'un rapport technique combiné.</li>
 
             </ul>
+
+          </div>
+
+          <div class="experiment-validation">
+
+            <strong>61 / 61 vérifications réussies</strong>
+
+            <p>
+              Version 0.4.0 :
+              40 vérifications isolées
+              et 21 scénarios fonctionnels sur smartphone,
+              documentés le 26 décembre 2026.
+            </p>
 
           </div>
 
@@ -886,32 +921,33 @@
             <ul>
 
               <li>
-                Calculs IPv4 et traitement
-                des cas particuliers /31, /32 et /0.
+                Validation des quatre formats
+                de conversion pour IPv4 et IPv6.
               </li>
 
               <li>
-                Six vérifications arithmétiques
-                isolées du moteur IPv6 réussies.
+                Validation des valeurs maximales
+                2^32 - 1 et 2^128 - 1.
               </li>
 
               <li>
-                Préfixes IPv6 /64, /73, /127,
-                /128 et /0 confirmés sur mobile.
+                Rejet des dépassements numériques,
+                des nombres négatifs et des saisies
+                syntaxiquement invalides testées.
               </li>
 
               <li>
-                Rejet des trois saisies IPv6
-                invalides testées.
+                Rapport combiné des cinq modules
+                d'analyse, de calcul et de conversion.
               </li>
 
               <li>
-                Précision numérique jusqu'à 2^128.
+                Tests de non-régression
+                de l'encodage et du décodage.
               </li>
 
               <li>
-                Rapport combiné URL, IP,
-                sous-réseaux IPv4 et IPv6 validé.
+                Réinitialisation générale confirmée.
               </li>
 
             </ul>
@@ -920,9 +956,10 @@
 
           <p>
             Validation fonctionnelle réalisée
-            le 25 décembre 2026 sur smartphone Android.
-            Les essais complémentaires de compatibilité
-            et de non-régression restent à effectuer.
+            le 26 décembre 2026 sur smartphone Android.
+            Les résultats ne constituent pas
+            une validation exhaustive de la compatibilité
+            ou de la sécurité de l'application.
           </p>
 
           <div class="experiment-actions">
@@ -955,9 +992,7 @@
 
     <!-- MÉTHODOLOGIE -->
 
-    <section
-      class="content-section"
-      id="methodologie">
+    <section class="content-section" id="methodologie">
 
       <div class="section-heading">
 
@@ -1051,9 +1086,7 @@
 
     <!-- OUTILS DU LABORATOIRE -->
 
-    <section
-      class="content-section"
-      id="outils-recherche">
+    <section class="content-section" id="outils-recherche">
 
       <div class="section-heading">
 
@@ -1105,9 +1138,7 @@
 
           <div class="experiment-actions">
 
-            <a
-              href="../diagnostic/"
-              class="primary-link">
+            <a href="../diagnostic/" class="primary-link">
 
               Accéder au diagnostic
               <span aria-hidden="true">→</span>
@@ -1125,19 +1156,20 @@
           <h3>Network Inspector</h3>
 
           <p class="experiment-version">
-            Version 0.3.0
+            Version 0.4.0
           </p>
 
           <p>
             Analysez les adresses web et réseau,
-            calculez les sous-réseaux IPv4 et IPv6
-            et explorez la structure des adresses
-            sur 32 et 128 bits.
+            calculez les sous-réseaux IPv4 et IPv6,
+            et convertissez les adresses IP
+            entre représentations décimales,
+            binaires et hexadécimales.
           </p>
 
           <div class="experiment-details">
 
-            <h4>Principales fonctionnalités</h4>
+            <h4>Modules fonctionnels</h4>
 
             <ul>
 
@@ -1149,15 +1181,20 @@
 
               <li>IPv6 Subnet Calculator.</li>
 
+              <li>IP Address Converter.</li>
+
               <li>URL Encoder / Decoder.</li>
-
-              <li>Exportation du rapport combiné.</li>
-
-              <li>Analyse et calculs côté navigateur.</li>
 
             </ul>
 
           </div>
+
+          <p>
+            Les analyses, calculs et conversions
+            sont exécutés côté navigateur.
+            Les résultats peuvent être exportés
+            dans un rapport technique local.
+          </p>
 
           <div class="experiment-actions">
 
@@ -1222,9 +1259,7 @@
           technologique.
         </p>
 
-        <a
-          href="../projets/"
-          class="primary-link">
+        <a href="../projets/" class="primary-link">
 
           Découvrir les projets
           <span aria-hidden="true">→</span>
