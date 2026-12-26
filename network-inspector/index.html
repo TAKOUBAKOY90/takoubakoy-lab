@@ -8,7 +8,7 @@
 
   <title>Network Inspector — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Analysez les URL, les adresses IPv4 et IPv6, calculez les sous-réseaux CIDR et convertissez les adresses IP entre représentations décimales, binaires et hexadécimales.">
+  <meta name="description" content="Suite locale d'analyse réseau : URL, IPv4, IPv6, calcul et comparaison des blocs CIDR, conversion numérique et vérification d'appartenance aux sous-réseaux.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Network Inspector — TAKOUBAKOY LAB">
-  <meta property="og:description" content="Outil local d'analyse URL, IPv4, IPv6, de calcul des sous-réseaux CIDR et de conversion des adresses IP sur 32 et 128 bits.">
+  <meta property="og:description" content="Analyse URL et IP, calcul des sous-réseaux IPv4 et IPv6, conversion numérique et comparaison des blocs CIDR.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/network-inspector/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:locale" content="fr_FR">
@@ -33,8 +33,10 @@
     /* ========================================
        TAKOUBAKOY LAB
        NETWORK INSPECTOR
-       Interface 0.4.0
-       IP Address Converter
+       Interface 0.5.0
+
+       IP Membership Checker
+       CIDR Comparator
     ======================================== */
 
     .inspector-page [hidden] {
@@ -210,7 +212,8 @@
     .inspector-page textarea:focus-visible,
     .inspector-page select:focus-visible,
     .inspector-page button:focus-visible,
-    .inspector-page a:focus-visible {
+    .inspector-page a:focus-visible,
+    .inspector-page summary:focus-visible {
       outline: 2px solid var(--accent-blue);
       outline-offset: 4px;
     }
@@ -395,11 +398,6 @@
       cursor: pointer;
     }
 
-    .converter-examples summary:focus-visible {
-      outline: 2px solid var(--accent-blue);
-      outline-offset: 4px;
-    }
-
     .converter-examples ul {
       margin: 16px 0 0;
       padding-left: 18px;
@@ -432,6 +430,54 @@
       color: var(--accent-blue);
       font-size: clamp(1rem, 2.8vw, 1.25rem);
       font-weight: 700;
+    }
+
+    /* SUBNET ANALYZER */
+
+    .analyzer-input-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .analyzer-input-field {
+      display: grid;
+      gap: 10px;
+      min-width: 0;
+      align-content: start;
+    }
+
+    .analyzer-relation {
+      border-left: 3px solid var(--accent-blue);
+    }
+
+    .analyzer-relation dd {
+      color: var(--accent-blue);
+      font-size: 1.1rem;
+      line-height: 1.6;
+    }
+
+    .analyzer-number dd {
+      font-family: monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(0.9rem, 2.5vw, 1.2rem);
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+
+    .analyzer-example {
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-secondary, #0c1522);
+      color: var(--text-main);
+      font-family: monospace;
+      font-size: 0.85rem;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
 
     /* RAPPORT */
@@ -489,7 +535,8 @@
       }
 
       .inspector-result-grid,
-      .converter-options {
+      .converter-options,
+      .analyzer-input-grid {
         grid-template-columns: 1fr;
       }
 
@@ -542,7 +589,10 @@
 
   <!-- JAVASCRIPT -->
 
-  <script src="../assets/js/modules/network-inspector.js?v=0.4.0" defer></script>
+  <script src="../assets/js/modules/subnet-analyzer.js?v=1.0.0" defer></script>
+
+  <script src="../assets/js/modules/network-inspector.js?v=0.5.0" defer></script>
+
   <script src="../assets/js/main.js" defer></script>
 
 </head>
@@ -608,11 +658,13 @@
       <h1>Network <span>Inspector</span></h1>
 
       <p class="hero-description">
+
         Analysez les adresses web et IP,
-        calculez les sous-réseaux IPv4 et IPv6
-        et convertissez les adresses réseau
-        entre différentes représentations numériques,
+        calculez les sous-réseaux IPv4 et IPv6,
+        convertissez les représentations numériques
+        et comparez les blocs CIDR
         directement dans votre navigateur.
+
       </p>
 
       <nav
@@ -628,6 +680,10 @@
         <a href="#ipv6-subnet-calculator">Sous-réseaux IPv6</a>
 
         <a href="#ip-converter">Conversion IP</a>
+
+        <a href="#ip-membership">Appartenance CIDR</a>
+
+        <a href="#cidr-comparator">Comparaison CIDR</a>
 
         <a href="#url-codec">Encodage</a>
 
@@ -694,9 +750,7 @@
             aria-describedby="ni-url-help"
             required>
 
-          <p
-            class="inspector-help"
-            id="ni-url-help">
+          <p class="inspector-help" id="ni-url-help">
 
             Saisissez une adresse complète commençant
             par http:// ou https://.
@@ -847,9 +901,7 @@
             aria-describedby="ni-ip-help"
             required>
 
-          <p
-            id="ni-ip-help"
-            class="inspector-help">
+          <p id="ni-ip-help" class="inspector-help">
 
             Saisissez une adresse IP sans port,
             sans préfixe CIDR et sans identifiant de zone.
@@ -958,9 +1010,7 @@
             aria-describedby="ni-subnet-help"
             required>
 
-          <p
-            id="ni-subnet-help"
-            class="inspector-help">
+          <p id="ni-subnet-help" class="inspector-help">
 
             Saisissez une adresse IPv4 suivie
             d'un préfixe CIDR compris entre /0 et /32.
@@ -1126,12 +1176,8 @@
 
           </div>
 
-          <p
-            id="ni-subnet-note"
-            class="subnet-note">
-
+          <p id="ni-subnet-note" class="subnet-note">
             Non disponible
-
           </p>
 
         </div>
@@ -1221,8 +1267,6 @@
 
           <h3>Résultats du calcul IPv6</h3>
 
-          <!-- IDENTIFICATION -->
-
           <dl class="inspector-result-grid">
 
             <div class="inspector-result inspector-result-wide ipv6-address">
@@ -1255,8 +1299,6 @@
 
           </dl>
 
-          <!-- REPRÉSENTATIONS IPV6 -->
-
           <div class="subnet-group">
 
             <h4>Représentations de l'adresse</h4>
@@ -1288,8 +1330,6 @@
 
           </div>
 
-          <!-- LIMITES DU BLOC -->
-
           <div class="subnet-group">
 
             <h4>Limites du bloc IPv6</h4>
@@ -1314,8 +1354,6 @@
 
           </div>
 
-          <!-- CAPACITÉ EXACTE -->
-
           <div class="subnet-group">
 
             <h4>Capacité du bloc IPv6</h4>
@@ -1332,8 +1370,6 @@
             </dl>
 
           </div>
-
-          <!-- BINAIRE 128 BITS -->
 
           <div class="subnet-group">
 
@@ -1399,8 +1435,6 @@
           class="inspector-form"
           autocomplete="off">
 
-          <!-- OPTIONS DE CONVERSION -->
-
           <div class="converter-options">
 
             <div class="converter-option">
@@ -1409,9 +1443,7 @@
                 Famille d'adresses
               </label>
 
-              <select
-                id="ni-converter-family"
-                required>
+              <select id="ni-converter-family" required>
 
                 <option value="ipv4" selected>
                   IPv4 — 32 bits
@@ -1431,9 +1463,7 @@
                 Format d'entrée
               </label>
 
-              <select
-                id="ni-converter-format"
-                required>
+              <select id="ni-converter-format" required>
 
                 <option value="address" selected>
                   Adresse IP
@@ -1456,8 +1486,6 @@
             </div>
 
           </div>
-
-          <!-- SAISIE -->
 
           <label for="ni-converter-input">
             Valeur à convertir
@@ -1484,8 +1512,6 @@
             et ne pas contenir de séparateurs.
 
           </p>
-
-          <!-- EXEMPLES -->
 
           <details class="converter-examples">
 
@@ -1570,16 +1596,12 @@
 
         </p>
 
-        <!-- RÉSULTATS DE CONVERSION -->
-
         <div
           id="ni-converter-results"
           class="inspector-results"
           hidden>
 
           <h3>Résultats de la conversion</h3>
-
-          <!-- IDENTIFICATION -->
 
           <dl class="inspector-result-grid">
 
@@ -1613,8 +1635,6 @@
 
           </dl>
 
-          <!-- REPRÉSENTATIONS NUMÉRIQUES -->
-
           <div class="subnet-group">
 
             <h4>Représentations numériques</h4>
@@ -1646,8 +1666,6 @@
 
           </div>
 
-          <!-- REPRÉSENTATIONS IPV6 -->
-
           <div class="subnet-group">
 
             <h4>Notations IPv6</h4>
@@ -1674,9 +1692,8 @@
 
           <p class="subnet-note">
 
-            Les conversions numériques utilisent
-            des entiers exacts et respectent les limites
-            des espaces d'adressage IPv4 et IPv6.
+            Les conversions numériques utilisent des entiers
+            exacts et respectent les limites IPv4 et IPv6.
 
             Une conversion change la représentation
             d'une adresse, mais ne transforme pas
@@ -1689,7 +1706,499 @@
 
             Vous pouvez sélectionner et copier une valeur
             obtenue, puis la réutiliser dans le convertisseur
-            en choisissant le format d'entrée correspondant.
+            avec le format d'entrée correspondant.
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- IP MEMBERSHIP CHECKER -->
+
+    <section
+      class="inspector-section"
+      id="ip-membership">
+
+      <div class="section-heading">
+
+        <h2>IP Membership Checker</h2>
+
+        <p>
+          Vérifiez si une adresse IPv4 ou IPv6 appartient
+          à un bloc CIDR et déterminez sa position
+          numérique dans ce bloc.
+        </p>
+
+      </div>
+
+      <div class="inspector-panel">
+
+        <form
+          id="ni-membership-form"
+          class="inspector-form"
+          autocomplete="off">
+
+          <div class="analyzer-input-grid">
+
+            <div class="analyzer-input-field">
+
+              <label for="ni-membership-address-input">
+                Adresse IP à vérifier
+              </label>
+
+              <input
+                type="text"
+                id="ni-membership-address-input"
+                placeholder="192.168.1.130"
+                maxlength="4096"
+                autocapitalize="none"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="ni-membership-help"
+                required>
+
+            </div>
+
+            <div class="analyzer-input-field">
+
+              <label for="ni-membership-cidr-input">
+                Bloc CIDR
+              </label>
+
+              <input
+                type="text"
+                id="ni-membership-cidr-input"
+                placeholder="192.168.1.128/26"
+                maxlength="4096"
+                autocapitalize="none"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="ni-membership-help"
+                required>
+
+            </div>
+
+          </div>
+
+          <p
+            id="ni-membership-help"
+            class="inspector-help">
+
+            L'adresse et le bloc doivent appartenir
+            à la même famille IP.
+            Les préfixes pris en charge sont /0 à /32
+            pour IPv4 et /0 à /128 pour IPv6.
+
+          </p>
+
+          <details class="converter-examples">
+
+            <summary>Exemples d'appartenance CIDR</summary>
+
+            <pre class="analyzer-example">IPv4
+
+Adresse : 192.168.1.130
+Bloc : 192.168.1.128/26
+
+Résultat : adresse incluse</pre>
+
+            <pre class="analyzer-example">IPv6
+
+Adresse : 2001:db8::42
+Bloc : 2001:db8::/64
+
+Résultat : adresse incluse</pre>
+
+          </details>
+
+          <div class="inspector-actions">
+
+            <button type="submit" class="primary-link">
+
+              Vérifier l'appartenance
+              <span aria-hidden="true">→</span>
+
+            </button>
+
+          </div>
+
+        </form>
+
+        <p
+          id="ni-membership-status"
+          class="inspector-status"
+          role="status">
+
+          En attente d'une adresse IP et d'un bloc CIDR.
+
+        </p>
+
+        <div
+          id="ni-membership-results"
+          class="inspector-results"
+          hidden>
+
+          <h3>Résultats de l'appartenance</h3>
+
+          <dl class="inspector-result-grid">
+
+            <div class="inspector-result inspector-result-wide analyzer-relation">
+
+              <dt>Appartenance au bloc CIDR</dt>
+              <dd id="ni-membership-member">Non disponible</dd>
+
+            </div>
+
+            <div class="inspector-result">
+
+              <dt>Version IP</dt>
+              <dd id="ni-membership-version">Non disponible</dd>
+
+            </div>
+
+            <div class="inspector-result converter-value">
+
+              <dt>Adresse analysée</dt>
+              <dd id="ni-membership-address">Non disponible</dd>
+
+            </div>
+
+            <div class="inspector-result inspector-result-wide inspector-result-highlight converter-value">
+
+              <dt>Bloc CIDR normalisé</dt>
+              <dd id="ni-membership-network">Non disponible</dd>
+
+            </div>
+
+          </dl>
+
+          <div class="subnet-group">
+
+            <h4>Limites du bloc</h4>
+
+            <dl class="inspector-result-grid">
+
+              <div class="inspector-result inspector-result-wide converter-value">
+
+                <dt>Première adresse</dt>
+                <dd id="ni-membership-first">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide converter-value">
+
+                <dt>Dernière adresse</dt>
+                <dd id="ni-membership-last">Non disponible</dd>
+
+              </div>
+
+            </dl>
+
+          </div>
+
+          <div class="subnet-group">
+
+            <h4>Position et capacité</h4>
+
+            <dl class="inspector-result-grid">
+
+              <div class="inspector-result inspector-result-wide">
+
+                <dt>Position de l'adresse</dt>
+                <dd id="ni-membership-position">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide analyzer-number">
+
+                <dt>Décalage depuis le début du bloc</dt>
+                <dd id="ni-membership-offset">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide inspector-result-highlight analyzer-number">
+
+                <dt>Nombre total d'adresses du bloc</dt>
+                <dd id="ni-membership-total">Non disponible</dd>
+
+              </div>
+
+            </dl>
+
+          </div>
+
+          <p class="subnet-note">
+
+            L'appartenance représente une relation
+            mathématique entre l'adresse et le bloc CIDR.
+
+            Une adresse incluse dans un bloc
+            n'est pas nécessairement attribuable
+            à un hôte ni accessible sur un réseau réel.
+
+            Le décalage est calculé à partir
+            de la première adresse du bloc,
+            dont le décalage est égal à zéro.
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- CIDR COMPARATOR -->
+
+    <section
+      class="inspector-section"
+      id="cidr-comparator">
+
+      <div class="section-heading">
+
+        <h2>CIDR Comparator</h2>
+
+        <p>
+          Comparez deux blocs IPv4 ou IPv6,
+          identifiez leur relation
+          et calculez leur éventuelle intersection.
+        </p>
+
+      </div>
+
+      <div class="inspector-panel">
+
+        <form
+          id="ni-comparison-form"
+          class="inspector-form"
+          autocomplete="off">
+
+          <div class="analyzer-input-grid">
+
+            <div class="analyzer-input-field">
+
+              <label for="ni-comparison-a-input">
+                Bloc CIDR A
+              </label>
+
+              <input
+                type="text"
+                id="ni-comparison-a-input"
+                placeholder="192.168.1.0/24"
+                maxlength="4096"
+                autocapitalize="none"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="ni-comparison-help"
+                required>
+
+            </div>
+
+            <div class="analyzer-input-field">
+
+              <label for="ni-comparison-b-input">
+                Bloc CIDR B
+              </label>
+
+              <input
+                type="text"
+                id="ni-comparison-b-input"
+                placeholder="192.168.1.128/25"
+                maxlength="4096"
+                autocapitalize="none"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="ni-comparison-help"
+                required>
+
+            </div>
+
+          </div>
+
+          <p
+            id="ni-comparison-help"
+            class="inspector-help">
+
+            Saisissez deux blocs CIDR de même famille IP.
+            Le moteur normalise les préfixes avant
+            de déterminer leur inclusion
+            ou leur absence de chevauchement.
+
+          </p>
+
+          <details class="converter-examples">
+
+            <summary>Exemples de comparaison CIDR</summary>
+
+            <pre class="analyzer-example">Inclusion IPv4
+
+A : 192.168.1.0/24
+B : 192.168.1.128/25
+
+Résultat : A contient B</pre>
+
+            <pre class="analyzer-example">Blocs disjoints
+
+A : 192.168.1.0/25
+B : 192.168.1.128/25
+
+Résultat : aucune intersection</pre>
+
+            <pre class="analyzer-example">Inclusion IPv6
+
+A : 2001:db8::/32
+B : 2001:db8:abcd::/48
+
+Résultat : A contient B</pre>
+
+          </details>
+
+          <div class="inspector-actions">
+
+            <button type="submit" class="primary-link">
+
+              Comparer les blocs CIDR
+              <span aria-hidden="true">→</span>
+
+            </button>
+
+          </div>
+
+        </form>
+
+        <p
+          id="ni-comparison-status"
+          class="inspector-status"
+          role="status">
+
+          En attente de deux blocs CIDR à comparer.
+
+        </p>
+
+        <div
+          id="ni-comparison-results"
+          class="inspector-results"
+          hidden>
+
+          <h3>Résultats de la comparaison</h3>
+
+          <dl class="inspector-result-grid">
+
+            <div class="inspector-result inspector-result-wide analyzer-relation">
+
+              <dt>Relation entre les blocs</dt>
+              <dd id="ni-comparison-relation">Non disponible</dd>
+
+            </div>
+
+            <div class="inspector-result inspector-result-highlight">
+
+              <dt>Chevauchement</dt>
+              <dd id="ni-comparison-overlap">Non disponible</dd>
+
+            </div>
+
+            <div class="inspector-result">
+
+              <dt>Version IP</dt>
+              <dd id="ni-comparison-version">Non disponible</dd>
+
+            </div>
+
+          </dl>
+
+          <div class="subnet-group">
+
+            <h4>Blocs normalisés</h4>
+
+            <dl class="inspector-result-grid">
+
+              <div class="inspector-result inspector-result-wide converter-value">
+
+                <dt>Bloc A</dt>
+                <dd id="ni-comparison-network-a">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide analyzer-number">
+
+                <dt>Nombre d'adresses du bloc A</dt>
+                <dd id="ni-comparison-total-a">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide converter-value">
+
+                <dt>Bloc B</dt>
+                <dd id="ni-comparison-network-b">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide analyzer-number">
+
+                <dt>Nombre d'adresses du bloc B</dt>
+                <dd id="ni-comparison-total-b">Non disponible</dd>
+
+              </div>
+
+            </dl>
+
+          </div>
+
+          <div class="subnet-group">
+
+            <h4>Intersection des blocs</h4>
+
+            <dl class="inspector-result-grid">
+
+              <div class="inspector-result inspector-result-wide inspector-result-highlight converter-value">
+
+                <dt>Intersection CIDR</dt>
+                <dd id="ni-comparison-intersection">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide converter-value">
+
+                <dt>Première adresse commune</dt>
+                <dd id="ni-comparison-first">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide converter-value">
+
+                <dt>Dernière adresse commune</dt>
+                <dd id="ni-comparison-last">Non disponible</dd>
+
+              </div>
+
+              <div class="inspector-result inspector-result-wide inspector-result-highlight analyzer-number">
+
+                <dt>Nombre exact d'adresses communes</dt>
+                <dd id="ni-comparison-common-count">Non disponible</dd>
+
+              </div>
+
+            </dl>
+
+          </div>
+
+          <p class="subnet-note">
+
+            Deux blocs CIDR alignés de même famille IP
+            peuvent être disjoints, identiques
+            ou inclus l'un dans l'autre.
+
+            En cas de chevauchement,
+            l'intersection correspond
+            au bloc le plus spécifique.
+
+            Les capacités affichées représentent
+            des nombres d'adresses mathématiques
+            et non des machines détectées sur un réseau.
 
           </p>
 
@@ -1737,9 +2246,7 @@
             aria-describedby="ni-codec-help"
             required></textarea>
 
-          <p
-            id="ni-codec-help"
-            class="inspector-help">
+          <p id="ni-codec-help" class="inspector-help">
 
             L'encodage concerne un composant d'URL.
             Il ne préserve pas la structure
@@ -1800,10 +2307,10 @@
         <h2>Rapport technique</h2>
 
         <p>
-          Exportez les analyses URL, IP,
-          les calculs de sous-réseaux IPv4 et IPv6
-          ainsi que les conversions d'adresses IP
-          dans un fichier texte généré localement.
+          Exportez les analyses URL et IP,
+          les calculs et conversions d'adresses,
+          ainsi que les résultats d'appartenance
+          et de comparaison CIDR.
         </p>
 
       </div>
@@ -1812,8 +2319,8 @@
 
         <p>
           Le rapport contient les informations principales
-          des analyses, des calculs et des conversions
-          d'adresses IP réalisés.
+          des sept modules d'analyse,
+          de calcul et de conversion.
         </p>
 
         <p>
@@ -1824,8 +2331,10 @@
 
         <p class="inspector-help">
 
-          Effectuez au moins une analyse URL ou IP,
-          un calcul de sous-réseau ou une conversion IP
+          Effectuez au moins une analyse,
+          un calcul, une conversion IP,
+          une vérification d'appartenance
+          ou une comparaison CIDR
           pour activer le téléchargement.
 
         </p>
@@ -1858,7 +2367,7 @@
 
           Le fichier peut contenir des noms d'hôtes,
           des adresses IP, leurs représentations numériques
-          et des informations de sous-réseau.
+          et des informations relatives aux sous-réseaux.
           Vérifiez son contenu avant de le partager.
 
         </p>
@@ -1939,6 +2448,22 @@
           de traduction entre les protocoles IPv4 et IPv6.
           Elle permet uniquement de représenter
           une même adresse sous différentes formes.
+        </p>
+
+        <p>
+          IP Membership Checker détermine
+          l'appartenance mathématique
+          d'une adresse à un bloc CIDR.
+          Une appartenance positive ne garantit pas
+          que l'adresse est utilisable ou joignable.
+        </p>
+
+        <p>
+          CIDR Comparator compare les limites
+          normalisées de deux blocs
+          appartenant à la même famille IP.
+          Il ne découvre pas les réseaux
+          ni les équipements réellement connectés.
         </p>
 
         <p>
