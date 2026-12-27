@@ -8,7 +8,7 @@
 
   <title>Recherche &amp; Innovation — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Laboratoire indépendant de recherche informatique, d'intelligence artificielle et d'ingénierie logicielle. Découvrez nos expérimentations, System Diagnostic et Network Inspector v0.4.0 avec calcul et conversion IPv4 et IPv6.">
+  <meta name="description" content="Laboratoire indépendant de recherche informatique, d'intelligence artificielle et d'ingénierie logicielle. Découvrez System Diagnostic et Network Inspector v0.5.0 avec calcul, conversion, appartenance et comparaison de blocs CIDR IPv4 et IPv6.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -205,6 +205,7 @@
       color: var(--accent-blue);
       font-size: 1.5rem;
       font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
     }
 
     .experiment-validation p {
@@ -590,27 +591,18 @@
       <div class="research-summary">
 
         <div class="research-metric">
-
           <strong>6</strong>
-
           <p>Expérimentations documentées</p>
-
         </div>
 
         <div class="research-metric">
-
           <strong>2</strong>
-
           <p>Outils numériques accessibles</p>
-
         </div>
 
         <div class="research-metric">
-
           <strong>IPv4 / IPv6</strong>
-
-          <p>Calculs et conversions réseau</p>
-
+          <p>Calculs, conversions et analyse CIDR</p>
         </div>
 
       </div>
@@ -859,15 +851,16 @@
           <h3>Network Inspector</h3>
 
           <p class="experiment-version">
-            Version 0.4.0
+            Version 0.5.0 — Subnet Analyzer 1.0.0
           </p>
 
           <p>
             Développement d'une suite d'outils web
             d'analyse des URL et des adresses IP,
-            de calcul des sous-réseaux IPv4 et IPv6
-            et de conversion numérique bidirectionnelle
-            sur 32 et 128 bits.
+            de calcul des sous-réseaux,
+            de conversion numérique bidirectionnelle
+            et d'analyse des relations entre blocs
+            CIDR IPv4 et IPv6.
           </p>
 
           <div class="experiment-details">
@@ -884,14 +877,33 @@
 
               <li>Calcul des blocs IPv6 de /0 à /128.</li>
 
-              <li>Calcul exact des capacités IPv6 avec BigInt.</li>
+              <li>Arithmétique exacte sur 32 et 128 bits.</li>
 
               <li>
-                Conversion bidirectionnelle
+                Conversion bidirectionnelle entre
                 adresse IP, décimal, binaire et hexadécimal.
               </li>
 
-              <li>Contrôle des limites numériques.</li>
+              <li>
+                Vérification d'appartenance
+                à un bloc CIDR.
+              </li>
+
+              <li>
+                Calcul de la position et du décalage
+                numérique d'une adresse.
+              </li>
+
+              <li>
+                Comparaison de blocs CIDR IPv4 et IPv6.
+              </li>
+
+              <li>
+                Détection des inclusions,
+                des blocs identiques et des blocs disjoints.
+              </li>
+
+              <li>Calcul des intersections et capacités exactes.</li>
 
               <li>Encodage et décodage de composants d'URL.</li>
 
@@ -903,13 +915,13 @@
 
           <div class="experiment-validation">
 
-            <strong>61 / 61 vérifications réussies</strong>
+            <strong>56 / 56 vérifications réussies</strong>
 
             <p>
-              Version 0.4.0 :
-              40 vérifications isolées
-              et 21 scénarios fonctionnels sur smartphone,
-              documentés le 26 décembre 2026.
+              Version 0.5.0 :
+              34 vérifications isolées du moteur
+              et 22 scénarios fonctionnels sur smartphone,
+              documentés le 27 décembre 2026.
             </p>
 
           </div>
@@ -921,24 +933,39 @@
             <ul>
 
               <li>
-                Validation des quatre formats
-                de conversion pour IPv4 et IPv6.
+                Validation des calculs isolés
+                du moteur Subnet Analyzer.
               </li>
 
               <li>
-                Validation des valeurs maximales
-                2^32 - 1 et 2^128 - 1.
+                Huit scénarios mobiles
+                pour IP Membership Checker.
               </li>
 
               <li>
-                Rejet des dépassements numériques,
-                des nombres négatifs et des saisies
-                syntaxiquement invalides testées.
+                Neuf scénarios mobiles
+                pour CIDR Comparator.
               </li>
 
               <li>
-                Rapport combiné des cinq modules
-                d'analyse, de calcul et de conversion.
+                Calcul exact des capacités maximales
+                de l'espace IPv6.
+              </li>
+
+              <li>
+                Normalisation et comparaison
+                des blocs CIDR.
+              </li>
+
+              <li>
+                Rejet des incompatibilités IPv4/IPv6
+                et des préfixes hors limites.
+              </li>
+
+              <li>
+                Rapport combiné regroupant
+                sept catégories d'analyse
+                dans huit sections.
               </li>
 
               <li>
@@ -955,9 +982,10 @@
           </div>
 
           <p>
-            Validation fonctionnelle réalisée
-            le 26 décembre 2026 sur smartphone Android.
-            Les résultats ne constituent pas
+            Dernière validation fonctionnelle :
+            27 décembre 2026 sur smartphone Android.
+            Les résultats concernent les scénarios
+            documentés et ne constituent pas
             une validation exhaustive de la compatibilité
             ou de la sécurité de l'application.
           </p>
@@ -1156,20 +1184,20 @@
           <h3>Network Inspector</h3>
 
           <p class="experiment-version">
-            Version 0.4.0
+            Version 0.5.0
           </p>
 
           <p>
             Analysez les adresses web et réseau,
             calculez les sous-réseaux IPv4 et IPv6,
-            et convertissez les adresses IP
-            entre représentations décimales,
-            binaires et hexadécimales.
+            convertissez les représentations numériques,
+            vérifiez l'appartenance des adresses
+            et comparez les blocs CIDR.
           </p>
 
           <div class="experiment-details">
 
-            <h4>Modules fonctionnels</h4>
+            <h4>Huit modules fonctionnels</h4>
 
             <ul>
 
@@ -1183,6 +1211,10 @@
 
               <li>IP Address Converter.</li>
 
+              <li>IP Membership Checker.</li>
+
+              <li>CIDR Comparator.</li>
+
               <li>URL Encoder / Decoder.</li>
 
             </ul>
@@ -1190,9 +1222,11 @@
           </div>
 
           <p>
-            Les analyses, calculs et conversions
-            sont exécutés côté navigateur.
-            Les résultats peuvent être exportés
+            Les analyses, calculs, conversions
+            et comparaisons sont exécutés
+            côté navigateur.
+            Sept catégories de résultats
+            peuvent être exportées
             dans un rapport technique local.
           </p>
 
