@@ -8,7 +8,7 @@
 
   <title>Expérimentation 06 — Network Inspector | TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Documentation technique de Network Inspector v0.4.0 : analyse URL et IP, calcul des sous-réseaux IPv4 et IPv6, conversion numérique bidirectionnelle et validation expérimentale.">
+  <meta name="description" content="Documentation technique de Network Inspector v0.5.0 : analyse URL et IP, calcul des sous-réseaux IPv4 et IPv6, conversion numérique, appartenance et comparaison de blocs CIDR.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="article">
   <meta property="og:title" content="Expérimentation 06 — Network Inspector">
-  <meta property="og:description" content="Conception et validation d'une suite locale d'analyse réseau, de calcul CIDR et de conversion d'adresses IPv4 et IPv6.">
+  <meta property="og:description" content="Conception et validation d'une suite locale d'analyse réseau, de calcul CIDR, de conversion numérique et de comparaison des blocs IPv4 et IPv6.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/experimentations/network-inspector.html">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:locale" content="fr_FR">
@@ -119,6 +119,11 @@
       font-variant-numeric: tabular-nums;
     }
 
+    .experiment-page .primary-link {
+      max-width: 100%;
+      white-space: normal;
+    }
+
     @media (max-width: 600px) {
 
       .experiment-summary {
@@ -202,50 +207,46 @@
 
       <p class="hero-description">
         Développement d'une suite d'outils web
-        consacrée à l'analyse des URL,
-        à l'identification des adresses IP,
-        au calcul des sous-réseaux
-        et à la conversion numérique
-        des adresses IPv4 et IPv6.
+        consacrée à l'analyse des URL et des adresses IP,
+        au calcul des sous-réseaux, aux conversions
+        numériques et à l'analyse des relations
+        entre blocs CIDR IPv4 et IPv6.
       </p>
 
       <p>
-        Version du module : 0.4.0<br>
-        Dernière validation expérimentale : 26 décembre 2026.<br>
-        Documentation actualisée le 26 décembre 2026.
+        Version du module : 0.5.0<br>
+        Moteur Subnet Analyzer : 1.0.0<br>
+        Dernière validation expérimentale : 27 décembre 2026.<br>
+        Documentation actualisée le 27 décembre 2026.
       </p>
 
       <div class="experiment-summary">
 
         <div class="experiment-metric">
           <p>Version actuelle</p>
-          <strong>0.4.0</strong>
+          <strong>0.5.0</strong>
         </div>
 
         <div class="experiment-metric">
           <p>Modules fonctionnels</p>
-          <strong>6</strong>
+          <strong>8</strong>
         </div>
 
         <div class="experiment-metric">
-          <p>Précision des conversions IPv6</p>
-          <strong>128 bits</strong>
+          <p>Adressage pris en charge</p>
+          <strong>32 et 128 bits</strong>
         </div>
 
         <div class="experiment-metric">
-          <p>Vérifications de la version 0.4.0</p>
-          <strong>61 / 61 réussies</strong>
+          <p>Vérifications de la version 0.5.0</p>
+          <strong>56 / 56 réussies</strong>
         </div>
 
       </div>
 
-      <a
-        href="../../network-inspector/"
-        class="primary-link">
-
+      <a href="../../network-inspector/" class="primary-link">
         Ouvrir Network Inspector
         <span aria-hidden="true">→</span>
-
       </a>
 
     </section>
@@ -255,17 +256,14 @@
     <section class="content-section" id="objectif">
 
       <div class="section-heading">
-
         <p class="eyebrow">OBJECTIF</p>
-
         <h2>1. Objectif de l'expérimentation</h2>
-
       </div>
 
       <p>
         Cette expérimentation vise à concevoir
-        une suite d'outils d'analyse réseau
-        accessible directement depuis un navigateur,
+        une suite d'outils d'analyse réseau accessible
+        directement depuis un navigateur,
         sans infrastructure applicative supplémentaire.
       </p>
 
@@ -277,25 +275,19 @@
       <ul>
 
         <li>Analyser les URL HTTP et HTTPS.</li>
-
         <li>Identifier les protocoles, noms d'hôtes et ports.</li>
-
         <li>Décomposer les chemins et paramètres d'URL.</li>
-
         <li>Reconnaître et normaliser les adresses IPv4 et IPv6.</li>
-
         <li>Calculer les caractéristiques des sous-réseaux IPv4.</li>
-
         <li>Calculer les limites et capacités des blocs IPv6.</li>
-
         <li>Convertir les adresses IP en représentations numériques.</li>
-
         <li>Reconstruire les adresses IP à partir de valeurs numériques.</li>
-
         <li>Préserver la précision des entiers sur 128 bits.</li>
-
+        <li>Vérifier l'appartenance d'une adresse à un bloc CIDR.</li>
+        <li>Calculer la position numérique d'une adresse dans un bloc.</li>
+        <li>Comparer deux blocs CIDR de même famille IP.</li>
+        <li>Déterminer les inclusions et intersections de blocs.</li>
         <li>Encoder et décoder des composants d'URL.</li>
-
         <li>Générer un rapport technique local.</li>
 
       </ul>
@@ -307,39 +299,26 @@
     <section class="content-section" id="environnement">
 
       <div class="section-heading">
-
         <p class="eyebrow">ENVIRONNEMENT</p>
-
         <h2>2. Configuration technique</h2>
-
       </div>
 
       <ul>
 
         <li>Interface : HTML5 et CSS.</li>
-
         <li>Logique applicative : JavaScript natif.</li>
-
         <li>Analyse des URL : URL API et URLSearchParams.</li>
-
         <li>Calcul IPv4 : arithmétique numérique sur 32 bits.</li>
-
         <li>Calcul IPv6 : arithmétique entière BigInt.</li>
-
         <li>Conversions numériques : BigInt et conversion de bases.</li>
-
+        <li>Analyse CIDR : moteur Subnet Analyzer 1.0.0.</li>
+        <li>Appartenance et comparaison : BigInt pour IPv4 et IPv6.</li>
         <li>Encodage : encodeURIComponent.</li>
-
         <li>Décodage : decodeURIComponent.</li>
-
         <li>Exportation : Blob et URL.createObjectURL.</li>
-
         <li>Design : système visuel TAKOUBAKOY LAB.</li>
-
         <li>Hébergement : GitHub Pages.</li>
-
-        <li>Tests arithmétiques v0.4.0 : Node.js.</li>
-
+        <li>Vérifications isolées : Node.js.</li>
         <li>Validation fonctionnelle : Android et Samsung Internet.</li>
 
       </ul>
@@ -349,13 +328,9 @@
       <ul>
 
         <li>Appareil : Samsung Galaxy S22 Ultra.</li>
-
         <li>Système : Android.</li>
-
         <li>Processeurs logiques exposés : 8.</li>
-
         <li>Mémoire exposée par le navigateur : 8 Go, estimation.</li>
-
         <li>Environnement graphique : Samsung Xclipse 920.</li>
 
       </ul>
@@ -380,14 +355,11 @@
     <section class="content-section" id="architecture">
 
       <div class="section-heading">
-
         <p class="eyebrow">ARCHITECTURE</p>
-
         <h2>3. Architecture applicative</h2>
-
       </div>
 
-      <pre><code>NETWORK INSPECTOR 0.4.0
+      <pre><code>NETWORK INSPECTOR 0.5.0
     |
     +-- Interface utilisateur
     |     network-inspector/index.html
@@ -398,57 +370,89 @@
     +-- Navigation générale
     |     assets/js/main.js
     |
-    +-- Moteur JavaScript
-          network-inspector.js
+    +-- Contrôleur applicatif
+    |     assets/js/modules/network-inspector.js
+    |     |
+    |     +-- URL Inspector
+    |     +-- IP Inspector
+    |     +-- IPv4 Subnet Calculator
+    |     +-- IPv6 Subnet Calculator
+    |     +-- IP Address Converter
+    |     +-- IP Membership Checker
+    |     +-- CIDR Comparator
+    |     +-- URL Encoder / Decoder
+    |     +-- Exportation TXT
+    |     +-- Réinitialisation générale
+    |
+    +-- Moteur Subnet Analyzer 1.0.0
+          assets/js/modules/subnet-analyzer.js
           |
-          +-- URL Inspector
-          |
-          +-- IP Inspector
-          |
-          +-- IPv4 Subnet Calculator
-          |     CIDR /0 à /32
-          |     Masques et broadcast
-          |     Plages et capacités
-          |
-          +-- IPv6 Subnet Calculator
-          |     CIDR /0 à /128
-          |     BigInt
-          |     Limites et capacités
-          |
-          +-- IP Address Converter
-          |     Adresse IP
-          |     Décimal
-          |     Binaire
-          |     Hexadécimal
-          |
-          +-- URL Encoder / Decoder
-          |
-          +-- Exportation TXT
-          |
-          +-- Réinitialisation générale</code></pre>
+          +-- Validation IPv4 et IPv6
+          +-- Normalisation CIDR
+          +-- Arithmétique BigInt
+          +-- Analyse d'appartenance
+          +-- Comparaison de blocs
+          +-- Calcul des intersections</code></pre>
 
       <p>
-        Les six modules fonctionnels partagent
+        Les huit modules fonctionnels partagent
         une interface unique.
-        Les cinq modules d'analyse, de calcul
-        et de conversion IP peuvent alimenter
-        le rapport technique combiné.
+        Sept catégories d'analyse, de calcul,
+        de conversion ou de comparaison peuvent
+        alimenter le rapport technique combiné.
       </p>
 
       <p>
         Le module d'encodage URL fonctionne indépendamment.
-        Ses résultats ne sont pas inclus dans le rapport.
+        Ses résultats sont exclus du fichier exporté.
       </p>
+
+      <h3>3.1 — Séparation du moteur Subnet Analyzer</h3>
 
       <p>
-        La référence JavaScript est versionnée
-        afin de limiter les problèmes de cache.
+        La version 0.5.0 introduit un moteur JavaScript
+        dédié à l'analyse des relations CIDR.
+        Cette séparation facilite les vérifications isolées
+        et limite le couplage entre l'interface
+        et les fonctions de calcul.
       </p>
 
+      <pre><code>window.TAKOUBAKOY_SUBNET_ANALYZER
+
+Interface exposée :
+
+version
+
+analyzeMembership(addressInput, cidrInput)
+
+compareSubnets(firstInput, secondInput)</code></pre>
+
+      <p>
+        Le moteur expose une interface figée
+        avec Object.freeze.
+        Les fonctions de calcul retournent des résultats
+        structurés, utilisés par le contrôleur
+        pour l'affichage et l'exportation.
+      </p>
+
+      <h3>3.2 — Chargement des modules</h3>
+
       <pre><code>&lt;script
-  src="../assets/js/modules/network-inspector.js?v=0.4.0"
+  src="../assets/js/modules/subnet-analyzer.js?v=1.0.0"
+  defer&gt;
+&lt;/script&gt;
+
+&lt;script
+  src="../assets/js/modules/network-inspector.js?v=0.5.0"
   defer&gt;
 &lt;/script&gt;</code></pre>
+
+      <p>
+        Le moteur Subnet Analyzer est chargé
+        avant le contrôleur principal.
+        Les références versionnées limitent
+        les problèmes liés au cache du navigateur.
+      </p>
 
     </section>
 
@@ -457,28 +461,21 @@
     <section class="content-section" id="analyse-url">
 
       <div class="section-heading">
-
         <p class="eyebrow">ANALYSE URL</p>
-
         <h2>4. URL Inspector</h2>
-
       </div>
 
       <p>
-        Le module interprète les adresses
-        utilisant les protocoles HTTP et HTTPS.
-        Il identifie leurs composants
-        à partir des fonctionnalités du navigateur.
+        Le module interprète les adresses HTTP et HTTPS
+        et identifie leurs composants à partir
+        des fonctionnalités du navigateur.
       </p>
 
       <pre><code>https://example.com:8443/recherche?q=linux&amp;lang=fr#resultats
 
 Protocole : HTTPS
-
 Nom d'hôte : example.com
-
 Port : 8443
-
 Chemin : /recherche
 
 Paramètres :
@@ -509,11 +506,8 @@ Fragment : Présent</code></pre>
     <section class="content-section" id="analyse-ip">
 
       <div class="section-heading">
-
         <p class="eyebrow">ANALYSE IP</p>
-
         <h2>5. IP Inspector</h2>
-
       </div>
 
       <h3>5.1 — IPv4</h3>
@@ -550,21 +544,13 @@ Adresse normalisée :
       <ul>
 
         <li>Adresses privées IPv4.</li>
-
         <li>Boucles locales.</li>
-
         <li>Adresses de liaison locale.</li>
-
         <li>Adresses locales uniques IPv6.</li>
-
         <li>Adresses multicast.</li>
-
         <li>Adresses réservées à la documentation.</li>
-
         <li>Espace d'adressage partagé IPv4.</li>
-
         <li>Adresse de diffusion limitée IPv4.</li>
-
         <li>Adresses non spécifiées.</li>
 
       </ul>
@@ -583,18 +569,15 @@ Adresse normalisée :
     <section class="content-section" id="calcul-ipv4">
 
       <div class="section-heading">
-
         <p class="eyebrow">SOUS-RÉSEAUX IPV4</p>
-
         <h2>6. IPv4 Subnet Calculator</h2>
-
       </div>
 
       <p>
         Introduit dans la version 0.2.0,
         ce calculateur détermine les caractéristiques
-        d'un sous-réseau IPv4 à partir
-        d'une adresse accompagnée de son préfixe CIDR.
+        d'un sous-réseau IPv4 à partir d'une adresse
+        accompagnée de son préfixe CIDR.
       </p>
 
       <h3>6.1 — Fonctionnalités</h3>
@@ -602,21 +585,13 @@ Adresse normalisée :
       <ul>
 
         <li>Préfixes /0 à /32.</li>
-
         <li>Adresse réseau.</li>
-
         <li>Masque de sous-réseau.</li>
-
         <li>Masque inverse ou wildcard.</li>
-
         <li>Adresse de broadcast.</li>
-
         <li>Plage théorique d'adresses hôtes.</li>
-
         <li>Nombre total d'adresses.</li>
-
         <li>Nombre théorique d'hôtes.</li>
-
         <li>Représentations binaires sur 32 bits.</li>
 
       </ul>
@@ -656,21 +631,13 @@ W = N - 1</code></pre>
       <h3>6.3 — Exemple /26</h3>
 
       <pre><code>Adresse : 192.168.1.130/26
-
 Réseau : 192.168.1.128/26
-
 Masque : 255.255.255.192
-
 Wildcard : 0.0.0.63
-
 Broadcast : 192.168.1.191
-
 Premier hôte : 192.168.1.129
-
 Dernier hôte : 192.168.1.190
-
 Nombre total : 64
-
 Nombre théorique d'hôtes : 62</code></pre>
 
       <h3>6.4 — Cas particuliers</h3>
@@ -703,11 +670,8 @@ Nombre théorique d'hôtes : 62</code></pre>
     <section class="content-section" id="calcul-ipv6">
 
       <div class="section-heading">
-
         <p class="eyebrow">SOUS-RÉSEAUX IPV6</p>
-
         <h2>7. IPv6 Subnet Calculator</h2>
-
       </div>
 
       <p>
@@ -721,21 +685,13 @@ Nombre théorique d'hôtes : 62</code></pre>
       <ul>
 
         <li>Préfixes /0 à /128.</li>
-
         <li>Validation et normalisation IPv6.</li>
-
         <li>Développement et compression des adresses.</li>
-
         <li>Nombre de bits hors préfixe.</li>
-
         <li>Calcul du préfixe réseau.</li>
-
         <li>Première et dernière adresse du bloc.</li>
-
         <li>Capacité mathématique exacte.</li>
-
         <li>Masques hexadécimaux.</li>
-
         <li>Représentations binaires sur 128 bits.</li>
 
       </ul>
@@ -744,8 +700,8 @@ Nombre théorique d'hôtes : 62</code></pre>
 
       <p>
         Le type Number de JavaScript possède
-        une limite de représentation sûre
-        des entiers égale à 2^53 - 1.
+        une limite de représentation sûre des entiers
+        égale à 2^53 - 1.
       </p>
 
       <pre><code>Number.MAX_SAFE_INTEGER
@@ -777,53 +733,41 @@ M = 2^128 - N</code></pre>
       <h3>7.4 — Exemple /64</h3>
 
       <pre><code>Adresse :
-
 2001:db8:abcd:1234::42/64
 
 Préfixe réseau :
-
 2001:db8:abcd:1234::/64
 
 Première adresse :
-
 2001:db8:abcd:1234::
 
 Dernière adresse :
-
 2001:db8:abcd:1234:ffff:ffff:ffff:ffff
 
 Nombre total :
-
 18 446 744 073 709 551 616
 
 Masque :
-
 ffff:ffff:ffff:ffff:0000:0000:0000:0000</code></pre>
 
       <h3>7.5 — Préfixe non aligné /73</h3>
 
       <pre><code>Adresse :
-
 2001:db8:0:1:abcd::1/73
 
 Préfixe réseau :
-
 2001:db8:0:1:ab80::/73
 
 Première adresse :
-
 2001:db8:0:1:ab80::
 
 Dernière adresse :
-
 2001:db8:0:1:abff:ffff:ffff:ffff
 
 Nombre total :
-
 36 028 797 018 963 968
 
 Masque :
-
 ffff:ffff:ffff:ffff:ff80:0000:0000:0000</code></pre>
 
       <h3>7.6 — Cas particuliers</h3>
@@ -831,9 +775,7 @@ ffff:ffff:ffff:ffff:ff80:0000:0000:0000</code></pre>
       <ul>
 
         <li>Préfixe /127 : deux adresses.</li>
-
         <li>Préfixe /128 : une seule adresse.</li>
-
         <li>Préfixe /0 : totalité de l'espace IPv6.</li>
 
       </ul>
@@ -842,7 +784,7 @@ ffff:ffff:ffff:ffff:ff80:0000:0000:0000</code></pre>
 
 2^128 =
 
-340 282 366 920 938 463 463 374 607 431 768 211 456</code></pre>
+340282366920938463463374607431768211456</code></pre>
 
       <div class="technical-note">
 
@@ -863,25 +805,16 @@ ffff:ffff:ffff:ffff:ff80:0000:0000:0000</code></pre>
     <section class="content-section" id="convertisseur">
 
       <div class="section-heading">
-
         <p class="eyebrow">CONVERSIONS NUMÉRIQUES</p>
-
         <h2>8. IP Address Converter</h2>
-
       </div>
 
       <p>
         Introduit dans la version 0.4.0,
         IP Address Converter permet de convertir
-        une adresse IPv4 ou IPv6
-        entre différentes représentations numériques.
-      </p>
-
-      <p>
-        Le moteur prend également en charge
-        les conversions inverses permettant
-        de retrouver une adresse IP
-        à partir de sa valeur numérique.
+        une adresse IPv4 ou IPv6 entre plusieurs
+        représentations numériques et de réaliser
+        les conversions inverses.
       </p>
 
       <h3>8.1 — Formats d'entrée</h3>
@@ -889,11 +822,8 @@ ffff:ffff:ffff:ffff:ff80:0000:0000:0000</code></pre>
       <ul>
 
         <li>Adresse IPv4 ou IPv6.</li>
-
         <li>Entier décimal non signé.</li>
-
         <li>Représentation binaire.</li>
-
         <li>Représentation hexadécimale.</li>
 
       </ul>
@@ -903,22 +833,13 @@ ffff:ffff:ffff:ffff:ff80:0000:0000:0000</code></pre>
       <ul>
 
         <li>Famille d'adresses IPv4 ou IPv6.</li>
-
         <li>Format d'entrée sélectionné.</li>
-
         <li>Adresse IP normalisée.</li>
-
         <li>Longueur de l'adresse en bits.</li>
-
         <li>Entier décimal exact.</li>
-
         <li>Valeur hexadécimale.</li>
-
         <li>Représentation binaire.</li>
-
-        <li>Adresse IPv6 développée.</li>
-
-        <li>Adresse IPv6 compressée.</li>
+        <li>Adresse IPv6 développée et compressée.</li>
 
       </ul>
 
@@ -927,52 +848,34 @@ ffff:ffff:ffff:ffff:ff80:0000:0000:0000</code></pre>
       <pre><code>Valeur saisie
     |
     +-- Sélection IPv4 / IPv6
-    |
     +-- Sélection du format
-    |
     +-- Validation syntaxique
-    |
     +-- Conversion en entier exact
-    |
     +-- Contrôle des limites
-    |
     +-- Génération des représentations
-    |
     +-- Affichage et rapport local</code></pre>
 
       <p>
         La sélection explicite de la famille
         et du format d'entrée évite
         les ambiguïtés d'interprétation.
-      </p>
-
-      <p>
-        Les valeurs numériques sont interprétées
-        sous forme d'entiers BigInt.
-        Les conversions de représentation
-        utilisent les bases 2, 10 et 16.
+        Le moteur utilise BigInt et les bases
+        numériques 2, 10 et 16.
       </p>
 
       <h3>8.4 — Conversion IPv4</h3>
 
-      <pre><code>Adresse :
+      <pre><code>Adresse : 192.168.1.1
 
-192.168.1.1
-
-Longueur :
-
-32 bits
+Longueur : 32 bits
 
 Entier décimal exact :
-
 3232235777
 
 Hexadécimal :
-
 0xc0a80101
 
 Binaire :
-
 11000000.10101000.00000001.00000001</code></pre>
 
       <p>
@@ -981,49 +884,34 @@ Binaire :
         dans un entier non signé de 32 bits.
       </p>
 
-      <p>
-        Les valeurs numériques obtenues
-        peuvent être réintroduites dans le convertisseur
-        afin de retrouver l'adresse initiale.
-      </p>
-
       <h3>8.5 — Conversion IPv6</h3>
 
-      <pre><code>Adresse :
+      <pre><code>Adresse : 2001:db8::1
 
-2001:db8::1
-
-Longueur :
-
-128 bits
+Longueur : 128 bits
 
 Entier décimal exact :
-
 42540766411282592856903984951653826561
 
 Hexadécimal :
-
 0x20010db8000000000000000000000001
 
 Binaire :
-
 0010000000000001:0000110110111000:0000000000000000:0000000000000000:0000000000000000:0000000000000000:0000000000000000:0000000000000001
 
 Adresse développée :
-
 2001:0db8:0000:0000:0000:0000:0000:0001
 
 Adresse compressée :
-
 2001:db8::1</code></pre>
 
       <p>
-        Le moteur conserve la valeur numérique
-        exacte de l'adresse sans conversion
-        des grandes valeurs IPv6 vers Number.
+        Les grandes valeurs IPv6 sont conservées
+        sous forme d'entiers exacts
+        sans conversion vers Number.
       </p>
 
-      <h3>8.6 — Contrôle des limites numériques</h3>
+      <h3>8.6 — Limites numériques</h3>
 
       <p>
         Une adresse IP de longueur n bits
@@ -1034,58 +922,40 @@ Adresse compressée :
       <pre><code>IPv4
 
 Minimum : 0
-
-Maximum : 2^32 - 1
-
-4294967295
+Maximum : 4294967295
 
 Adresse maximale :
+255.255.255.255
 
-255.255.255.255</code></pre>
 
-      <pre><code>IPv6
+IPv6
 
 Minimum : 0
-
-Maximum : 2^128 - 1
-
+Maximum :
 340282366920938463463374607431768211455
 
 Adresse maximale :
-
 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff</code></pre>
 
       <p>
-        Le moteur refuse les valeurs négatives,
-        les dépassements des limites
-        et les caractères non conformes
-        au format numérique sélectionné.
+        Les valeurs négatives, les dépassements
+        et les caractères incompatibles avec
+        le format sélectionné sont refusés.
       </p>
 
       <h3>8.7 — Conversion bidirectionnelle</h3>
 
-      <pre><code>Adresse IP
-    |
-    +-- Entier décimal
-    |
-    +-- Binaire
-    |
-    +-- Hexadécimal
-
-Chaque représentation numérique valide
-peut être convertie vers l'adresse
-de la famille IP sélectionnée.</code></pre>
-
       <p>
-        Les résultats décimaux sont affichés
-        sans séparateur de milliers
-        afin de faciliter leur réutilisation.
+        Chaque représentation numérique valide
+        peut être convertie vers l'adresse
+        de la famille sélectionnée.
       </p>
 
       <p>
+        Les valeurs décimales sont affichées
+        sans séparateur de milliers.
         Les valeurs binaires et hexadécimales
-        peuvent être saisies avec leurs préfixes
-        respectifs 0b et 0x.
+        peuvent utiliser les préfixes 0b et 0x.
       </p>
 
       <p>
@@ -1106,11 +976,481 @@ de la famille IP sélectionnée.</code></pre>
 
       </div>
 
-      <a
-        href="../../network-inspector/#ip-converter"
-        class="primary-link">
+      <a href="../../network-inspector/#ip-converter"
+         class="primary-link">
 
         Ouvrir IP Address Converter
+        <span aria-hidden="true">→</span>
+
+      </a>
+
+    </section>
+
+    <!-- IP MEMBERSHIP CHECKER -->
+
+    <section class="content-section" id="appartenance-cidr">
+
+      <div class="section-heading">
+        <p class="eyebrow">APPARTENANCE RÉSEAU</p>
+        <h2>9. IP Membership Checker</h2>
+      </div>
+
+      <p>
+        Introduit dans la version 0.5.0,
+        ce module vérifie si une adresse IPv4
+        ou IPv6 appartient à un bloc CIDR.
+      </p>
+
+      <p>
+        Il détermine également la position
+        numérique de l'adresse et son décalage
+        depuis la première adresse du bloc.
+      </p>
+
+      <h3>9.1 — Fonctionnalités</h3>
+
+      <ul>
+
+        <li>Appartenance IPv4 et IPv6.</li>
+        <li>Préfixes IPv4 /0 à /32.</li>
+        <li>Préfixes IPv6 /0 à /128.</li>
+        <li>Normalisation automatique du bloc CIDR.</li>
+        <li>Vérification de la compatibilité des familles IP.</li>
+        <li>Calcul de la première et de la dernière adresse.</li>
+        <li>Détermination de la position de l'adresse.</li>
+        <li>Calcul du décalage numérique exact.</li>
+        <li>Calcul de la capacité totale du bloc.</li>
+        <li>Intégration au rapport technique local.</li>
+
+      </ul>
+
+      <h3>9.2 — Méthode mathématique</h3>
+
+      <p>
+        Le moteur représente chaque adresse
+        sous forme d'entier BigInt.
+        La longueur de l'adresse dépend
+        de la famille IP sélectionnée par la saisie.
+      </p>
+
+      <pre><code>n = longueur de l'adresse
+    32 pour IPv4
+    128 pour IPv6
+
+p = longueur du préfixe CIDR
+
+C = valeur numérique de l'adresse du bloc
+
+I = valeur numérique de l'adresse à vérifier
+
+N = 2^(n - p)
+
+R = partie entière(C / N) × N
+
+F = R + N - 1</code></pre>
+
+      <p>
+        L'adresse appartient au bloc lorsque
+        sa valeur numérique est comprise
+        entre la première et la dernière adresse,
+        limites incluses.
+      </p>
+
+      <pre><code>Condition d'appartenance :
+
+R &lt;= I &lt;= F
+
+Si la condition est vraie :
+
+Décalage = I - R
+
+Sinon :
+
+Décalage = Non applicable</code></pre>
+
+      <p>
+        Le décalage commence à zéro.
+        La première adresse du bloc
+        possède donc un décalage égal à zéro,
+        tandis que la dernière possède
+        un décalage égal à N - 1.
+      </p>
+
+      <h3>9.3 — Positions reconnues</h3>
+
+      <ul>
+
+        <li>Adresse unique.</li>
+        <li>Première adresse du bloc.</li>
+        <li>Dernière adresse du bloc.</li>
+        <li>À l'intérieur du bloc.</li>
+        <li>Hors du bloc.</li>
+
+      </ul>
+
+      <h3>9.4 — Exemple IPv4</h3>
+
+      <pre><code>Adresse analysée :
+192.168.1.130
+
+Bloc CIDR :
+192.168.1.128/26
+
+Appartenance :
+Oui
+
+Première adresse :
+192.168.1.128
+
+Dernière adresse :
+192.168.1.191
+
+Position :
+À l'intérieur du bloc
+
+Décalage :
+2
+
+Nombre total d'adresses :
+64</code></pre>
+
+      <h3>9.5 — Exemple IPv6</h3>
+
+      <pre><code>Adresse analysée :
+2001:db8::42
+
+Bloc CIDR :
+2001:db8::/64
+
+Appartenance :
+Oui
+
+Première adresse :
+2001:db8::
+
+Dernière adresse :
+2001:db8::ffff:ffff:ffff:ffff
+
+Décalage :
+66
+
+Nombre total d'adresses :
+18446744073709551616</code></pre>
+
+      <p>
+        Le groupe hexadécimal 42 correspond
+        à la valeur décimale 66,
+        ce qui explique le décalage obtenu.
+      </p>
+
+      <h3>9.6 — Limites maximales IPv6</h3>
+
+      <pre><code>Adresse :
+ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+
+Bloc :
+::/0
+
+Appartenance :
+Oui
+
+Position :
+Dernière adresse du bloc
+
+Décalage :
+
+340282366920938463463374607431768211455
+
+Nombre total :
+
+340282366920938463463374607431768211456</code></pre>
+
+      <p>
+        Les deux valeurs sont calculées
+        avec une arithmétique entière exacte.
+        La capacité entière du bloc /0
+        est égale à 2^128.
+      </p>
+
+      <div class="technical-note">
+
+        <p>
+          L'appartenance à un bloc CIDR représente
+          une propriété mathématique.
+          Elle ne garantit pas qu'une adresse
+          puisse être attribuée à un hôte,
+          ni qu'elle soit accessible sur un réseau réel.
+        </p>
+
+      </div>
+
+      <a href="../../network-inspector/#ip-membership"
+         class="primary-link">
+
+        Ouvrir IP Membership Checker
+        <span aria-hidden="true">→</span>
+
+      </a>
+
+    </section>
+
+    <!-- CIDR COMPARATOR -->
+
+    <section class="content-section" id="comparaison-cidr">
+
+      <div class="section-heading">
+        <p class="eyebrow">COMPARAISON RÉSEAU</p>
+        <h2>10. CIDR Comparator</h2>
+      </div>
+
+      <p>
+        Introduit dans la version 0.5.0,
+        CIDR Comparator analyse les relations
+        entre deux blocs CIDR de même famille IP.
+      </p>
+
+      <p>
+        Le moteur normalise les deux blocs,
+        calcule leurs limites numériques,
+        détecte leur éventuel chevauchement
+        et détermine leur intersection exacte.
+      </p>
+
+      <h3>10.1 — Relations prises en charge</h3>
+
+      <ul>
+
+        <li>Les deux blocs sont identiques.</li>
+        <li>Le bloc A contient entièrement le bloc B.</li>
+        <li>Le bloc B contient entièrement le bloc A.</li>
+        <li>Les deux blocs sont disjoints.</li>
+
+      </ul>
+
+      <h3>10.2 — Méthode de comparaison</h3>
+
+      <pre><code>Bloc A :
+
+RA = première adresse du bloc A
+FA = dernière adresse du bloc A
+
+Bloc B :
+
+RB = première adresse du bloc B
+FB = dernière adresse du bloc B
+
+
+Première adresse potentiellement commune :
+
+D = maximum(RA, RB)
+
+Dernière adresse potentiellement commune :
+
+F = minimum(FA, FB)
+
+
+Condition de chevauchement :
+
+D &lt;= F
+
+
+Si chevauchement :
+
+Nombre commun = F - D + 1
+
+Sinon :
+
+Nombre commun = 0</code></pre>
+
+      <p>
+        Deux blocs CIDR correctement alignés
+        de même famille IP peuvent être identiques,
+        disjoints ou inclus l'un dans l'autre.
+        En cas de chevauchement,
+        leur intersection correspond au bloc
+        possédant le préfixe le plus spécifique.
+      </p>
+
+      <h3>10.3 — Inclusion IPv4</h3>
+
+      <pre><code>Bloc A :
+192.168.1.0/24
+
+Capacité A :
+256
+
+Bloc B :
+192.168.1.128/25
+
+Capacité B :
+128
+
+Relation :
+Le bloc A contient entièrement le bloc B
+
+Chevauchement :
+Oui
+
+Intersection :
+192.168.1.128/25
+
+Première adresse commune :
+192.168.1.128
+
+Dernière adresse commune :
+192.168.1.255
+
+Nombre d'adresses communes :
+128</code></pre>
+
+      <h3>10.4 — Inclusion inverse</h3>
+
+      <pre><code>Bloc A :
+192.168.1.128/25
+
+Bloc B :
+192.168.1.0/24
+
+Relation :
+Le bloc B contient entièrement le bloc A
+
+Intersection :
+192.168.1.128/25
+
+Nombre commun :
+128</code></pre>
+
+      <p>
+        L'inversion des blocs modifie
+        le sens de l'inclusion.
+        L'intersection reste identique.
+      </p>
+
+      <h3>10.5 — Normalisation de blocs identiques</h3>
+
+      <pre><code>Bloc A saisi :
+192.168.1.100/24
+
+Bloc B saisi :
+192.168.1.200/24
+
+Bloc A normalisé :
+192.168.1.0/24
+
+Bloc B normalisé :
+192.168.1.0/24
+
+Relation :
+Les deux blocs sont identiques
+
+Intersection :
+192.168.1.0/24
+
+Nombre commun :
+256</code></pre>
+
+      <h3>10.6 — Blocs disjoints</h3>
+
+      <pre><code>Bloc A :
+192.168.1.0/25
+
+Bloc B :
+192.168.1.128/25
+
+Relation :
+Les deux blocs sont disjoints
+
+Chevauchement :
+Non
+
+Intersection :
+Aucune
+
+Première adresse commune :
+Non applicable
+
+Dernière adresse commune :
+Non applicable
+
+Nombre commun :
+0</code></pre>
+
+      <h3>10.7 — Comparaison IPv6</h3>
+
+      <pre><code>Bloc A :
+2001:db8::/32
+
+Capacité A :
+79228162514264337593543950336
+
+Bloc B :
+2001:db8:abcd::/48
+
+Capacité B :
+1208925819614629174706176
+
+Relation :
+Le bloc A contient entièrement le bloc B
+
+Intersection :
+2001:db8:abcd::/48
+
+Première adresse commune :
+2001:db8:abcd::
+
+Dernière adresse commune :
+2001:db8:abcd:ffff:ffff:ffff:ffff:ffff
+
+Nombre exact d'adresses communes :
+1208925819614629174706176</code></pre>
+
+      <p>
+        La capacité du bloc A correspond à 2^96.
+        La capacité du bloc B et de l'intersection
+        correspond à 2^80.
+      </p>
+
+      <h3>10.8 — Comparaison maximale IPv6</h3>
+
+      <pre><code>Bloc A :
+::/0
+
+Bloc B :
+::/0
+
+Relation :
+Les deux blocs sont identiques
+
+Intersection :
+::/0
+
+Première adresse :
+::
+
+Dernière adresse :
+ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+
+Capacité du bloc A, du bloc B
+et de leur intersection :
+
+340282366920938463463374607431768211456</code></pre>
+
+      <div class="technical-note">
+
+        <p>
+          Le comparateur analyse uniquement
+          des ensembles mathématiques d'adresses.
+          Le chevauchement de deux blocs ne confirme
+          pas l'existence d'un conflit de configuration
+          ou de machines actives sur un réseau réel.
+        </p>
+
+      </div>
+
+      <a href="../../network-inspector/#cidr-comparator"
+         class="primary-link">
+
+        Ouvrir CIDR Comparator
         <span aria-hidden="true">→</span>
 
       </a>
@@ -1122,17 +1462,13 @@ de la famille IP sélectionnée.</code></pre>
     <section class="content-section" id="encodage">
 
       <div class="section-heading">
-
         <p class="eyebrow">ENCODAGE</p>
-
-        <h2>9. URL Encoder / Decoder</h2>
-
+        <h2>11. URL Encoder / Decoder</h2>
       </div>
 
       <p>
-        Ce module encode et décode
-        les caractères utilisés
-        dans les composants d'une URL.
+        Ce module encode et décode les caractères
+        utilisés dans les composants d'une URL.
       </p>
 
       <pre><code>Texte initial :
@@ -1154,8 +1490,8 @@ TAKOUBAKOY LAB &amp; Sécurité</code></pre>
       </p>
 
       <p>
-        La version 0.4.0 a fait l'objet
-        de tests de non-régression
+        Les versions 0.4.0 et 0.5.0
+        ont fait l'objet de tests de non-régression
         de l'encodage, du décodage
         et du traitement des chaînes invalides.
       </p>
@@ -1167,46 +1503,32 @@ TAKOUBAKOY LAB &amp; Sécurité</code></pre>
     <section class="content-section" id="protections">
 
       <div class="section-heading">
-
         <p class="eyebrow">SÉCURITÉ</p>
-
-        <h2>10. Validation et protections intégrées</h2>
-
+        <h2>12. Validation et protections intégrées</h2>
       </div>
 
       <ul>
 
         <li>Limite de saisie de 4 096 caractères.</li>
-
         <li>Restriction des URL à HTTP et HTTPS.</li>
-
         <li>Refus des URL contenant des identifiants.</li>
-
         <li>Validation syntaxique des adresses IP.</li>
-
         <li>Contrôle indépendant des préfixes CIDR.</li>
-
         <li>Restriction des préfixes IPv4 à /0–/32.</li>
-
         <li>Restriction des préfixes IPv6 à /0–/128.</li>
-
         <li>Contrôle de la famille IP sélectionnée.</li>
-
         <li>Contrôle du format numérique sélectionné.</li>
-
         <li>Rejet des entiers négatifs.</li>
-
         <li>Contrôle des dépassements numériques.</li>
-
         <li>Validation des caractères binaires et hexadécimaux.</li>
-
+        <li>Refus des comparaisons entre familles IP différentes.</li>
+        <li>Normalisation des blocs avant les comparaisons CIDR.</li>
+        <li>Contrôle des saisies CIDR incomplètes ou invalides.</li>
         <li>Affichage textuel des résultats.</li>
-
         <li>Limitation de l'affichage à 50 paramètres d'URL.</li>
-
         <li>Invalidation des résultats après modification de la saisie.</li>
-
-        <li>Réinitialisation générale des modules.</li>
+        <li>Effacement des résultats après erreur de validation.</li>
+        <li>Réinitialisation générale des huit modules.</li>
 
       </ul>
 
@@ -1224,24 +1546,22 @@ TAKOUBAKOY LAB &amp; Sécurité</code></pre>
     <section class="content-section" id="confidentialite">
 
       <div class="section-heading">
-
         <p class="eyebrow">CONFIDENTIALITÉ</p>
-
-        <h2>11. Traitement et exportation des données</h2>
-
+        <h2>13. Traitement et exportation des données</h2>
       </div>
 
       <p>
-        Les analyses, calculs et conversions
-        sont exécutés côté navigateur.
+        Les analyses, calculs, conversions
+        et comparaisons sont exécutés
+        côté navigateur.
         Le module ne met pas en place
         de stockage persistant des saisies.
       </p>
 
       <p>
-        La version 0.4.0 réunit
-        cinq catégories de résultats
-        dans un rapport unique.
+        La version 0.5.0 réunit
+        sept catégories de résultats
+        dans un rapport unique comportant huit sections.
       </p>
 
       <pre><code>RAPPORT NETWORK INSPECTOR
@@ -1256,32 +1576,47 @@ TAKOUBAKOY LAB &amp; Sécurité</code></pre>
 
 5. CONVERSION D'ADRESSE IP
 
-6. INFORMATIONS ET LIMITES</code></pre>
+6. APPARTENANCE À UN SOUS-RÉSEAU
 
-      <p>
-        Les chemins complets des URL,
-        les noms et valeurs des paramètres,
-        les contenus des fragments
-        et les résultats d'encodage URL
-        sont exclus du fichier exporté.
-      </p>
+7. COMPARAISON DE BLOCS CIDR
 
-      <p>
-        Les représentations numériques
-        issues du convertisseur sont en revanche
-        incluses dans le rapport.
-      </p>
+8. INFORMATIONS ET LIMITES</code></pre>
 
-      <p>
-        Le rapport peut contenir
-        des noms d'hôtes, des adresses IP,
-        des représentations numériques
-        et des informations de sous-réseau sensibles.
-      </p>
+      <h3>13.1 — Données exclues du rapport</h3>
+
+      <ul>
+
+        <li>Chemins complets des URL.</li>
+        <li>Noms des paramètres.</li>
+        <li>Valeurs des paramètres.</li>
+        <li>Contenus des fragments.</li>
+        <li>Résultats d'encodage et de décodage URL.</li>
+
+      </ul>
+
+      <h3>13.2 — Données susceptibles d'être exportées</h3>
+
+      <ul>
+
+        <li>Noms d'hôtes et ports.</li>
+        <li>Adresses IPv4 et IPv6.</li>
+        <li>Préfixes, masques et limites des blocs CIDR.</li>
+        <li>Représentations numériques des adresses.</li>
+        <li>Résultats d'appartenance à un bloc.</li>
+        <li>Résultats de comparaison et d'intersection.</li>
+        <li>Capacités et décalages numériques exacts.</li>
+
+      </ul>
 
       <pre><code>Fichier généré :
 
 takoubakoy-network-inspector.txt</code></pre>
+
+      <p>
+        Les informations exportées peuvent être sensibles.
+        Le contenu du fichier doit être vérifié
+        avant sa transmission ou sa publication.
+      </p>
 
       <div class="technical-note">
 
@@ -1294,56 +1629,54 @@ takoubakoy-network-inspector.txt</code></pre>
           nécessiter une connexion au site hébergé.
         </p>
 
+        <p>
+          L'examen des rapports permet de vérifier
+          les données présentes dans les fichiers exportés.
+          Il ne remplace pas un audit indépendant
+          des échanges réseau du navigateur.
+        </p>
+
       </div>
 
     </section>
 
-    <!-- VALIDATION -->
+    <!-- VALIDATION EXPÉRIMENTALE -->
 
     <section class="content-section" id="validation">
 
       <div class="section-heading">
-
         <p class="eyebrow">VALIDATION</p>
-
-        <h2>12. Résultats expérimentaux</h2>
-
+        <h2>14. Résultats expérimentaux</h2>
       </div>
 
       <p>
         Les essais documentés ont été réalisés
-        les 25 et 26 décembre 2026.
+        les 25, 26 et 27 décembre 2026.
         Les résultats distinguent les vérifications
-        arithmétiques isolées et les tests fonctionnels
-        sur l'interface mobile.
+        isolées des moteurs JavaScript
+        et les scénarios fonctionnels sur smartphone.
       </p>
 
-      <h3>12.1 — Validation initiale v0.1.0</h3>
+      <h3>14.1 — Validation initiale v0.1.0</h3>
 
       <p>
-        Sept scénarios fonctionnels
-        ont été exécutés avec succès :
+        Sept scénarios fonctionnels ont été
+        exécutés avec succès.
       </p>
 
       <ul>
 
         <li>Analyse d'une URL HTTPS.</li>
-
         <li>Identification d'une adresse privée IPv4.</li>
-
         <li>Normalisation d'une adresse IPv6.</li>
-
         <li>Rejet d'une adresse IPv4 invalide.</li>
-
         <li>Encodage UTF-8.</li>
-
         <li>Décodage et restitution du texte initial.</li>
-
         <li>Exportation du rapport TXT.</li>
 
       </ul>
 
-      <h3>12.2 — Validation IPv4 v0.2.0</h3>
+      <h3>14.2 — Validation IPv4 v0.2.0</h3>
 
       <p>
         Neuf vérifications isolées du moteur IPv4
@@ -1354,36 +1687,29 @@ takoubakoy-network-inspector.txt</code></pre>
       <pre><code>Scénarios mobiles confirmés :
 
 192.168.1.130/26
-
 Réseau : 192.168.1.128/26
 Total : 64
 Hôtes théoriques : 62
 
-
 10.0.0.7/31
-
 Réseau : 10.0.0.6/31
 Total : 2
 Broadcast : Non applicable
 
-
 203.0.113.8/32
-
 Réseau : 203.0.113.8/32
 Total : 1
 Broadcast : Non applicable
 
-
 0.0.0.0/0
-
 Réseau : 0.0.0.0/0
-Total : 4 294 967 296
-Hôtes théoriques : 4 294 967 294</code></pre>
+Total : 4294967296
+Hôtes théoriques : 4294967294</code></pre>
 
       <p>
         Le scénario /24 a fait l'objet
-        d'une validation partielle :
-        le masque binaire et l'avertissement
+        d'une validation partielle.
+        Le masque binaire et l'avertissement
         sur la capacité théorique ont été confirmés.
       </p>
 
@@ -1399,7 +1725,7 @@ Hôtes théoriques : 4 294 967 294</code></pre>
         a également été validée.
       </p>
 
-      <h3>12.3 — Validation IPv6 v0.3.0</h3>
+      <h3>14.3 — Validation IPv6 v0.3.0</h3>
 
       <p>
         Six vérifications isolées du moteur IPv6
@@ -1417,58 +1743,39 @@ Hôtes théoriques : 4 294 967 294</code></pre>
 
       <p>
         Cinq préfixes ont ensuite été confirmés
-        dans l'environnement mobile :
+        dans l'environnement mobile.
       </p>
 
       <pre><code>/64
-
 2001:db8:abcd:1234::42/64
-
 Réseau : 2001:db8:abcd:1234::/64
-
-Total : 18 446 744 073 709 551 616
-
+Total : 18446744073709551616
 
 /73
-
 2001:db8:0:1:abcd::1/73
-
 Réseau : 2001:db8:0:1:ab80::/73
-
-Total : 36 028 797 018 963 968
-
+Total : 36028797018963968
 
 /127
-
 2001:db8::3/127
-
 Réseau : 2001:db8::2/127
-
 Total : 2
 
-
 /128
-
 2001:db8::1/128
-
 Réseau : 2001:db8::1/128
-
 Total : 1
 
-
 /0
-
 ::/0
-
 Total :
-
-340 282 366 920 938 463 463 374 607 431 768 211 456</code></pre>
+340282366920938463463374607431768211456</code></pre>
 
       <p>
         Le scénario /73 a été confirmé
         par l'examen du rapport technique v0.3.0
         après la vérification initiale
-        du masque binaire sur l'interface.
+        du masque binaire.
       </p>
 
       <pre><code>Saisies IPv6 invalides rejetées :
@@ -1487,7 +1794,7 @@ Total :
         et examiné avec succès.
       </p>
 
-      <h3>12.4 — Vérifications isolées v0.4.0</h3>
+      <h3>14.4 — Vérifications isolées v0.4.0</h3>
 
       <p>
         Le moteur du convertisseur a été testé
@@ -1516,187 +1823,91 @@ Total :
 
       <p>
         Résultat : 40 vérifications isolées réussies.
-        Ces tests couvraient le moteur de conversion,
+        Ces tests couvraient le moteur de conversion
         et non la totalité de l'application web.
       </p>
 
-      <h3>12.5 — Conversions mobiles IPv4</h3>
+      <h3>14.5 — Conversions mobiles v0.4.0</h3>
 
-      <p>
-        Quatre formats d'entrée ont été testés
-        successivement sur smartphone.
-      </p>
+      <pre><code>IPv4 :
 
-      <pre><code>Adresse IP :
-
+Adresse :
 192.168.1.1
 
-Entier décimal :
-
+Décimal :
 3232235777
 
 Binaire :
-
 11000000.10101000.00000001.00000001
 
 Hexadécimal :
+0xc0a80101
 
-0xc0a80101</code></pre>
 
-      <p>
-        Pour les quatre formats,
-        le moteur a reconstruit l'adresse
-        192.168.1.1 et produit
-        les représentations numériques attendues.
-      </p>
+IPv6 :
 
-      <p>
-        Résultat : quatre scénarios réussis.
-      </p>
-
-      <h3>12.6 — Conversions mobiles IPv6</h3>
-
-      <pre><code>Adresse IP :
-
+Adresse :
 2001:db8::1
 
-Entier décimal :
-
+Décimal :
 42540766411282592856903984951653826561
 
-Binaire :
-
-0010000000000001:0000110110111000:0000000000000000:0000000000000000:0000000000000000:0000000000000000:0000000000000000:0000000000000001
-
 Hexadécimal :
+0x20010db8000000000000000000000001
 
-0x20010db8000000000000000000000001</code></pre>
-
-      <p>
-        Les quatre formats d'entrée ont permis
-        de retrouver exactement la même adresse IPv6.
-      </p>
+Binaire :
+0010000000000001:0000110110111000:0000000000000000:0000000000000000:0000000000000000:0000000000000000:0000000000000000:0000000000000001</code></pre>
 
       <p>
-        Les résultats décimaux, binaires,
-        hexadécimaux, développés et compressés
-        ont été examinés.
+        Les quatre formats d'entrée de chaque famille
+        ont permis de retrouver exactement
+        l'adresse IP initiale.
+        Les huit scénarios ont réussi.
       </p>
 
-      <p>
-        Résultat : quatre scénarios réussis.
-      </p>
+      <h3>14.6 — Limites numériques v0.4.0</h3>
 
-      <h3>12.7 — Valeur maximale IPv4</h3>
-
-      <pre><code>Valeur testée :
+      <pre><code>Maximum IPv4 accepté :
 
 4294967295
 
 Adresse obtenue :
-
 255.255.255.255
 
-Hexadécimal :
 
-0xffffffff
-
-Binaire :
-
-11111111.11111111.11111111.11111111</code></pre>
-
-      <p>
-        Résultat : limite maximale de 32 bits
-        correctement convertie.
-      </p>
-
-      <h3>12.8 — Valeur maximale IPv6</h3>
-
-      <pre><code>Valeur testée :
+Maximum IPv6 accepté :
 
 340282366920938463463374607431768211455
 
 Adresse obtenue :
-
 ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
 
-Hexadécimal :
 
-0xffffffffffffffffffffffffffffffff</code></pre>
-
-      <p>
-        Le résultat binaire contenait 128 bits à 1.
-        La valeur décimale a été affichée intégralement,
-        sans arrondi ni notation scientifique.
-      </p>
-
-      <p>
-        Résultat : limite maximale de 128 bits
-        correctement convertie.
-      </p>
-
-      <h3>12.9 — Dépassements numériques</h3>
-
-      <pre><code>Test IPv4 :
+Dépassements rejetés :
 
 4294967296
 
-Résultat :
-
-Valeur hors de l'espace d'adressage IPv4.
-
-
-Test IPv6 :
-
-340282366920938463463374607431768211456
-
-Résultat :
-
-Valeur hors de l'espace d'adressage IPv6.</code></pre>
+340282366920938463463374607431768211456</code></pre>
 
       <p>
-        Résultat : les deux dépassements
-        ont été correctement rejetés.
+        Les deux limites maximales
+        et les deux dépassements ont été
+        correctement traités.
       </p>
 
-      <h3>12.10 — Entiers négatifs et erreurs syntaxiques</h3>
+      <h3>14.7 — Erreurs syntaxiques v0.4.0</h3>
 
-      <pre><code>Entier décimal IPv4 :
-
+      <pre><code>Entier négatif :
 -1
 
-Résultat :
-
-Saisissez un entier décimal non signé,
-sans séparateur.
-
-
-Binaire IPv4 :
-
+Binaire invalide :
 102101
 
-Résultat :
-
-Saisissez au maximum 32 bits binaires,
-ou une représentation complète groupée.
-
-
-Hexadécimal IPv6 :
-
+Hexadécimal invalide :
 0x2001db8g
 
-Résultat :
-
-Saisissez au maximum 32 chiffres hexadécimaux.
-
-
-Adresse IPv6 :
-
-2001::db8::1
-
-Résultat :
-
-Adresse IPv6 invalide.</code></pre>
+Adresse IPv6 invalide :
+2001::db8::1</code></pre>
 
       <p>
         Les quatre saisies ont été rejetées.
@@ -1707,131 +1918,31 @@ Adresse IPv6 invalide.</code></pre>
         d'un dépassement de longueur.
       </p>
 
-      <h3>12.11 — Rapport technique v0.4.0</h3>
+      <h3>14.8 — Rapport et non-régression v0.4.0</h3>
 
       <p>
         Le 26 décembre 2026 à 16:22:05,
-        un rapport technique complet a été généré
+        un rapport combinant cinq analyses
+        et six sections a été généré
         sur le smartphone de validation.
       </p>
 
-      <pre><code>Version : 0.4.0
-
-ANALYSE URL
-
-Protocole : HTTPS
-Nom d'hôte : example.com
-Port : 8443
-Port standard : Non
-Longueur du chemin : 10 caractères
-Nombre de paramètres : 2
-Fragment : Présent
-
-ANALYSE IP
-
-Version : IPv6
-Adresse : 2001:db8::1
-
-CALCUL IPV4
-
-Adresse : 192.168.1.130/26
-Réseau : 192.168.1.128/26
-Total : 64
-Hôtes théoriques : 62
-
-CALCUL IPV6
-
-Adresse : 2001:db8:0:1:abcd::1/73
-Réseau : 2001:db8:0:1:ab80::/73
-Total : 36 028 797 018 963 968
-
-CONVERSION IP
-
-Version : IPv6
-
-Format : Entier décimal
-
-Adresse : 2001:db8::1
-
-Entier exact :
-
-42540766411282592856903984951653826561
-
-Hexadécimal :
-
-0x20010db8000000000000000000000001</code></pre>
-
       <p>
-        L'examen du rapport complet a confirmé :
-      </p>
-
-      <ul>
-
-        <li>La présence des six sections attendues.</li>
-
-        <li>La conservation simultanée des cinq analyses.</li>
-
-        <li>La cohérence des résultats IPv4 et IPv6.</li>
-
-        <li>La conservation des grandes valeurs numériques exactes.</li>
-
-        <li>La présence des résultats de conversion.</li>
-
-        <li>L'exclusion des noms et valeurs des paramètres d'URL.</li>
-
-        <li>L'exclusion du chemin complet et du contenu du fragment.</li>
-
-        <li>La présence des avertissements techniques.</li>
-
-        <li>La confirmation du numéro de version 0.4.0.</li>
-
-      </ul>
-
-      <h3>12.12 — Non-régression de l'encodage</h3>
-
-      <pre><code>Texte initial :
-
-TAKOUBAKOY LAB &amp; Sécurité
-
-Encodage obtenu :
-
-TAKOUBAKOY%20LAB%20%26%20S%C3%A9curit%C3%A9
-
-Décodage obtenu :
-
-TAKOUBAKOY LAB &amp; Sécurité
-
-
-Chaîne invalide :
-
-%C3%ZZ
-
-Résultat :
-
-Impossible de traiter cette chaîne :
-encodage invalide.</code></pre>
-
-      <p>
-        Les trois scénarios ont réussi.
-        Le résultat précédent a également
-        été effacé après l'erreur de décodage.
-      </p>
-
-      <h3>12.13 — Réinitialisation générale</h3>
-
-      <p>
-        La procédure de réinitialisation
-        a été exécutée à la fin
-        du programme de validation mobile.
+        L'examen du rapport a confirmé
+        les valeurs IPv4 et IPv6,
+        les résultats de conversion exacte,
+        le numéro de version et l'exclusion
+        des données URL sensibles prévues.
       </p>
 
       <p>
-        Le fonctionnement de cette commande
-        a été confirmé par l'utilisateur
-        dans l'environnement de test.
+        Les tests d'encodage, de décodage
+        et de chaîne invalide ont réussi.
+        Le fonctionnement de la réinitialisation
+        générale a été confirmé par l'utilisateur.
       </p>
 
-      <h3>12.14 — Bilan de la version 0.4.0</h3>
+      <h3>14.9 — Bilan historique v0.4.0</h3>
 
       <ul class="validation-list">
 
@@ -1841,7 +1952,7 @@ encodage invalide.</code></pre>
         </li>
 
         <li>
-          <span>Conversions binaires aller-retour isolées</span>
+          <span>Conversions aller-retour isolées</span>
           <strong>13 / 13</strong>
         </li>
 
@@ -1895,35 +2006,631 @@ encodage invalide.</code></pre>
       <div class="experiment-summary">
 
         <div class="experiment-metric">
-
-          <p>Vérifications isolées</p>
-
+          <p>Vérifications isolées v0.4.0</p>
           <strong>40 / 40</strong>
-
         </div>
 
         <div class="experiment-metric">
-
-          <p>Scénarios fonctionnels mobiles</p>
-
+          <p>Scénarios mobiles v0.4.0</p>
           <strong>21 / 21</strong>
-
         </div>
 
         <div class="experiment-metric">
-
-          <p>Total des vérifications v0.4.0</p>
-
+          <p>Total historique v0.4.0</p>
           <strong>61 / 61</strong>
-
         </div>
 
         <div class="experiment-metric">
-
-          <p>Échecs observés dans ces scénarios</p>
-
+          <p>Échecs observés</p>
           <strong>0</strong>
+        </div>
 
+      </div>
+
+      <!-- VALIDATION V0.5.0 -->
+
+      <h3>14.10 — Vérifications isolées v0.5.0</h3>
+
+      <p>
+        Le moteur Subnet Analyzer 1.0.0
+        a fait l'objet de vérifications isolées
+        avec Node.js avant son intégration
+        à Network Inspector.
+      </p>
+
+      <ul class="validation-list">
+
+        <li>
+          <span>Analyse d'appartenance CIDR</span>
+          <strong>12 / 12</strong>
+        </li>
+
+        <li>
+          <span>Comparaison de blocs CIDR</span>
+          <strong>10 / 10</strong>
+        </li>
+
+        <li>
+          <span>Rejet des saisies invalides</span>
+          <strong>12 / 12</strong>
+        </li>
+
+      </ul>
+
+      <p>
+        Résultat : 34 vérifications isolées réussies.
+        Elles concernent les fonctions du nouveau
+        moteur Subnet Analyzer et ne constituent pas
+        une couverture exhaustive de l'application web.
+      </p>
+
+      <h3>14.11 — Validation mobile de l'appartenance IPv4</h3>
+
+      <pre><code>TEST 01
+
+Adresse :
+192.168.1.130
+
+Bloc :
+192.168.1.128/26
+
+Appartenance : Oui
+Position : À l'intérieur du bloc
+Décalage : 2
+Capacité : 64
+
+Résultat : Réussi</code></pre>
+
+      <pre><code>TEST 02
+
+Adresse :
+192.168.1.127
+
+Bloc :
+192.168.1.128/26
+
+Appartenance : Non
+Position : Hors du bloc
+Décalage : Non applicable
+Capacité : 64
+
+Résultat : Réussi</code></pre>
+
+      <pre><code>TEST 03
+
+Adresse :
+192.168.1.191
+
+Bloc :
+192.168.1.128/26
+
+Appartenance : Oui
+Position : Dernière adresse du bloc
+Décalage : 63
+Capacité : 64
+
+Résultat : Réussi</code></pre>
+
+      <p>
+        Les trois scénarios confirment
+        le traitement d'une adresse intérieure,
+        d'une adresse extérieure
+        et de la dernière adresse d'un bloc IPv4.
+      </p>
+
+      <h3>14.12 — Validation mobile de l'appartenance IPv6</h3>
+
+      <pre><code>TEST 04
+
+Adresse :
+2001:db8::42
+
+Bloc :
+2001:db8::/64
+
+Appartenance : Oui
+Position : À l'intérieur du bloc
+Décalage : 66
+Capacité : 18446744073709551616
+
+Résultat : Réussi</code></pre>
+
+      <pre><code>TEST 05
+
+Adresse :
+ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+
+Bloc :
+::/0
+
+Appartenance : Oui
+Position : Dernière adresse du bloc
+
+Décalage :
+340282366920938463463374607431768211455
+
+Capacité :
+340282366920938463463374607431768211456
+
+Résultat : Réussi</code></pre>
+
+      <pre><code>TEST 06
+
+Adresse :
+2001:db8::1
+
+Bloc :
+2001:db8::1/128
+
+Appartenance : Oui
+Position : Adresse unique
+Décalage : 0
+Capacité : 1
+
+Résultat : Réussi</code></pre>
+
+      <p>
+        Ces trois scénarios ont confirmé
+        les calculs sur 128 bits,
+        le traitement de l'espace IPv6 maximal
+        et celui d'un bloc à adresse unique.
+      </p>
+
+      <h3>14.13 — Contrôles de saisie IP Membership Checker</h3>
+
+      <pre><code>TEST 07
+
+Adresse :
+192.168.1.130
+
+Bloc :
+2001:db8::/64
+
+Message obtenu :
+
+L'adresse et le bloc doivent appartenir
+à la même famille IP.
+
+Résultat : Réussi</code></pre>
+
+      <pre><code>TEST 08
+
+Adresse :
+192.168.1.130
+
+Bloc :
+192.168.1.128/33
+
+Message obtenu :
+
+Préfixe CIDR hors limites.
+
+Résultat : Réussi</code></pre>
+
+      <p>
+        Bilan du module IP Membership Checker :
+        huit scénarios fonctionnels mobiles réussis.
+      </p>
+
+      <h3>14.14 — Validation mobile du comparateur IPv4</h3>
+
+      <pre><code>TEST 09
+
+Bloc A : 192.168.1.0/24
+Bloc B : 192.168.1.128/25
+
+Relation :
+Le bloc A contient entièrement le bloc B
+
+Intersection :
+192.168.1.128/25
+
+Nombre commun : 128
+
+Résultat : Réussi</code></pre>
+
+      <pre><code>TEST 10
+
+Bloc A : 192.168.1.128/25
+Bloc B : 192.168.1.0/24
+
+Relation :
+Le bloc B contient entièrement le bloc A
+
+Intersection :
+192.168.1.128/25
+
+Nombre commun : 128
+
+Résultat : Réussi</code></pre>
+
+      <pre><code>TEST 11
+
+Bloc A : 192.168.1.100/24
+Bloc B : 192.168.1.200/24
+
+Blocs normalisés :
+192.168.1.0/24
+
+Relation :
+Les deux blocs sont identiques
+
+Nombre commun : 256
+
+Résultat : Réussi</code></pre>
+
+      <pre><code>TEST 12
+
+Bloc A : 192.168.1.0/25
+Bloc B : 192.168.1.128/25
+
+Relation :
+Les deux blocs sont disjoints
+
+Intersection : Aucune
+Nombre commun : 0
+
+Résultat : Réussi</code></pre>
+
+      <p>
+        Les quatre relations possibles
+        entre blocs CIDR alignés IPv4
+        ont été confirmées sur smartphone.
+      </p>
+
+      <h3>14.15 — Validation mobile du comparateur IPv6</h3>
+
+      <pre><code>TEST 13
+
+Bloc A :
+2001:db8::/32
+
+Bloc B :
+2001:db8:abcd::/48
+
+Relation :
+Le bloc A contient entièrement le bloc B
+
+Capacité A :
+79228162514264337593543950336
+
+Capacité B :
+1208925819614629174706176
+
+Intersection :
+2001:db8:abcd::/48
+
+Nombre commun :
+1208925819614629174706176
+
+Résultat : Réussi</code></pre>
+
+      <pre><code>TEST 14
+
+Bloc A :
+2001:db8::/64
+
+Bloc B :
+2001:db8:0:1::/64
+
+Relation :
+Les deux blocs sont disjoints
+
+Capacité de chaque bloc :
+18446744073709551616
+
+Intersection : Aucune
+Nombre commun : 0
+
+Résultat : Réussi</code></pre>
+
+      <pre><code>TEST 15
+
+Bloc A : ::/0
+Bloc B : ::/0
+
+Relation :
+Les deux blocs sont identiques
+
+Intersection : ::/0
+
+Capacité A, capacité B et nombre commun :
+
+340282366920938463463374607431768211456
+
+Résultat : Réussi</code></pre>
+
+      <p>
+        Les valeurs observées correspondent
+        aux capacités mathématiques attendues.
+        Aucun arrondi numérique n'a été observé
+        dans ces trois scénarios IPv6.
+      </p>
+
+      <h3>14.16 — Contrôles de saisie CIDR Comparator</h3>
+
+      <pre><code>TEST 16
+
+Bloc A :
+192.168.1.0/24
+
+Bloc B :
+2001:db8::/64
+
+Message obtenu :
+
+Les deux blocs doivent appartenir
+à la même famille IP.
+
+Résultat : Réussi</code></pre>
+
+      <pre><code>TEST 17
+
+Bloc A :
+2001:db8::/64
+
+Bloc B :
+2001:db8::/129
+
+Message obtenu :
+
+Préfixe CIDR hors limites.
+
+Résultat : Réussi</code></pre>
+
+      <p>
+        Bilan du module CIDR Comparator :
+        neuf scénarios fonctionnels mobiles réussis.
+      </p>
+
+      <h3>14.17 — Validation du rapport technique v0.5.0</h3>
+
+      <p>
+        Le test 18 a été réalisé
+        le 27 décembre 2026 à 12:09:35.
+        Un rapport technique complet comportant
+        sept catégories d'analyse et huit sections
+        a été généré sur le smartphone.
+      </p>
+
+      <pre><code>RÉSUMÉ DU RAPPORT VALIDÉ
+
+Version : 0.5.0
+
+
+1. ANALYSE URL
+
+Protocole : HTTPS
+Nom d'hôte : example.com
+Port : 8443
+Longueur du chemin : 10 caractères
+Nombre de paramètres : 2
+Fragment : Présent
+
+
+2. ANALYSE IP
+
+Version : IPv6
+Adresse : 2001:db8::1
+Catégorie : Documentation
+
+
+3. SOUS-RÉSEAU IPV4
+
+Adresse : 192.168.1.130/26
+Réseau : 192.168.1.128/26
+Total : 64
+Hôtes théoriques : 62
+
+
+4. SOUS-RÉSEAU IPV6
+
+Adresse : 2001:db8:0:1:abcd::1/73
+Réseau : 2001:db8:0:1:ab80::/73
+Total : 36028797018963968
+
+
+5. CONVERSION IP
+
+Adresse : 2001:db8::1
+
+Décimal :
+42540766411282592856903984951653826561
+
+Hexadécimal :
+0x20010db8000000000000000000000001
+
+
+6. APPARTENANCE CIDR
+
+Adresse : 192.168.1.130
+Bloc : 192.168.1.128/26
+Appartenance : Oui
+Décalage : 2
+Capacité : 64
+
+
+7. COMPARAISON CIDR
+
+Bloc A : 2001:db8::/32
+Bloc B : 2001:db8:abcd::/48
+
+Relation :
+Le bloc A contient entièrement le bloc B
+
+Intersection :
+2001:db8:abcd::/48
+
+Nombre commun :
+1208925819614629174706176
+
+
+8. INFORMATIONS ET LIMITES
+
+Présentes dans le rapport.
+
+
+Résultat : Réussi</code></pre>
+
+      <p>
+        L'examen du fichier complet a confirmé :
+      </p>
+
+      <ul>
+
+        <li>La présence des huit sections attendues.</li>
+        <li>La conservation simultanée des sept catégories de résultats.</li>
+        <li>La cohérence des calculs IPv4 et IPv6.</li>
+        <li>La précision des grandes valeurs numériques.</li>
+        <li>L'intégration du résultat d'appartenance.</li>
+        <li>L'intégration du résultat de comparaison.</li>
+        <li>La présence des limites et avertissements techniques.</li>
+        <li>L'exclusion des données URL prévues.</li>
+        <li>La confirmation du numéro de version 0.5.0.</li>
+
+      </ul>
+
+      <h3>14.18 — Tests de non-régression v0.5.0</h3>
+
+      <pre><code>TEST 19 — ENCODAGE
+
+Entrée :
+TAKOUBAKOY LAB &amp; Sécurité
+
+Résultat :
+TAKOUBAKOY%20LAB%20%26%20S%C3%A9curit%C3%A9
+
+Statut : Réussi
+
+
+TEST 20 — DÉCODAGE
+
+Entrée :
+TAKOUBAKOY%20LAB%20%26%20S%C3%A9curit%C3%A9
+
+Résultat :
+TAKOUBAKOY LAB &amp; Sécurité
+
+Statut : Réussi
+
+
+TEST 21 — ENCODAGE INVALIDE
+
+Entrée :
+TAKOUBAKOY%ZZ
+
+Message obtenu :
+
+Impossible de traiter cette chaîne :
+encodage invalide.
+
+Champ de résultat : Vide
+
+Statut : Réussi</code></pre>
+
+      <p>
+        Les trois scénarios de non-régression
+        ont réussi après l'intégration
+        du moteur Subnet Analyzer.
+      </p>
+
+      <h3>14.19 — Réinitialisation générale v0.5.0</h3>
+
+      <p>
+        Le test 22 portait sur la commande
+        Effacer toutes les analyses.
+      </p>
+
+      <p>
+        La procédure prévoyait :
+      </p>
+
+      <ul>
+
+        <li>L'effacement des champs et résultats URL.</li>
+        <li>L'effacement des analyses IP.</li>
+        <li>L'effacement des calculs IPv4 et IPv6.</li>
+        <li>L'effacement des conversions IP.</li>
+        <li>L'effacement des résultats d'appartenance.</li>
+        <li>L'effacement des comparaisons CIDR.</li>
+        <li>L'effacement des données d'encodage.</li>
+        <li>La désactivation du téléchargement du rapport.</li>
+        <li>La conservation du numéro de version.</li>
+
+      </ul>
+
+      <p>
+        Le fonctionnement de la réinitialisation
+        a été confirmé par l'utilisateur
+        à la fin de la procédure mobile.
+      </p>
+
+      <h3>14.20 — Bilan final de la version 0.5.0</h3>
+
+      <ul class="validation-list">
+
+        <li>
+          <span>Appartenance CIDR — vérifications isolées</span>
+          <strong>12 / 12</strong>
+        </li>
+
+        <li>
+          <span>Comparaison CIDR — vérifications isolées</span>
+          <strong>10 / 10</strong>
+        </li>
+
+        <li>
+          <span>Rejet de saisies — vérifications isolées</span>
+          <strong>12 / 12</strong>
+        </li>
+
+        <li>
+          <span>IP Membership Checker — smartphone</span>
+          <strong>8 / 8</strong>
+        </li>
+
+        <li>
+          <span>CIDR Comparator — smartphone</span>
+          <strong>9 / 9</strong>
+        </li>
+
+        <li>
+          <span>Rapport technique intégré</span>
+          <strong>1 / 1</strong>
+        </li>
+
+        <li>
+          <span>Non-régression de l'encodage</span>
+          <strong>3 / 3</strong>
+        </li>
+
+        <li>
+          <span>Réinitialisation générale</span>
+          <strong>1 / 1</strong>
+        </li>
+
+      </ul>
+
+      <div class="experiment-summary">
+
+        <div class="experiment-metric">
+          <p>Vérifications isolées</p>
+          <strong>34 / 34</strong>
+        </div>
+
+        <div class="experiment-metric">
+          <p>Scénarios fonctionnels mobiles</p>
+          <strong>22 / 22</strong>
+        </div>
+
+        <div class="experiment-metric">
+          <p>Total des vérifications v0.5.0</p>
+          <strong>56 / 56</strong>
+        </div>
+
+        <div class="experiment-metric">
+          <p>Échecs observés dans ces scénarios</p>
+          <strong>0</strong>
         </div>
 
       </div>
@@ -1931,19 +2638,30 @@ encodage invalide.</code></pre>
       <div class="technical-note">
 
         <p>
-          Les 61 vérifications correspondent
+          Les 56 vérifications correspondent
           à la somme des essais isolés
           et des scénarios fonctionnels documentés
-          pour cette version.
-          Elles ne représentent pas 61 fonctionnalités
-          distinctes ni une couverture exhaustive du code.
+          pour la version 0.5.0.
         </p>
 
         <p>
-          Les résultats confirment
-          le fonctionnement des scénarios testés.
+          Les résultats mobiles reposent sur
+          les sorties de l'interface et le rapport
+          transmis par l'utilisateur.
+          La réinitialisation générale repose
+          sur sa confirmation du scénario final.
+        </p>
+
+        <p>
+          Ces résultats ne représentent pas
+          56 fonctionnalités distinctes,
+          une couverture exhaustive du code
+          ou une certification de sécurité.
+        </p>
+
+        <p>
           La compatibilité avec tous les navigateurs,
-          l'exhaustivité des contrôles de saisie
+          les performances à grande échelle
           et la sécurité globale de l'application
           restent à étudier.
         </p>
@@ -1957,11 +2675,8 @@ encodage invalide.</code></pre>
     <section class="content-section" id="historique">
 
       <div class="section-heading">
-
         <p class="eyebrow">DÉVELOPPEMENT</p>
-
-        <h2>13. Historique des versions</h2>
-
+        <h2>15. Historique des versions</h2>
       </div>
 
       <h3>Version 0.1.0</h3>
@@ -1969,13 +2684,9 @@ encodage invalide.</code></pre>
       <ul>
 
         <li>Moteur d'analyse URL.</li>
-
         <li>Reconnaissance et normalisation IPv4/IPv6.</li>
-
         <li>Encodage et décodage URL.</li>
-
         <li>Interface adaptative.</li>
-
         <li>Rapport technique local.</li>
 
       </ul>
@@ -1985,17 +2696,11 @@ encodage invalide.</code></pre>
       <ul>
 
         <li>Calculateur de sous-réseaux IPv4.</li>
-
         <li>Préfixes /0 à /32.</li>
-
         <li>Masques, wildcard et broadcast.</li>
-
         <li>Capacités et plages d'adresses.</li>
-
         <li>Représentations binaires.</li>
-
         <li>Cas particuliers /31 et /32.</li>
-
         <li>Extension du rapport technique.</li>
 
       </ul>
@@ -2005,19 +2710,12 @@ encodage invalide.</code></pre>
       <ul>
 
         <li>Calculateur de sous-réseaux IPv6.</li>
-
         <li>Préfixes /0 à /128.</li>
-
         <li>Arithmétique BigInt sur 128 bits.</li>
-
         <li>Développement et compression IPv6.</li>
-
         <li>Limites exactes des blocs.</li>
-
         <li>Masques hexadécimaux et représentations binaires.</li>
-
         <li>Calculs des préfixes non alignés.</li>
-
         <li>Rapport combiné IPv4 et IPv6.</li>
 
       </ul>
@@ -2027,26 +2725,39 @@ encodage invalide.</code></pre>
       <ul>
 
         <li>Introduction d'IP Address Converter.</li>
-
         <li>Conversion bidirectionnelle IPv4 et IPv6.</li>
-
         <li>Formats adresse, décimal, binaire et hexadécimal.</li>
-
         <li>Sélection explicite de la famille IP.</li>
-
         <li>Calculs exacts avec BigInt.</li>
-
-        <li>Contrôle des limites numériques sur 32 et 128 bits.</li>
-
+        <li>Contrôle des limites numériques.</li>
         <li>Rejet des entiers négatifs et caractères invalides.</li>
-
         <li>Affichage des adresses développées et compressées.</li>
-
         <li>Intégration des conversions au rapport technique.</li>
-
         <li>Intégration à la réinitialisation générale.</li>
+        <li>61 vérifications documentées réussies.</li>
 
-        <li>Validation isolée et fonctionnelle documentée.</li>
+      </ul>
+
+      <h3>Version 0.5.0 — 27 décembre 2026</h3>
+
+      <ul>
+
+        <li>Introduction du moteur Subnet Analyzer 1.0.0.</li>
+        <li>Séparation du moteur de calcul et du contrôleur.</li>
+        <li>Introduction d'IP Membership Checker.</li>
+        <li>Introduction de CIDR Comparator.</li>
+        <li>Analyse d'appartenance IPv4 et IPv6.</li>
+        <li>Calcul du décalage exact dans les blocs.</li>
+        <li>Normalisation des blocs CIDR comparés.</li>
+        <li>Détection des inclusions et blocs identiques.</li>
+        <li>Détection des blocs disjoints.</li>
+        <li>Calcul exact des intersections.</li>
+        <li>Arithmétique BigInt pour les deux familles IP.</li>
+        <li>Contrôle des incompatibilités IPv4 et IPv6.</li>
+        <li>Intégration des deux modules au rapport.</li>
+        <li>Extension du rapport à huit sections.</li>
+        <li>Intégration à la réinitialisation générale.</li>
+        <li>56 vérifications documentées réussies.</li>
 
       </ul>
 
@@ -2057,108 +2768,80 @@ encodage invalide.</code></pre>
     <section class="content-section" id="limites">
 
       <div class="section-heading">
-
         <p class="eyebrow">ANALYSE</p>
-
-        <h2>14. Limites et perspectives</h2>
-
+        <h2>16. Limites et perspectives</h2>
       </div>
 
       <p>
-        Network Inspector est une suite d'analyse
-        syntaxique, de calcul et de conversion réseau.
+        Network Inspector constitue une suite
+        d'analyse syntaxique, de calcul,
+        de conversion et de comparaison réseau.
         Il ne réalise pas de scan actif.
       </p>
 
-      <h3>Fonctionnalités non proposées en v0.4.0</h3>
+      <h3>16.1 — Fonctionnalités non proposées en v0.5.0</h3>
 
       <ul>
 
         <li>Résolution DNS.</li>
-
         <li>Scan de ports distants.</li>
-
         <li>Vérification de disponibilité des serveurs.</li>
-
         <li>Analyse des certificats TLS.</li>
-
         <li>Géolocalisation des adresses IP.</li>
-
         <li>Vérification de réputation des domaines.</li>
-
-        <li>Comparaison automatique de blocs CIDR.</li>
-
-        <li>Vérification d'appartenance à un sous-réseau.</li>
-
-        <li>Détection des chevauchements de sous-réseaux.</li>
+        <li>Découverte des machines d'un réseau.</li>
+        <li>Subdivision automatique de blocs CIDR.</li>
+        <li>Planification automatique d'adressage VLSM.</li>
+        <li>Agrégation automatique de plusieurs préfixes.</li>
 
       </ul>
 
-      <h3>Vérifications complémentaires prévues</h3>
+      <h3>16.2 — Vérifications complémentaires prévues</h3>
 
       <ul>
 
         <li>Validation sur les navigateurs de bureau.</li>
-
         <li>Validation sur d'autres navigateurs mobiles.</li>
-
         <li>Essais des URL contenant des identifiants.</li>
-
         <li>Essais des protocoles non autorisés.</li>
-
         <li>Vérification des limites de longueur des saisies.</li>
-
         <li>Tests complémentaires des notations IPv6.</li>
-
         <li>Tests de nouvelles combinaisons numériques.</li>
-
+        <li>Tests supplémentaires des relations CIDR sur IPv6.</li>
+        <li>Tests complémentaires des adresses IPv4 représentées en IPv6.</li>
         <li>Amélioration des messages d'erreur.</li>
-
         <li>Audit de l'interface et de son accessibilité.</li>
-
         <li>Vérification indépendante des échanges réseau.</li>
 
       </ul>
 
-      <h3>Perspective — Subnet Analyzer</h3>
+      <h3>16.3 — Perspectives d'ingénierie réseau</h3>
 
       <p>
-        L'évolution envisagée pour la version 0.5.0
-        concerne l'analyse des relations
-        entre adresses IP et blocs CIDR.
+        Les prochaines expérimentations
+        pourront approfondir la planification
+        et l'organisation des espaces d'adressage.
       </p>
 
       <ul>
 
-        <li>
-          Vérifier si une adresse appartient
-          à un sous-réseau IPv4 ou IPv6.
-        </li>
-
-        <li>
-          Comparer deux blocs de même famille IP.
-        </li>
-
-        <li>
-          Identifier les blocs identiques,
-          distincts ou inclus l'un dans l'autre.
-        </li>
-
-        <li>
-          Déterminer les éventuelles intersections
-          entre blocs d'adresses.
-        </li>
+        <li>Subdivision d'un bloc en sous-réseaux.</li>
+        <li>Détermination des préfixes selon les besoins.</li>
+        <li>Planification VLSM pour les réseaux IPv4.</li>
+        <li>Agrégation et résumé de routes CIDR.</li>
+        <li>Visualisation des relations entre sous-réseaux.</li>
+        <li>Exportation de plans d'adressage.</li>
 
       </ul>
 
       <p>
         Ces fonctionnalités constituent
-        des objectifs de développement.
-        Elles ne sont pas encore disponibles
-        dans la version 0.4.0.
+        des pistes de développement.
+        Elles ne sont pas encore implémentées
+        dans Network Inspector v0.5.0.
       </p>
 
-      <h3>Références techniques</h3>
+      <h3>16.4 — Références techniques</h3>
 
       <ul>
 
@@ -2208,47 +2891,52 @@ encodage invalide.</code></pre>
     <section class="content-section" id="conclusion">
 
       <div class="section-heading">
-
         <p class="eyebrow">CONCLUSION</p>
-
-        <h2>15. Conclusion technique</h2>
-
+        <h2>17. Conclusion technique</h2>
       </div>
 
       <p>
-        Network Inspector v0.4.0 constitue
-        une évolution de l'environnement
-        d'analyse réseau développé
-        par TAKOUBAKOY LAB.
+        Network Inspector v0.5.0 étend
+        l'environnement d'analyse réseau
+        développé par TAKOUBAKOY LAB
+        avec deux nouveaux modules
+        consacrés aux relations CIDR.
       </p>
 
       <p>
-        L'intégration d'IP Address Converter permet
-        d'explorer les représentations numériques
-        des adresses IPv4 et IPv6
-        dans un environnement local.
+        IP Membership Checker permet
+        de déterminer l'appartenance d'une adresse
+        à un bloc et sa position numérique exacte.
       </p>
 
       <p>
-        Les résultats expérimentaux confirment
-        le fonctionnement des conversions
-        bidirectionnelles testées,
-        la précision des grandes valeurs numériques
-        et le contrôle des limites d'adressage.
+        CIDR Comparator permet de reconnaître
+        les blocs identiques, les inclusions
+        et les blocs disjoints,
+        ainsi que de calculer les intersections.
+      </p>
+
+      <p>
+        La séparation du moteur Subnet Analyzer
+        améliore l'organisation de l'architecture
+        et facilite la validation indépendante
+        des fonctions de calcul.
       </p>
 
       <p>
         Le programme de validation de cette version
-        comprend 40 vérifications isolées
-        et 21 scénarios fonctionnels mobiles réussis.
+        comprend 34 vérifications isolées
+        et 22 scénarios fonctionnels mobiles réussis.
+        Les résultats observés confirment
+        la précision des calculs testés,
+        y compris aux limites de l'espace IPv6.
       </p>
 
       <p>
-        Les analyses URL et IP,
-        les calculateurs de sous-réseaux,
-        le convertisseur et le rapport combiné
-        ont fonctionné conjointement
-        dans les scénarios documentés.
+        Les huit modules fonctionnels,
+        le rapport technique et la réinitialisation
+        générale constituent un environnement
+        intégré d'analyse des adresses réseau.
       </p>
 
       <p>
@@ -2261,17 +2949,17 @@ encodage invalide.</code></pre>
 
       <div class="project-panel">
 
-        <h3>Network Inspector v0.4.0</h3>
+        <h3>Network Inspector v0.5.0</h3>
 
         <p>
-          Suite publique d'analyse des adresses réseau,
-          de calcul CIDR et de conversion numérique
-          bidirectionnelle IPv4 et IPv6.
+          Suite publique d'analyse réseau,
+          de calcul CIDR, de conversion numérique,
+          d'appartenance et de comparaison
+          des blocs IPv4 et IPv6.
         </p>
 
-        <a
-          href="../../network-inspector/"
-          class="primary-link">
+        <a href="../../network-inspector/"
+           class="primary-link">
 
           Ouvrir Network Inspector
           <span aria-hidden="true">→</span>
@@ -2287,26 +2975,21 @@ encodage invalide.</code></pre>
     <section class="content-section">
 
       <div class="section-heading">
-
         <h2>Autres travaux du laboratoire</h2>
-
       </div>
 
       <p>
 
         <a href="../" class="primary-link">
-
           Retour à la recherche →
-
         </a>
 
       </p>
 
       <p>
 
-        <a
-          href="diagnostic-systeme.html"
-          class="primary-link">
+        <a href="diagnostic-systeme.html"
+           class="primary-link">
 
           Expérimentation 01 — System Diagnostic →
 
@@ -2316,9 +2999,8 @@ encodage invalide.</code></pre>
 
       <p>
 
-        <a
-          href="laboratoire-reseau-docker.html"
-          class="primary-link">
+        <a href="laboratoire-reseau-docker.html"
+           class="primary-link">
 
           Expérimentation 03 — Laboratoire réseau Docker →
 
@@ -2328,9 +3010,8 @@ encodage invalide.</code></pre>
 
       <p>
 
-        <a
-          href="sauvegarde-restauration-volumes-docker.html"
-          class="primary-link">
+        <a href="sauvegarde-restauration-volumes-docker.html"
+           class="primary-link">
 
           Expérimentation 05 — Sauvegarde et restauration Docker →
 
@@ -2340,9 +3021,8 @@ encodage invalide.</code></pre>
 
       <p>
 
-        <a
-          href="../../outils-solutions/#catalogue-outils"
-          class="primary-link">
+        <a href="../../outils-solutions/#catalogue-outils"
+           class="primary-link">
 
           Catalogue des outils numériques →
 
