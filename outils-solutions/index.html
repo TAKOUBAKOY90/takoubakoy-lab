@@ -8,7 +8,7 @@
 
   <title>IA &amp; Solutions — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Découvrez System Diagnostic et Network Inspector v0.4.0 : diagnostic informatique, analyse réseau, calcul des sous-réseaux IPv4 et IPv6 et conversion numérique bidirectionnelle sur 32 et 128 bits.">
+  <meta name="description" content="Découvrez System Diagnostic et Network Inspector v0.5.0 : diagnostic informatique, analyse réseau, calcul des sous-réseaux IPv4 et IPv6, conversion numérique, appartenance et comparaison de blocs CIDR.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="IA &amp; Solutions — TAKOUBAKOY LAB">
-  <meta property="og:description" content="Outils numériques, diagnostic informatique, analyse et conversion des adresses réseau, intelligence artificielle et indépendance numérique.">
+  <meta property="og:description" content="Outils numériques, diagnostic informatique, analyse réseau, conversion IP, comparaison CIDR, intelligence artificielle et indépendance numérique.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/outils-solutions/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:image:width" content="1200">
@@ -232,6 +232,7 @@
 
       .tool-documentation-link {
         justify-content: center;
+        text-align: center;
       }
 
     }
@@ -448,68 +449,82 @@
           </h3>
 
           <p class="tool-version">
-            Version 0.4.0
+            Version 0.5.0 — 8 modules fonctionnels
           </p>
 
           <p>
             Analysez les adresses web et réseau,
-            calculez les sous-réseaux IPv4 et IPv6
-            et convertissez les adresses IP
-            entre différentes représentations numériques.
+            calculez les sous-réseaux IPv4 et IPv6,
+            convertissez les représentations numériques,
+            vérifiez l'appartenance des adresses
+            et comparez les blocs CIDR.
           </p>
 
           <ul class="tool-catalog-features">
 
             <li>
-              Analyse des URL HTTP et HTTPS,
-              des protocoles, noms d'hôtes et ports.
+              <strong>URL Inspector :</strong>
+              analyse des URL HTTP et HTTPS,
+              protocoles, noms d'hôtes,
+              ports et paramètres.
             </li>
 
             <li>
-              Identification et normalisation
+              <strong>IP Inspector :</strong>
+              identification, classification et normalisation
               des adresses IPv4 et IPv6.
             </li>
 
             <li>
-              Calcul des sous-réseaux IPv4
-              avec préfixes CIDR de /0 à /32.
+              <strong>IPv4 Subnet Calculator :</strong>
+              calcul CIDR de /0 à /32,
+              masques, broadcast, plages d'hôtes
+              et capacités théoriques.
             </li>
 
             <li>
-              Masques, broadcast
-              et plages d'adresses hôtes IPv4.
+              <strong>IPv6 Subnet Calculator :</strong>
+              calcul CIDR de /0 à /128,
+              limites exactes des blocs,
+              masques et capacités sur 128 bits.
             </li>
 
             <li>
-              Calcul des blocs IPv6
-              avec préfixes CIDR de /0 à /128.
-            </li>
-
-            <li>
-              Conversions bidirectionnelles
-              entre adresses IP, décimal,
+              <strong>IP Address Converter :</strong>
+              conversions bidirectionnelles entre
+              adresses IP, décimal,
               binaire et hexadécimal.
             </li>
 
             <li>
-              Précision numérique BigInt
-              pour les calculs IPv6 sur 128 bits.
+              <strong>IP Membership Checker :</strong>
+              vérification de l'appartenance
+              à un bloc CIDR,
+              position et décalage numérique exact.
             </li>
 
             <li>
-              Compression et développement
-              des adresses IPv6.
+              <strong>CIDR Comparator :</strong>
+              comparaison de blocs,
+              détection des inclusions,
+              des blocs identiques et disjoints,
+              et calcul des intersections.
             </li>
 
             <li>
-              Encodage et décodage
+              <strong>URL Encoder / Decoder :</strong>
+              encodage et décodage
               des composants d'URL.
             </li>
 
             <li>
-              Rapport technique combinant
-              les analyses URL, IP,
-              les calculs CIDR et les conversions.
+              Arithmétique BigInt pour préserver
+              la précision des grandes valeurs numériques.
+            </li>
+
+            <li>
+              Rapport technique local regroupant
+              sept catégories d'analyse.
             </li>
 
           </ul>
@@ -517,10 +532,18 @@
           <div class="tool-technical-note">
 
             <p>
-              Les analyses, calculs et conversions
-              sont réalisés côté navigateur,
-              sans requête réseau vers les adresses saisies.
-              Les résultats peuvent contenir
+              L'application intègre le moteur
+              Subnet Analyzer 1.0.0.
+              Les analyses, calculs, conversions
+              et comparaisons sont effectués
+              côté navigateur, sans requête réseau
+              vers les adresses saisies.
+            </p>
+
+            <p style="margin-top: 12px;">
+              Les résultats représentent des propriétés
+              syntaxiques et mathématiques.
+              Les rapports exportés peuvent contenir
               des informations réseau sensibles.
             </p>
 
@@ -542,6 +565,24 @@
               class="tool-documentation-link">
 
               Accéder au convertisseur IP
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a
+              href="../network-inspector/#ip-membership"
+              class="tool-documentation-link">
+
+              Vérifier une appartenance CIDR
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a
+              href="../network-inspector/#cidr-comparator"
+              class="tool-documentation-link">
+
+              Comparer des blocs CIDR
               <span aria-hidden="true">→</span>
 
             </a>
