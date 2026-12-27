@@ -8,7 +8,7 @@
 
   <title>Network Inspector — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Suite locale d'analyse réseau : URL, IPv4, IPv6, calcul et comparaison des blocs CIDR, conversion numérique et vérification d'appartenance aux sous-réseaux.">
+  <meta name="description" content="Network Inspector v0.6.0 : analyse URL et IP, calcul des sous-réseaux IPv4 et IPv6, conversion, comparaison CIDR, subdivision, planification VLSM et agrégation réseau.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Network Inspector — TAKOUBAKOY LAB">
-  <meta property="og:description" content="Analyse URL et IP, calcul des sous-réseaux IPv4 et IPv6, conversion numérique et comparaison des blocs CIDR.">
+  <meta property="og:description" content="Suite locale d'analyse, de calcul et de planification réseau IPv4 et IPv6.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/network-inspector/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:locale" content="fr_FR">
@@ -33,10 +33,12 @@
     /* ========================================
        TAKOUBAKOY LAB
        NETWORK INSPECTOR
-       Interface 0.5.0
+       Interface 0.6.0
 
-       IP Membership Checker
-       CIDR Comparator
+       Network Planner
+       Subnet Divider
+       VLSM Planner
+       CIDR Aggregator
     ======================================== */
 
     .inspector-page [hidden] {
@@ -480,6 +482,88 @@
       overflow-wrap: anywhere;
     }
 
+    /* ========================================
+       NETWORK PLANNER 1.0.0
+    ======================================== */
+
+    .planner-textarea {
+      min-height: 200px !important;
+      font-family: monospace !important;
+      line-height: 1.8 !important;
+    }
+
+    .planner-number-input {
+      font-family: monospace !important;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inspector-plan-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .inspector-plan-row {
+      min-width: 0;
+      padding: 20px;
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 9px;
+      background: var(--bg-secondary, #0c1522);
+    }
+
+    .inspector-plan-row > strong {
+      display: block;
+      margin-bottom: 16px;
+      color: var(--accent-blue);
+      font-size: 1.05rem;
+      line-height: 1.6;
+      overflow-wrap: anywhere;
+    }
+
+    .inspector-plan-details {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+      margin: 0;
+    }
+
+    .inspector-plan-details dt {
+      color: var(--text-muted);
+      font-size: 0.83rem;
+    }
+
+    .inspector-plan-details dd {
+      margin: 0 0 10px;
+      color: var(--text-main);
+      font-family: monospace;
+      font-size: 0.9rem;
+      line-height: 1.65;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+      user-select: text;
+    }
+
+    .inspector-plan-details dd:last-child {
+      margin-bottom: 0;
+    }
+
+    .planner-pagination {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+      margin-bottom: 20px;
+    }
+
+    .planner-pagination button {
+      flex: 1 1 160px;
+      justify-content: center;
+    }
+
     /* RAPPORT */
 
     .inspector-reset {
@@ -513,6 +597,16 @@
       margin-bottom: 16px;
     }
 
+    /* TABLETTES */
+
+    @media (max-width: 800px) {
+
+      .inspector-plan-list {
+        grid-template-columns: 1fr;
+      }
+
+    }
+
     /* SMARTPHONES */
 
     @media (max-width: 600px) {
@@ -544,18 +638,25 @@
         grid-column: auto;
       }
 
-      .inspector-result {
+      .inspector-result,
+      .inspector-plan-row {
         padding: 16px;
       }
 
-      .inspector-actions {
+      .inspector-actions,
+      .planner-pagination {
         align-items: stretch;
         flex-direction: column;
       }
 
-      .inspector-actions button {
+      .inspector-actions button,
+      .planner-pagination button {
         justify-content: center;
         width: 100%;
+      }
+
+      .planner-pagination button {
+        flex-basis: auto;
       }
 
       .inspector-navigation {
@@ -575,7 +676,8 @@
 
       .subnet-binary dd,
       .ipv6-address dd,
-      .converter-value dd {
+      .converter-value dd,
+      .inspector-plan-details dd {
         font-size: 0.85rem;
       }
 
@@ -591,7 +693,9 @@
 
   <script src="../assets/js/modules/subnet-analyzer.js?v=1.0.0" defer></script>
 
-  <script src="../assets/js/modules/network-inspector.js?v=0.5.0" defer></script>
+  <script src="../assets/js/modules/network-planner.js?v=1.0.0" defer></script>
+
+  <script src="../assets/js/modules/network-inspector.js?v=0.6.0" defer></script>
 
   <script src="../assets/js/main.js" defer></script>
 
@@ -603,10 +707,9 @@
 
   <header class="site-header">
 
-    <a
-      href="../index.html"
-      class="brand"
-      aria-label="TAKOUBAKOY LAB — Accueil">
+    <a href="../index.html"
+       class="brand"
+       aria-label="TAKOUBAKOY LAB — Accueil">
 
       <img
         src="../assets/images/takoubakoy-lab-logo.svg"
@@ -643,16 +746,15 @@
 
   </header>
 
-  <main
-    id="network-inspector"
-    class="inspector-page">
+  <main id="network-inspector"
+        class="inspector-page">
 
     <!-- PRÉSENTATION -->
 
     <section class="inspector-hero">
 
       <p class="eyebrow">
-        OUTIL D'ANALYSE RÉSEAU
+        ANALYSE &amp; PLANIFICATION RÉSEAU
       </p>
 
       <h1>Network <span>Inspector</span></h1>
@@ -661,8 +763,8 @@
 
         Analysez les adresses web et IP,
         calculez les sous-réseaux IPv4 et IPv6,
-        convertissez les représentations numériques
-        et comparez les blocs CIDR
+        convertissez et comparez les blocs CIDR,
+        puis concevez vos plans d'adressage
         directement dans votre navigateur.
 
       </p>
@@ -685,6 +787,12 @@
 
         <a href="#cidr-comparator">Comparaison CIDR</a>
 
+        <a href="#subnet-divider">Subdivision CIDR</a>
+
+        <a href="#vlsm-planner">Planification VLSM</a>
+
+        <a href="#cidr-aggregator">Agrégation CIDR</a>
+
         <a href="#url-codec">Encodage</a>
 
         <a href="#inspector-report">Rapport</a>
@@ -702,7 +810,7 @@
 
         <p class="report-note">
           JavaScript doit être activé pour utiliser
-          les fonctionnalités de Network Inspector.
+          Network Inspector.
         </p>
 
       </noscript>
@@ -711,9 +819,7 @@
 
     <!-- URL INSPECTOR -->
 
-    <section
-      class="inspector-section"
-      id="url-inspector">
+    <section class="inspector-section" id="url-inspector">
 
       <div class="section-heading">
 
@@ -729,10 +835,9 @@
 
       <div class="inspector-panel">
 
-        <form
-          id="ni-url-form"
-          class="inspector-form"
-          autocomplete="off">
+        <form id="ni-url-form"
+              class="inspector-form"
+              autocomplete="off">
 
           <label for="ni-url-input">
             Adresse URL
@@ -771,71 +876,55 @@
 
         </form>
 
-        <p
-          id="ni-url-status"
-          class="inspector-status"
-          role="status">
+        <p id="ni-url-status"
+           class="inspector-status"
+           role="status">
 
           En attente d'une adresse URL.
 
         </p>
 
-        <div
-          id="ni-url-results"
-          class="inspector-results"
-          hidden>
+        <div id="ni-url-results"
+             class="inspector-results"
+             hidden>
 
           <h3>Résultats de l'analyse</h3>
 
           <dl class="inspector-result-grid">
 
             <div class="inspector-result inspector-result-highlight">
-
               <dt>Protocole</dt>
               <dd id="ni-url-protocol">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result">
-
               <dt>Port normalisé</dt>
               <dd id="ni-url-port">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result inspector-result-wide">
-
               <dt>Nom d'hôte normalisé</dt>
               <dd id="ni-url-host">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result inspector-result-wide">
-
               <dt>Type d'hôte</dt>
               <dd id="ni-url-host-type">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result inspector-result-wide">
-
               <dt>Chemin de l'URL</dt>
               <dd id="ni-url-path">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result">
-
               <dt>Nombre de paramètres</dt>
               <dd id="ni-url-query-count">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result">
-
               <dt>Fragment</dt>
               <dd id="ni-url-fragment">Non disponible</dd>
-
             </div>
 
           </dl>
@@ -844,9 +933,8 @@
 
             <h4>Paramètres détectés</h4>
 
-            <ul
-              id="ni-url-parameters"
-              class="inspector-parameter-list">
+            <ul id="ni-url-parameters"
+                class="inspector-parameter-list">
             </ul>
 
             <p class="inspector-help">
@@ -864,9 +952,7 @@
 
     <!-- IP INSPECTOR -->
 
-    <section
-      class="inspector-section"
-      id="ip-inspector">
+    <section class="inspector-section" id="ip-inspector">
 
       <div class="section-heading">
 
@@ -881,14 +967,11 @@
 
       <div class="inspector-panel">
 
-        <form
-          id="ni-ip-form"
-          class="inspector-form"
-          autocomplete="off">
+        <form id="ni-ip-form"
+              class="inspector-form"
+              autocomplete="off">
 
-          <label for="ni-ip-input">
-            Adresse IP
-          </label>
+          <label for="ni-ip-input">Adresse IP</label>
 
           <input
             type="text"
@@ -923,43 +1006,35 @@
 
         </form>
 
-        <p
-          id="ni-ip-status"
-          class="inspector-status"
-          role="status">
+        <p id="ni-ip-status"
+           class="inspector-status"
+           role="status">
 
           En attente d'une adresse IP.
 
         </p>
 
-        <div
-          id="ni-ip-results"
-          class="inspector-results"
-          hidden>
+        <div id="ni-ip-results"
+             class="inspector-results"
+             hidden>
 
           <h3>Résultats de l'analyse</h3>
 
           <dl class="inspector-result-grid">
 
             <div class="inspector-result inspector-result-highlight">
-
               <dt>Version IP</dt>
               <dd id="ni-ip-version">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result">
-
               <dt>Catégorie d'adresse</dt>
               <dd id="ni-ip-scope">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result inspector-result-wide">
-
               <dt>Adresse normalisée</dt>
               <dd id="ni-ip-normalized">Non disponible</dd>
-
             </div>
 
           </dl>
@@ -972,9 +1047,7 @@
 
     <!-- IPV4 SUBNET CALCULATOR -->
 
-    <section
-      class="inspector-section"
-      id="subnet-calculator">
+    <section class="inspector-section" id="subnet-calculator">
 
       <div class="section-heading">
 
@@ -990,10 +1063,9 @@
 
       <div class="inspector-panel">
 
-        <form
-          id="ni-subnet-form"
-          class="inspector-form"
-          autocomplete="off">
+        <form id="ni-subnet-form"
+              class="inspector-form"
+              autocomplete="off">
 
           <label for="ni-subnet-input">
             Adresse IPv4 avec préfixe CIDR
@@ -1014,7 +1086,6 @@
 
             Saisissez une adresse IPv4 suivie
             d'un préfixe CIDR compris entre /0 et /32.
-
             Exemple : 192.168.1.42/24.
 
           </p>
@@ -1032,43 +1103,35 @@
 
         </form>
 
-        <p
-          id="ni-subnet-status"
-          class="inspector-status"
-          role="status">
+        <p id="ni-subnet-status"
+           class="inspector-status"
+           role="status">
 
           En attente d'une adresse IPv4 avec préfixe CIDR.
 
         </p>
 
-        <div
-          id="ni-subnet-results"
-          class="inspector-results"
-          hidden>
+        <div id="ni-subnet-results"
+             class="inspector-results"
+             hidden>
 
           <h3>Résultats du calcul IPv4</h3>
 
           <dl class="inspector-result-grid">
 
             <div class="inspector-result">
-
               <dt>Adresse saisie</dt>
               <dd id="ni-subnet-input-value">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result">
-
               <dt>Préfixe CIDR</dt>
               <dd id="ni-subnet-prefix">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result inspector-result-highlight inspector-result-wide">
-
               <dt>Adresse réseau</dt>
               <dd id="ni-subnet-network">Non disponible</dd>
-
             </div>
 
           </dl>
@@ -1080,24 +1143,18 @@
             <dl class="inspector-result-grid">
 
               <div class="inspector-result">
-
                 <dt>Masque de sous-réseau</dt>
                 <dd id="ni-subnet-mask">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result">
-
                 <dt>Masque inverse (wildcard)</dt>
                 <dd id="ni-subnet-wildcard">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide">
-
                 <dt>Adresse de broadcast</dt>
                 <dd id="ni-subnet-broadcast">Non disponible</dd>
-
               </div>
 
             </dl>
@@ -1111,17 +1168,13 @@
             <dl class="inspector-result-grid">
 
               <div class="inspector-result">
-
                 <dt>Premier hôte théorique</dt>
                 <dd id="ni-subnet-first">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result">
-
                 <dt>Dernier hôte théorique</dt>
                 <dd id="ni-subnet-last">Non disponible</dd>
-
               </div>
 
             </dl>
@@ -1135,17 +1188,13 @@
             <dl class="inspector-result-grid">
 
               <div class="inspector-result inspector-result-highlight">
-
                 <dt>Nombre total d'adresses</dt>
                 <dd id="ni-subnet-total">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-highlight">
-
                 <dt>Nombre théorique d'hôtes</dt>
                 <dd id="ni-subnet-hosts">Non disponible</dd>
-
               </div>
 
             </dl>
@@ -1159,17 +1208,13 @@
             <dl class="inspector-result-grid">
 
               <div class="inspector-result inspector-result-wide subnet-binary">
-
                 <dt>Adresse IPv4 en binaire</dt>
                 <dd id="ni-subnet-binary-ip">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide subnet-binary">
-
                 <dt>Masque en binaire</dt>
                 <dd id="ni-subnet-binary-mask">Non disponible</dd>
-
               </div>
 
             </dl>
@@ -1188,9 +1233,7 @@
 
     <!-- IPV6 SUBNET CALCULATOR -->
 
-    <section
-      class="inspector-section"
-      id="ipv6-subnet-calculator">
+    <section class="inspector-section" id="ipv6-subnet-calculator">
 
       <div class="section-heading">
 
@@ -1206,10 +1249,9 @@
 
       <div class="inspector-panel">
 
-        <form
-          id="ni-ipv6-subnet-form"
-          class="inspector-form"
-          autocomplete="off">
+        <form id="ni-ipv6-subnet-form"
+              class="inspector-form"
+              autocomplete="off">
 
           <label for="ni-ipv6-subnet-input">
             Adresse IPv6 avec préfixe CIDR
@@ -1226,14 +1268,12 @@
             aria-describedby="ni-ipv6-subnet-help"
             required>
 
-          <p
-            id="ni-ipv6-subnet-help"
-            class="inspector-help">
+          <p id="ni-ipv6-subnet-help"
+             class="inspector-help">
 
             Saisissez une adresse IPv6 sans crochets
             ni identifiant de zone, suivie d'un préfixe
             compris entre /0 et /128.
-
             Exemple : 2001:db8::1/64.
 
           </p>
@@ -1251,50 +1291,40 @@
 
         </form>
 
-        <p
-          id="ni-ipv6-subnet-status"
-          class="inspector-status"
-          role="status">
+        <p id="ni-ipv6-subnet-status"
+           class="inspector-status"
+           role="status">
 
           En attente d'une adresse IPv6 avec préfixe CIDR.
 
         </p>
 
-        <div
-          id="ni-ipv6-subnet-results"
-          class="inspector-results"
-          hidden>
+        <div id="ni-ipv6-subnet-results"
+             class="inspector-results"
+             hidden>
 
           <h3>Résultats du calcul IPv6</h3>
 
           <dl class="inspector-result-grid">
 
             <div class="inspector-result inspector-result-wide ipv6-address">
-
               <dt>Adresse saisie normalisée</dt>
               <dd id="ni-ipv6-subnet-input-value">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result">
-
               <dt>Préfixe CIDR</dt>
               <dd id="ni-ipv6-subnet-prefix">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result">
-
               <dt>Nombre de bits hors préfixe</dt>
               <dd id="ni-ipv6-subnet-host-bits">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result inspector-result-highlight inspector-result-wide ipv6-address">
-
               <dt>Préfixe réseau</dt>
               <dd id="ni-ipv6-subnet-network">Non disponible</dd>
-
             </div>
 
           </dl>
@@ -1306,24 +1336,18 @@
             <dl class="inspector-result-grid">
 
               <div class="inspector-result inspector-result-wide ipv6-address">
-
                 <dt>Adresse développée</dt>
                 <dd id="ni-ipv6-subnet-expanded">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide ipv6-address">
-
                 <dt>Adresse compressée</dt>
                 <dd id="ni-ipv6-subnet-compressed">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide ipv6-address">
-
                 <dt>Masque hexadécimal</dt>
                 <dd id="ni-ipv6-subnet-mask">Non disponible</dd>
-
               </div>
 
             </dl>
@@ -1337,17 +1361,13 @@
             <dl class="inspector-result-grid">
 
               <div class="inspector-result inspector-result-wide ipv6-address">
-
                 <dt>Première adresse du bloc</dt>
                 <dd id="ni-ipv6-subnet-first">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide ipv6-address">
-
                 <dt>Dernière adresse du bloc</dt>
                 <dd id="ni-ipv6-subnet-last">Non disponible</dd>
-
               </div>
 
             </dl>
@@ -1361,10 +1381,8 @@
             <dl class="inspector-result-grid">
 
               <div class="inspector-result inspector-result-wide ipv6-capacity">
-
                 <dt>Nombre total exact d'adresses</dt>
                 <dd id="ni-ipv6-subnet-total">Non disponible</dd>
-
               </div>
 
             </dl>
@@ -1378,29 +1396,21 @@
             <dl class="inspector-result-grid">
 
               <div class="inspector-result inspector-result-wide subnet-binary">
-
                 <dt>Adresse IPv6 en binaire</dt>
                 <dd id="ni-ipv6-subnet-binary-ip">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide subnet-binary">
-
                 <dt>Masque IPv6 en binaire</dt>
                 <dd id="ni-ipv6-subnet-binary-mask">Non disponible</dd>
-
               </div>
 
             </dl>
 
           </div>
 
-          <p
-            id="ni-ipv6-subnet-note"
-            class="subnet-note">
-
+          <p id="ni-ipv6-subnet-note" class="subnet-note">
             Non disponible
-
           </p>
 
         </div>
@@ -1411,9 +1421,7 @@
 
     <!-- IP ADDRESS CONVERTER -->
 
-    <section
-      class="inspector-section"
-      id="ip-converter">
+    <section class="inspector-section" id="ip-converter">
 
       <div class="section-heading">
 
@@ -1430,10 +1438,9 @@
 
       <div class="inspector-panel">
 
-        <form
-          id="ni-converter-form"
-          class="inspector-form"
-          autocomplete="off">
+        <form id="ni-converter-form"
+              class="inspector-form"
+              autocomplete="off">
 
           <div class="converter-options">
 
@@ -1502,9 +1509,7 @@
             aria-describedby="ni-converter-help"
             required>
 
-          <p
-            id="ni-converter-help"
-            class="inspector-help">
+          <p id="ni-converter-help" class="inspector-help">
 
             Sélectionnez la famille IP et le format
             correspondant à votre saisie.
@@ -1515,26 +1520,15 @@
 
           <details class="converter-examples">
 
-            <summary>
-              Exemples de formats acceptés
-            </summary>
+            <summary>Exemples de formats acceptés</summary>
 
             <ul>
 
-              <li>
-                Adresse IPv4 :
-                <code>192.168.1.1</code>
-              </li>
+              <li>Adresse IPv4 : <code>192.168.1.1</code></li>
 
-              <li>
-                Adresse IPv6 :
-                <code>2001:db8::1</code>
-              </li>
+              <li>Adresse IPv6 : <code>2001:db8::1</code></li>
 
-              <li>
-                Entier décimal :
-                <code>3232235777</code>
-              </li>
+              <li>Entier décimal : <code>3232235777</code></li>
 
               <li>
                 Binaire :
@@ -1546,10 +1540,7 @@
                 <code>11000000.10101000.00000001.00000001</code>
               </li>
 
-              <li>
-                Hexadécimal :
-                <code>0xc0a80101</code>
-              </li>
+              <li>Hexadécimal : <code>0xc0a80101</code></li>
 
               <li>
                 Hexadécimal IPv6 :
@@ -1559,17 +1550,9 @@
             </ul>
 
             <p class="inspector-help">
-
-              Les valeurs binaires peuvent utiliser
-              le préfixe 0b ou être saisies sans préfixe.
-
-              Les représentations binaires IPv6 complètes
-              peuvent être organisées en huit groupes
+              Les préfixes 0b et 0x sont facultatifs.
+              Le binaire IPv6 complet peut utiliser huit groupes
               de 16 bits séparés par des deux-points.
-
-              Les valeurs hexadécimales peuvent utiliser
-              le préfixe 0x ou être saisies sans préfixe.
-
             </p>
 
           </details>
@@ -1587,50 +1570,40 @@
 
         </form>
 
-        <p
-          id="ni-converter-status"
-          class="inspector-status"
-          role="status">
+        <p id="ni-converter-status"
+           class="inspector-status"
+           role="status">
 
           En attente d'une valeur à convertir.
 
         </p>
 
-        <div
-          id="ni-converter-results"
-          class="inspector-results"
-          hidden>
+        <div id="ni-converter-results"
+             class="inspector-results"
+             hidden>
 
           <h3>Résultats de la conversion</h3>
 
           <dl class="inspector-result-grid">
 
             <div class="inspector-result inspector-result-highlight">
-
               <dt>Version IP</dt>
               <dd id="ni-converter-version">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result">
-
               <dt>Format d'entrée</dt>
               <dd id="ni-converter-input-format">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result inspector-result-wide inspector-result-highlight converter-value">
-
               <dt>Adresse IP normalisée</dt>
               <dd id="ni-converter-normalized">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result inspector-result-wide">
-
               <dt>Longueur de l'adresse en bits</dt>
               <dd id="ni-converter-bits">Non disponible</dd>
-
             </div>
 
           </dl>
@@ -1642,24 +1615,18 @@
             <dl class="inspector-result-grid">
 
               <div class="inspector-result inspector-result-wide converter-value converter-decimal">
-
                 <dt>Entier décimal exact</dt>
                 <dd id="ni-converter-decimal">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide converter-value">
-
                 <dt>Valeur hexadécimale</dt>
                 <dd id="ni-converter-hexadecimal">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide converter-value">
-
                 <dt>Représentation binaire</dt>
                 <dd id="ni-converter-binary">Non disponible</dd>
-
               </div>
 
             </dl>
@@ -1673,17 +1640,13 @@
             <dl class="inspector-result-grid">
 
               <div class="inspector-result inspector-result-wide converter-value">
-
                 <dt>Adresse développée</dt>
                 <dd id="ni-converter-expanded">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide converter-value">
-
                 <dt>Adresse compressée</dt>
                 <dd id="ni-converter-compressed">Non disponible</dd>
-
               </div>
 
             </dl>
@@ -1694,18 +1657,15 @@
 
             Les conversions numériques utilisent des entiers
             exacts et respectent les limites IPv4 et IPv6.
-
-            Une conversion change la représentation
-            d'une adresse, mais ne transforme pas
-            une adresse IPv4 en adresse IPv6,
-            ni inversement.
+            Une conversion change la représentation d'une
+            adresse sans effectuer de traduction de protocole.
 
           </p>
 
           <p class="inspector-help">
 
-            Vous pouvez sélectionner et copier une valeur
-            obtenue, puis la réutiliser dans le convertisseur
+            Vous pouvez copier une valeur obtenue
+            et la réutiliser dans le convertisseur
             avec le format d'entrée correspondant.
 
           </p>
@@ -1718,9 +1678,7 @@
 
     <!-- IP MEMBERSHIP CHECKER -->
 
-    <section
-      class="inspector-section"
-      id="ip-membership">
+    <section class="inspector-section" id="ip-membership">
 
       <div class="section-heading">
 
@@ -1736,10 +1694,9 @@
 
       <div class="inspector-panel">
 
-        <form
-          id="ni-membership-form"
-          class="inspector-form"
-          autocomplete="off">
+        <form id="ni-membership-form"
+              class="inspector-form"
+              autocomplete="off">
 
           <div class="analyzer-input-grid">
 
@@ -1783,9 +1740,8 @@
 
           </div>
 
-          <p
-            id="ni-membership-help"
-            class="inspector-help">
+          <p id="ni-membership-help"
+             class="inspector-help">
 
             L'adresse et le bloc doivent appartenir
             à la même famille IP.
@@ -1827,50 +1783,40 @@ Résultat : adresse incluse</pre>
 
         </form>
 
-        <p
-          id="ni-membership-status"
-          class="inspector-status"
-          role="status">
+        <p id="ni-membership-status"
+           class="inspector-status"
+           role="status">
 
           En attente d'une adresse IP et d'un bloc CIDR.
 
         </p>
 
-        <div
-          id="ni-membership-results"
-          class="inspector-results"
-          hidden>
+        <div id="ni-membership-results"
+             class="inspector-results"
+             hidden>
 
           <h3>Résultats de l'appartenance</h3>
 
           <dl class="inspector-result-grid">
 
             <div class="inspector-result inspector-result-wide analyzer-relation">
-
               <dt>Appartenance au bloc CIDR</dt>
               <dd id="ni-membership-member">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result">
-
               <dt>Version IP</dt>
               <dd id="ni-membership-version">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result converter-value">
-
               <dt>Adresse analysée</dt>
               <dd id="ni-membership-address">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result inspector-result-wide inspector-result-highlight converter-value">
-
               <dt>Bloc CIDR normalisé</dt>
               <dd id="ni-membership-network">Non disponible</dd>
-
             </div>
 
           </dl>
@@ -1882,17 +1828,13 @@ Résultat : adresse incluse</pre>
             <dl class="inspector-result-grid">
 
               <div class="inspector-result inspector-result-wide converter-value">
-
                 <dt>Première adresse</dt>
                 <dd id="ni-membership-first">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide converter-value">
-
                 <dt>Dernière adresse</dt>
                 <dd id="ni-membership-last">Non disponible</dd>
-
               </div>
 
             </dl>
@@ -1906,24 +1848,18 @@ Résultat : adresse incluse</pre>
             <dl class="inspector-result-grid">
 
               <div class="inspector-result inspector-result-wide">
-
                 <dt>Position de l'adresse</dt>
                 <dd id="ni-membership-position">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide analyzer-number">
-
                 <dt>Décalage depuis le début du bloc</dt>
                 <dd id="ni-membership-offset">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide inspector-result-highlight analyzer-number">
-
                 <dt>Nombre total d'adresses du bloc</dt>
                 <dd id="ni-membership-total">Non disponible</dd>
-
               </div>
 
             </dl>
@@ -1934,14 +1870,9 @@ Résultat : adresse incluse</pre>
 
             L'appartenance représente une relation
             mathématique entre l'adresse et le bloc CIDR.
-
-            Une adresse incluse dans un bloc
-            n'est pas nécessairement attribuable
-            à un hôte ni accessible sur un réseau réel.
-
-            Le décalage est calculé à partir
-            de la première adresse du bloc,
-            dont le décalage est égal à zéro.
+            Elle ne garantit pas que l'adresse soit
+            attribuable à un hôte ou accessible.
+            Le décalage de la première adresse est égal à zéro.
 
           </p>
 
@@ -1953,9 +1884,7 @@ Résultat : adresse incluse</pre>
 
     <!-- CIDR COMPARATOR -->
 
-    <section
-      class="inspector-section"
-      id="cidr-comparator">
+    <section class="inspector-section" id="cidr-comparator">
 
       <div class="section-heading">
 
@@ -1971,10 +1900,9 @@ Résultat : adresse incluse</pre>
 
       <div class="inspector-panel">
 
-        <form
-          id="ni-comparison-form"
-          class="inspector-form"
-          autocomplete="off">
+        <form id="ni-comparison-form"
+              class="inspector-form"
+              autocomplete="off">
 
           <div class="analyzer-input-grid">
 
@@ -2018,9 +1946,8 @@ Résultat : adresse incluse</pre>
 
           </div>
 
-          <p
-            id="ni-comparison-help"
-            class="inspector-help">
+          <p id="ni-comparison-help"
+             class="inspector-help">
 
             Saisissez deux blocs CIDR de même famille IP.
             Le moteur normalise les préfixes avant
@@ -2069,43 +1996,35 @@ Résultat : A contient B</pre>
 
         </form>
 
-        <p
-          id="ni-comparison-status"
-          class="inspector-status"
-          role="status">
+        <p id="ni-comparison-status"
+           class="inspector-status"
+           role="status">
 
           En attente de deux blocs CIDR à comparer.
 
         </p>
 
-        <div
-          id="ni-comparison-results"
-          class="inspector-results"
-          hidden>
+        <div id="ni-comparison-results"
+             class="inspector-results"
+             hidden>
 
           <h3>Résultats de la comparaison</h3>
 
           <dl class="inspector-result-grid">
 
             <div class="inspector-result inspector-result-wide analyzer-relation">
-
               <dt>Relation entre les blocs</dt>
               <dd id="ni-comparison-relation">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result inspector-result-highlight">
-
               <dt>Chevauchement</dt>
               <dd id="ni-comparison-overlap">Non disponible</dd>
-
             </div>
 
             <div class="inspector-result">
-
               <dt>Version IP</dt>
               <dd id="ni-comparison-version">Non disponible</dd>
-
             </div>
 
           </dl>
@@ -2117,31 +2036,23 @@ Résultat : A contient B</pre>
             <dl class="inspector-result-grid">
 
               <div class="inspector-result inspector-result-wide converter-value">
-
                 <dt>Bloc A</dt>
                 <dd id="ni-comparison-network-a">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide analyzer-number">
-
                 <dt>Nombre d'adresses du bloc A</dt>
                 <dd id="ni-comparison-total-a">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide converter-value">
-
                 <dt>Bloc B</dt>
                 <dd id="ni-comparison-network-b">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide analyzer-number">
-
                 <dt>Nombre d'adresses du bloc B</dt>
                 <dd id="ni-comparison-total-b">Non disponible</dd>
-
               </div>
 
             </dl>
@@ -2155,31 +2066,23 @@ Résultat : A contient B</pre>
             <dl class="inspector-result-grid">
 
               <div class="inspector-result inspector-result-wide inspector-result-highlight converter-value">
-
                 <dt>Intersection CIDR</dt>
                 <dd id="ni-comparison-intersection">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide converter-value">
-
                 <dt>Première adresse commune</dt>
                 <dd id="ni-comparison-first">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide converter-value">
-
                 <dt>Dernière adresse commune</dt>
                 <dd id="ni-comparison-last">Non disponible</dd>
-
               </div>
 
               <div class="inspector-result inspector-result-wide inspector-result-highlight analyzer-number">
-
                 <dt>Nombre exact d'adresses communes</dt>
                 <dd id="ni-comparison-common-count">Non disponible</dd>
-
               </div>
 
             </dl>
@@ -2191,14 +2094,684 @@ Résultat : A contient B</pre>
             Deux blocs CIDR alignés de même famille IP
             peuvent être disjoints, identiques
             ou inclus l'un dans l'autre.
+            En cas de chevauchement, l'intersection
+            correspond au bloc le plus spécifique.
+            Les capacités sont mathématiques.
 
-            En cas de chevauchement,
-            l'intersection correspond
-            au bloc le plus spécifique.
+          </p>
 
-            Les capacités affichées représentent
-            des nombres d'adresses mathématiques
-            et non des machines détectées sur un réseau.
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================
+         NETWORK PLANNER — SUBNET DIVIDER
+    ======================================== -->
+
+    <section class="inspector-section" id="subnet-divider">
+
+      <div class="section-heading">
+
+        <h2>Subnet Divider</h2>
+
+        <p>
+
+          Divisez un bloc CIDR IPv4 ou IPv6
+          en sous-réseaux de taille identique.
+          Explorez les résultats grâce à une
+          navigation paginée.
+
+        </p>
+
+      </div>
+
+      <div class="inspector-panel">
+
+        <form id="ni-divider-form"
+              class="inspector-form"
+              autocomplete="off">
+
+          <label for="ni-divider-cidr-input">
+            Bloc CIDR parent
+          </label>
+
+          <input
+            type="text"
+            id="ni-divider-cidr-input"
+            placeholder="192.168.1.0/24"
+            maxlength="132"
+            autocapitalize="none"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="ni-divider-help"
+            required>
+
+          <div class="analyzer-input-grid">
+
+            <div class="analyzer-input-field">
+
+              <label for="ni-divider-prefix-input">
+                Nouveau préfixe CIDR
+              </label>
+
+              <input
+                type="text"
+                inputmode="numeric"
+                id="ni-divider-prefix-input"
+                placeholder="26"
+                maxlength="3"
+                class="planner-number-input"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="ni-divider-help"
+                required>
+
+            </div>
+
+            <div class="analyzer-input-field">
+
+              <label for="ni-divider-limit-input">
+                Sous-réseaux par page
+              </label>
+
+              <select id="ni-divider-limit-input" required>
+
+                <option value="1">1</option>
+
+                <option value="2">2</option>
+
+                <option value="4">4</option>
+
+                <option value="8">8</option>
+
+                <option value="16">16</option>
+
+                <option value="32">32</option>
+
+                <option value="64" selected>64</option>
+
+                <option value="128">128</option>
+
+              </select>
+
+            </div>
+
+          </div>
+
+          <label for="ni-divider-index-input">
+            Indice de départ
+          </label>
+
+          <input
+            type="text"
+            inputmode="numeric"
+            id="ni-divider-index-input"
+            value="0"
+            maxlength="39"
+            class="planner-number-input"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="ni-divider-index-help"
+            required>
+
+          <p id="ni-divider-index-help"
+             class="inspector-help">
+
+            Les indices commencent à zéro.
+            Utilisez un entier décimal sans séparateur
+            pour accéder directement à un sous-réseau.
+
+          </p>
+
+          <p id="ni-divider-help" class="inspector-help">
+
+            Le nouveau préfixe doit être supérieur
+            ou égal au préfixe initial.
+            Saisissez le nouveau préfixe sans barre oblique.
+            Les limites sont /32 pour IPv4 et /128 pour IPv6.
+
+          </p>
+
+          <details class="converter-examples">
+
+            <summary>Exemples de subdivision CIDR</summary>
+
+            <pre class="analyzer-example">Subdivision IPv4
+
+Bloc parent : 192.168.1.0/24
+Nouveau préfixe : 26
+Indice de départ : 0
+
+Sous-réseaux obtenus : 4
+Adresses par sous-réseau : 64
+
+192.168.1.0/26
+192.168.1.64/26
+192.168.1.128/26
+192.168.1.192/26</pre>
+
+            <pre class="analyzer-example">Subdivision IPv6
+
+Bloc parent : 2001:db8:abcd::/48
+Nouveau préfixe : 64
+Indice de départ : 0
+
+Sous-réseaux obtenus : 65536</pre>
+
+          </details>
+
+          <div class="inspector-actions">
+
+            <button type="submit" class="primary-link">
+
+              Subdiviser le bloc CIDR
+              <span aria-hidden="true">→</span>
+
+            </button>
+
+          </div>
+
+        </form>
+
+        <p id="ni-divider-status"
+           class="inspector-status"
+           role="status">
+
+          En attente d'un bloc CIDR à subdiviser.
+
+        </p>
+
+        <div id="ni-divider-results"
+             class="inspector-results"
+             hidden>
+
+          <h3>Résultats de la subdivision</h3>
+
+          <dl class="inspector-result-grid">
+
+            <div class="inspector-result">
+              <dt>Version IP</dt>
+              <dd id="ni-divider-version">Non disponible</dd>
+            </div>
+
+            <div class="inspector-result">
+              <dt>Nouveau préfixe</dt>
+              <dd id="ni-divider-prefix">Non disponible</dd>
+            </div>
+
+            <div class="inspector-result inspector-result-wide inspector-result-highlight converter-value">
+              <dt>Bloc parent normalisé</dt>
+              <dd id="ni-divider-parent">Non disponible</dd>
+            </div>
+
+            <div class="inspector-result inspector-result-wide inspector-result-highlight analyzer-number">
+              <dt>Nombre exact de sous-réseaux</dt>
+              <dd id="ni-divider-count">Non disponible</dd>
+            </div>
+
+            <div class="inspector-result inspector-result-wide analyzer-number">
+              <dt>Adresses par sous-réseau</dt>
+              <dd id="ni-divider-addresses-per-subnet">Non disponible</dd>
+            </div>
+
+          </dl>
+
+          <div class="subnet-group">
+
+            <h4>Pagination des résultats</h4>
+
+            <dl class="inspector-result-grid">
+
+              <div class="inspector-result analyzer-number">
+                <dt>Indice de début</dt>
+                <dd id="ni-divider-start-index">Non disponible</dd>
+              </div>
+
+              <div class="inspector-result analyzer-number">
+                <dt>Indice de fin</dt>
+                <dd id="ni-divider-end-index">Non disponible</dd>
+              </div>
+
+              <div class="inspector-result">
+                <dt>Sous-réseaux affichés</dt>
+                <dd id="ni-divider-displayed">Non disponible</dd>
+              </div>
+
+              <div class="inspector-result analyzer-number">
+                <dt>Indice suivant</dt>
+                <dd id="ni-divider-next-index">Non disponible</dd>
+              </div>
+
+            </dl>
+
+          </div>
+
+          <div
+            class="planner-pagination"
+            role="group"
+            aria-label="Navigation des pages de subdivision">
+
+            <button
+              type="button"
+              id="ni-divider-previous"
+              class="primary-link"
+              aria-controls="ni-divider-list"
+              disabled>
+
+              <span aria-hidden="true">←</span>
+              Page précédente
+
+            </button>
+
+            <button
+              type="button"
+              id="ni-divider-next"
+              class="primary-link"
+              aria-controls="ni-divider-list"
+              disabled>
+
+              Page suivante
+              <span aria-hidden="true">→</span>
+
+            </button>
+
+          </div>
+
+          <div class="subnet-group">
+
+            <h4>Sous-réseaux de la page actuelle</h4>
+
+            <ul id="ni-divider-list"
+                class="inspector-plan-list">
+            </ul>
+
+          </div>
+
+          <p class="subnet-note">
+
+            La subdivision utilise une arithmétique exacte.
+            Le nombre de résultats est limité
+            à 128 sous-réseaux par page.
+            Seule la page actuelle est incluse
+            dans le rapport technique.
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================
+         NETWORK PLANNER — VLSM PLANNER
+    ======================================== -->
+
+    <section class="inspector-section" id="vlsm-planner">
+
+      <div class="section-heading">
+
+        <h2>VLSM Planner</h2>
+
+        <p>
+
+          Concevez un plan d'adressage IPv4
+          en attribuant à chaque sous-réseau
+          un bloc adapté à ses besoins en hôtes.
+
+        </p>
+
+      </div>
+
+      <div class="inspector-panel">
+
+        <form id="ni-vlsm-form"
+              class="inspector-form"
+              autocomplete="off">
+
+          <label for="ni-vlsm-cidr-input">
+            Bloc IPv4 parent
+          </label>
+
+          <input
+            type="text"
+            id="ni-vlsm-cidr-input"
+            placeholder="192.168.1.0/24"
+            maxlength="132"
+            autocapitalize="none"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="ni-vlsm-help"
+            required>
+
+          <label for="ni-vlsm-requests-input">
+            Besoins en sous-réseaux
+          </label>
+
+          <textarea
+            id="ni-vlsm-requests-input"
+            class="planner-textarea"
+            placeholder="Administration;100&#10;Développement;50&#10;Invités;20&#10;Maintenance;10"
+            maxlength="32768"
+            autocapitalize="none"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="ni-vlsm-requests-help"
+            required></textarea>
+
+          <p id="ni-vlsm-requests-help"
+             class="inspector-help">
+
+            Saisissez un besoin par ligne au format
+            Nom;Nombre d'hôtes.
+            Un nombre seul est également accepté.
+            La limite est de 128 besoins.
+
+          </p>
+
+          <p id="ni-vlsm-help"
+             class="inspector-help">
+
+            Le moteur utilise IPv4 et trie les besoins
+            de la plus grande à la plus petite capacité.
+            Chaque sous-réseau réserve une adresse réseau
+            et une adresse de broadcast.
+
+          </p>
+
+          <details class="converter-examples">
+
+            <summary>Exemple de planification VLSM</summary>
+
+            <pre class="analyzer-example">Bloc parent
+
+192.168.1.0/24
+
+Besoins
+
+Administration;100
+Développement;50
+Invités;20
+Maintenance;10
+
+Plan attendu
+
+Administration :
+192.168.1.0/25
+
+Développement :
+192.168.1.128/26
+
+Invités :
+192.168.1.192/27
+
+Maintenance :
+192.168.1.224/28
+
+Adresses allouées aux blocs : 240
+Adresses restantes : 16</pre>
+
+          </details>
+
+          <div class="inspector-actions">
+
+            <button type="submit" class="primary-link">
+
+              Générer le plan VLSM
+              <span aria-hidden="true">→</span>
+
+            </button>
+
+          </div>
+
+        </form>
+
+        <p id="ni-vlsm-status"
+           class="inspector-status"
+           role="status">
+
+          En attente d'un bloc IPv4 et des besoins en sous-réseaux.
+
+        </p>
+
+        <div id="ni-vlsm-results"
+             class="inspector-results"
+             hidden>
+
+          <h3>Résultats de la planification VLSM</h3>
+
+          <dl class="inspector-result-grid">
+
+            <div class="inspector-result">
+              <dt>Version IP</dt>
+              <dd id="ni-vlsm-version">Non disponible</dd>
+            </div>
+
+            <div class="inspector-result">
+              <dt>Nombre de sous-réseaux</dt>
+              <dd id="ni-vlsm-subnet-count">Non disponible</dd>
+            </div>
+
+            <div class="inspector-result inspector-result-wide inspector-result-highlight converter-value">
+              <dt>Bloc parent normalisé</dt>
+              <dd id="ni-vlsm-parent">Non disponible</dd>
+            </div>
+
+            <div class="inspector-result inspector-result-wide analyzer-number">
+              <dt>Capacité totale du bloc parent</dt>
+              <dd id="ni-vlsm-parent-total">Non disponible</dd>
+            </div>
+
+            <div class="inspector-result inspector-result-highlight analyzer-number">
+              <dt>Adresses allouées aux blocs</dt>
+              <dd id="ni-vlsm-allocated">Non disponible</dd>
+            </div>
+
+            <div class="inspector-result inspector-result-highlight analyzer-number">
+              <dt>Adresses non allouées aux blocs</dt>
+              <dd id="ni-vlsm-unallocated">Non disponible</dd>
+            </div>
+
+          </dl>
+
+          <div class="subnet-group">
+
+            <h4>Plan d'adressage généré</h4>
+
+            <ul id="ni-vlsm-list"
+                class="inspector-plan-list">
+            </ul>
+
+          </div>
+
+          <p class="subnet-note">
+
+            Le planificateur utilise le modèle
+            conventionnel IPv4 avec des préfixes
+            allant jusqu'à /30.
+            Les cas particuliers /31 et /32
+            ne sont pas utilisés pour les allocations VLSM.
+
+            Le plan généré est théorique.
+            Il n'est pas appliqué automatiquement
+            à des équipements réseau.
+
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ========================================
+         NETWORK PLANNER — CIDR AGGREGATOR
+    ======================================== -->
+
+    <section class="inspector-section" id="cidr-aggregator">
+
+      <div class="section-heading">
+
+        <h2>CIDR Aggregator</h2>
+
+        <p>
+
+          Regroupez plusieurs blocs IPv4 ou IPv6,
+          supprimez les redondances
+          et obtenez une représentation CIDR
+          de leur union exacte.
+
+        </p>
+
+      </div>
+
+      <div class="inspector-panel">
+
+        <form id="ni-aggregator-form"
+              class="inspector-form"
+              autocomplete="off">
+
+          <label for="ni-aggregator-input">
+            Blocs CIDR à agréger
+          </label>
+
+          <textarea
+            id="ni-aggregator-input"
+            class="planner-textarea"
+            placeholder="192.168.0.0/24&#10;192.168.1.0/24&#10;192.168.2.0/24&#10;192.168.3.0/24"
+            maxlength="32768"
+            autocapitalize="none"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="ni-aggregator-help"
+            required></textarea>
+
+          <p id="ni-aggregator-help"
+             class="inspector-help">
+
+            Saisissez jusqu'à 256 blocs CIDR,
+            à raison d'un bloc par ligne.
+            Tous les blocs doivent appartenir
+            à la même famille IP.
+
+          </p>
+
+          <details class="converter-examples">
+
+            <summary>Exemples d'agrégation CIDR</summary>
+
+            <pre class="analyzer-example">Agrégation IPv4
+
+192.168.0.0/24
+192.168.1.0/24
+192.168.2.0/24
+192.168.3.0/24
+
+Résultat :
+
+192.168.0.0/22
+
+Nombre d'adresses : 1024</pre>
+
+            <pre class="analyzer-example">Agrégation IPv6
+
+2001:db8::/65
+2001:db8:0:0:8000::/65
+
+Résultat :
+
+2001:db8::/64
+
+Nombre d'adresses :
+
+18446744073709551616</pre>
+
+            <pre class="analyzer-example">Blocs non fusionnables
+
+192.168.0.0/24
+192.168.2.0/24
+
+Résultat :
+
+192.168.0.0/24
+192.168.2.0/24
+
+Les deux blocs restent séparés.</pre>
+
+          </details>
+
+          <div class="inspector-actions">
+
+            <button type="submit" class="primary-link">
+
+              Agréger les blocs CIDR
+              <span aria-hidden="true">→</span>
+
+            </button>
+
+          </div>
+
+        </form>
+
+        <p id="ni-aggregator-status"
+           class="inspector-status"
+           role="status">
+
+          En attente de blocs CIDR à agréger.
+
+        </p>
+
+        <div id="ni-aggregator-results"
+             class="inspector-results"
+             hidden>
+
+          <h3>Résultats de l'agrégation</h3>
+
+          <dl class="inspector-result-grid">
+
+            <div class="inspector-result inspector-result-wide">
+              <dt>Version IP</dt>
+              <dd id="ni-aggregator-version">Non disponible</dd>
+            </div>
+
+            <div class="inspector-result">
+              <dt>Nombre de blocs d'entrée</dt>
+              <dd id="ni-aggregator-input-count">Non disponible</dd>
+            </div>
+
+            <div class="inspector-result inspector-result-highlight">
+              <dt>Nombre de blocs après agrégation</dt>
+              <dd id="ni-aggregator-output-count">Non disponible</dd>
+            </div>
+
+            <div class="inspector-result inspector-result-wide inspector-result-highlight analyzer-number">
+              <dt>Nombre exact d'adresses distinctes</dt>
+              <dd id="ni-aggregator-total">Non disponible</dd>
+            </div>
+
+          </dl>
+
+          <div class="subnet-group">
+
+            <h4>Blocs CIDR résultants</h4>
+
+            <ul id="ni-aggregator-list"
+                class="inspector-plan-list">
+            </ul>
+
+          </div>
+
+          <p class="subnet-note">
+
+            L'agrégation supprime les blocs redondants
+            et fusionne les blocs adjacents compatibles.
+            L'ensemble des adresses d'origine
+            est conservé exactement.
+
+            Les résultats ne constituent pas
+            une modification des tables de routage.
 
           </p>
 
@@ -2210,9 +2783,7 @@ Résultat : A contient B</pre>
 
     <!-- URL ENCODER / DECODER -->
 
-    <section
-      class="inspector-section"
-      id="url-codec">
+    <section class="inspector-section" id="url-codec">
 
       <div class="section-heading">
 
@@ -2227,10 +2798,9 @@ Résultat : A contient B</pre>
 
       <div class="inspector-panel">
 
-        <form
-          id="ni-codec-form"
-          class="inspector-form"
-          autocomplete="off">
+        <form id="ni-codec-form"
+              class="inspector-form"
+              autocomplete="off">
 
           <label for="ni-codec-input">
             Texte à traiter
@@ -2283,10 +2853,9 @@ Résultat : A contient B</pre>
 
         </form>
 
-        <p
-          id="ni-codec-status"
-          class="inspector-status"
-          role="status">
+        <p id="ni-codec-status"
+           class="inspector-status"
+           role="status">
 
           En attente d'une chaîne à traiter.
 
@@ -2298,19 +2867,18 @@ Résultat : A contient B</pre>
 
     <!-- RAPPORT TECHNIQUE -->
 
-    <section
-      class="inspector-section"
-      id="inspector-report">
+    <section class="inspector-section" id="inspector-report">
 
       <div class="section-heading">
 
         <h2>Rapport technique</h2>
 
         <p>
-          Exportez les analyses URL et IP,
-          les calculs et conversions d'adresses,
-          ainsi que les résultats d'appartenance
-          et de comparaison CIDR.
+
+          Exportez les résultats d'analyse,
+          de calcul, de conversion et de planification
+          dans un fichier texte généré localement.
+
         </p>
 
       </div>
@@ -2318,24 +2886,27 @@ Résultat : A contient B</pre>
       <div class="inspector-panel">
 
         <p>
-          Le rapport contient les informations principales
-          des sept modules d'analyse,
-          de calcul et de conversion.
+
+          Le rapport contient dix catégories de résultats
+          réparties dans onze sections,
+          dont les plans VLSM, les agrégations CIDR
+          et la page de subdivision calculée.
+
         </p>
 
         <p>
+
           Les chemins d'URL, paramètres,
           contenus des fragments et résultats
           d'encodage ne sont pas inclus dans le fichier.
+
         </p>
 
         <p class="inspector-help">
 
-          Effectuez au moins une analyse,
-          un calcul, une conversion IP,
-          une vérification d'appartenance
-          ou une comparaison CIDR
-          pour activer le téléchargement.
+          Effectuez au moins une analyse
+          ou un calcul exportable pour activer
+          le téléchargement.
 
         </p>
 
@@ -2366,8 +2937,9 @@ Résultat : A contient B</pre>
         <p class="inspector-help">
 
           Le fichier peut contenir des noms d'hôtes,
-          des adresses IP, leurs représentations numériques
-          et des informations relatives aux sous-réseaux.
+          des adresses IP, des noms de sous-réseaux,
+          des représentations numériques
+          et des plans d'adressage sensibles.
           Vérifiez son contenu avant de le partager.
 
         </p>
@@ -2378,9 +2950,7 @@ Résultat : A contient B</pre>
 
     <!-- CONFIDENTIALITÉ ET LIMITES -->
 
-    <section
-      class="inspector-section"
-      id="inspector-privacy">
+    <section class="inspector-section" id="inspector-privacy">
 
       <div class="section-heading">
 
@@ -2390,18 +2960,13 @@ Résultat : A contient B</pre>
 
       <div class="inspector-note">
 
-        <h3>Analyse locale des adresses</h3>
+        <h3>Analyse et planification locales</h3>
 
         <p>
-          Network Inspector analyse la structure
-          des informations saisies directement
-          dans votre navigateur.
-        </p>
-
-        <p>
-          Le module ne transmet pas les adresses saisies
-          à un service distant et ne réalise pas
-          de requête réseau vers ces adresses.
+          Network Inspector analyse les informations
+          saisies directement dans votre navigateur.
+          Il ne réalise pas de requête réseau
+          vers les adresses analysées.
         </p>
 
         <p>
@@ -2424,7 +2989,8 @@ Résultat : A contient B</pre>
         </p>
 
         <p>
-          Les préfixes IPv4 /31 sont traités dans le contexte
+          Les préfixes IPv4 /31 sont traités
+          dans le calculateur IPv4 selon le contexte
           des liaisons point à point.
           Le préfixe /32 représente une seule adresse IPv4.
         </p>
@@ -2436,34 +3002,46 @@ Résultat : A contient B</pre>
         </p>
 
         <p>
-          Le convertisseur d'adresses IP utilise
-          l'arithmétique BigInt pour représenter
-          les valeurs numériques exactes.
-          Il refuse les valeurs hors des limites
-          de la famille d'adresses sélectionnée.
+          Le convertisseur d'adresses IP permet
+          de représenter une adresse sous différentes formes.
+          Il ne réalise pas de traduction de protocole.
         </p>
 
         <p>
-          La conversion numérique ne réalise pas
-          de traduction entre les protocoles IPv4 et IPv6.
-          Elle permet uniquement de représenter
-          une même adresse sous différentes formes.
+          IP Membership Checker et CIDR Comparator
+          déterminent des relations mathématiques
+          entre adresses et blocs CIDR.
+          Ils ne découvrent pas les machines présentes
+          sur un réseau.
+        </p>
+
+        <h3>Network Planner</h3>
+
+        <p>
+          Subnet Divider divise un bloc CIDR
+          en sous-réseaux de taille identique.
+          Les résultats sont paginés pour maîtriser
+          les ressources du navigateur.
         </p>
 
         <p>
-          IP Membership Checker détermine
-          l'appartenance mathématique
-          d'une adresse à un bloc CIDR.
-          Une appartenance positive ne garantit pas
-          que l'adresse est utilisable ou joignable.
+          VLSM Planner génère un plan IPv4
+          à partir des besoins en adresses hôtes.
+          Il utilise les conventions d'adressage
+          avec réservation de l'adresse réseau
+          et de l'adresse de broadcast.
         </p>
 
         <p>
-          CIDR Comparator compare les limites
-          normalisées de deux blocs
-          appartenant à la même famille IP.
-          Il ne découvre pas les réseaux
-          ni les équipements réellement connectés.
+          CIDR Aggregator calcule l'union exacte
+          des blocs saisis et supprime les redondances.
+          Il ne configure aucune route sur un réseau réel.
+        </p>
+
+        <p>
+          Les plans générés sont théoriques.
+          Leur déploiement nécessite une validation
+          adaptée à l'environnement réseau concerné.
         </p>
 
         <p>
@@ -2487,9 +3065,7 @@ Résultat : A contient B</pre>
           utilisez System Diagnostic.
         </p>
 
-        <a
-          href="../diagnostic/"
-          class="primary-link">
+        <a href="../diagnostic/" class="primary-link">
 
           Ouvrir System Diagnostic
           <span aria-hidden="true">→</span>
