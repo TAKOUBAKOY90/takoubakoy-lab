@@ -1,0 +1,1485 @@
+name: Network Exporter — Tests automatiques
+
+on:
+  push:
+    branches:
+      - lab-dev
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  exporter-tests:
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    steps:
+
+      - name: Récupération du dépôt
+        uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Configuration de Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Vérification syntaxique
+        run: |
+          node --check assets/js/modules/network-exporter.js
+          node --check assets/js/modules/network-exporter-ui.js
+
+      - name: Installation de Chromium
+        run: |
+          npm install \
+            --prefix "$RUNNER_TEMP/ni-ci" \
+            --no-save \
+            --package-lock=false \
+            playwright@1.66.1
+
+          "$RUNNER_TEMP/ni-ci/node_modules/.bin/playwright" \
+            install --with-deps chromium
+
+      - name: Validation des exportations JSON et CSV
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/ni-ci/node_modules"
+
+          python3 -m http.server 8765 \
+            --bind 127.0.0.1 \
+            > "$RUNNER_TEMP/ni-http.log" 2>&1 &
+
+          server_pid=$!
+
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          for i in {1..30}; do
+            if curl -fsS \
+              http://127.0.0.1:8765/network-inspector/ \
+              > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          curl -fsS \
+            http://127.0.0.1:8765/network-inspector/ \
+            > /dev/null
+
+          node <<'NODE'
+
+          const assert = require("node:assert/strict");
+
+          const fs = require("node:fs/promises");
+
+          const { chromium } = require("playwright");
+
+          (async () => {
+
+            const browser = await chromium.launch({
+              headless: true
+            });
+
+            let passed = 0;
+
+            try {
+
+              const page = await browser.newPage({
+
+                viewport: {
+                  width: 390,
+                  height: 844
+                },
+
+                isMobile: true,
+
+                hasTouch: true,
+
+                acceptDownloads: true
+
+              });
+
+              page.setDefaultTimeout(7000);
+
+              const origin =
+                "http://127.0.0.1:8765";
+
+              const errors = [];
+
+              const remoteRequests = [];
+
+              let auditing = false;
+
+              page.on("pageerror", error => {
+
+                errors.push(error.message);
+
+              });
+
+              await page.route("**/*", route => {
+
+                const url = new URL(
+                  route.request().url()
+                );
+
+                if (
+
+                  ["http:", "https:"].includes(url.protocol) &&
+
+                  url.origin !== origin
+
+                ) {
+
+                  if (auditing) {
+
+                    remoteRequests.push(url.origin);
+
+                  }
+
+                  return route.abort();
+
+                }
+
+                return route.continue();
+
+              });
+
+              await page.goto(
+                origin + "/network-inspector/"
+              );
+
+              await page.waitForLoadState("networkidle");
+
+              auditing = true;
+
+              /* UTILITAIRES */
+
+              const field = id =>
+                page.locator("#ni-" + id);
+
+              const fill = async (id, value) => {
+
+                await field(id).fill(value);
+
+              };
+
+              const submit = async type => {
+
+                await field(type + "-form")
+
+                  .locator('button[type="submit"]')
+
+                  .click();
+
+              };
+
+              const check = async (name, callback) => {
+
+                console.log("\nTEST — " + name);
+
+                await callback();
+
+                passed++;
+
+                console.log("OK — " + name);
+
+              };
+
+              const download = async format => {
+
+                const pending = page.waitForEvent(
+                  "download"
+                );
+
+                await field("export-" + format).click();
+
+                const file = await pending;
+
+                assert.equal(
+
+                  file.suggestedFilename(),
+
+                  "takoubakoy-network-inspector." + format
+
+                );
+
+                assert.equal(
+
+                  await file.failure(),
+
+                  null
+
+                );
+
+                return fs.readFile(
+
+                  await file.path(),
+
+                  "utf8"
+
+                );
+
+              };
+
+              const section = (report, id) => {
+
+                const result = report.sections.find(
+                  item => item.id === id
+                );
+
+                assert.ok(
+                  result,
+                  "Section absente : " + id
+                );
+
+                return result;
+
+              };
+
+              const maximumIPv6 =
+
+                "340282366920938463463374607431768211456";
+
+              const lastIPv6Index =
+
+                "340282366920938463463374607431768211455";
+
+              let jsonContent;
+
+              let csvContent;
+
+              let report;
+
+              /* ========================================
+                 TEST 01 — CHARGEMENT
+              ======================================== */
+
+              await check(
+
+                "Chargement de Network Exporter",
+
+                async () => {
+
+                  const engine = await page.evaluate(() => {
+
+                    const module =
+                      window.TAKOUBAKOY_NETWORK_EXPORTER;
+
+                    if (!module) return null;
+
+                    return {
+
+                      version: module.version,
+
+                      schema: module.schemaVersion,
+
+                      frozen: Object.isFrozen(module),
+
+                      json: typeof module.toJSON,
+
+                      csv: typeof module.toCSV
+
+                    };
+
+                  });
+
+                  assert.deepEqual(engine, {
+
+                    version: "1.0.0",
+
+                    schema: "1.0.0",
+
+                    frozen: true,
+
+                    json: "function",
+
+                    csv: "function"
+
+                  });
+
+                  assert.equal(
+                    await field("export-json").count(),
+                    1
+                  );
+
+                  assert.equal(
+                    await field("export-csv").count(),
+                    1
+                  );
+
+                  assert.equal(
+                    await field("export").isDisabled(),
+                    true
+                  );
+
+                  assert.equal(
+                    await field("export-json").isDisabled(),
+                    true
+                  );
+
+                  assert.equal(
+                    await field("export-csv").isDisabled(),
+                    true
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 02 — MOTEUR JSON
+              ======================================== */
+
+              await check(
+
+                "Précision et validation du moteur JSON",
+
+                async () => {
+
+                  const result = await page.evaluate(() => {
+
+                    const engine =
+                      window.TAKOUBAKOY_NETWORK_EXPORTER;
+
+                    const input = {
+
+                      inspectorVersion: "0.6.0",
+
+                      sections: [
+
+                        {
+
+                          id: "test",
+
+                          title: "Test IPv6",
+
+                          records: [
+
+                            {
+
+                              capacity: 2n ** 128n,
+
+                              enabled: true,
+
+                              offset: null
+
+                            }
+
+                          ]
+
+                        }
+
+                      ]
+
+                    };
+
+                    const report = JSON.parse(
+                      engine.toJSON(input)
+                    );
+
+                    let rejected = false;
+
+                    try {
+
+                      engine.createReport({
+
+                        inspectorVersion: "0.6.0",
+
+                        sections: [
+
+                          {
+
+                            id: "test",
+
+                            title: "Valeur imprécise",
+
+                            records: [
+                              { value: 2 ** 53 }
+                            ]
+
+                          }
+
+                        ]
+
+                      });
+
+                    } catch {
+
+                      rejected = true;
+
+                    }
+
+                    return {
+
+                      report,
+
+                      rejected
+
+                    };
+
+                  });
+
+                  assert.equal(
+
+                    result.report.sections[0]
+                      .records[0].capacity,
+
+                    maximumIPv6
+
+                  );
+
+                  assert.equal(
+
+                    result.report.sections[0]
+                      .records[0].enabled,
+
+                    true
+
+                  );
+
+                  assert.equal(
+
+                    result.report.sections[0]
+                      .records[0].offset,
+
+                    null
+
+                  );
+
+                  assert.equal(
+                    result.rejected,
+                    true
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 03 — PROTECTION CSV
+              ======================================== */
+
+              await check(
+
+                "Neutralisation des formules CSV",
+
+                async () => {
+
+                  const result = await page.evaluate(() => {
+
+                    const engine =
+                      window.TAKOUBAKOY_NETWORK_EXPORTER;
+
+                    const input = {
+
+                      inspectorVersion: "0.6.0",
+
+                      sections: [
+
+                        {
+
+                          id: "test",
+
+                          title: "Protection CSV",
+
+                          records: [
+
+                            {
+
+                              formula: "=2+2",
+
+                              plus: "+2+2",
+
+                              minus: "-2+2",
+
+                              at: "@TEST",
+
+                              spaces: "  =2+2",
+
+                              quoted: 'Texte "avec", virgule',
+
+                              capacity: 2n ** 128n
+
+                            }
+
+                          ]
+
+                        }
+
+                      ]
+
+                    };
+
+                    return {
+
+                      json: engine.toJSON(input),
+
+                      csv: engine.toCSV(input)
+
+                    };
+
+                  });
+
+                  const data = JSON.parse(
+                    result.json
+                  );
+
+                  assert.equal(
+
+                    data.sections[0].records[0].formula,
+
+                    "=2+2"
+
+                  );
+
+                  for (const value of [
+
+                    "'=2+2",
+
+                    "'+2+2",
+
+                    "'-2+2",
+
+                    "'@TEST",
+
+                    "'  =2+2",
+
+                    'Texte ""avec"", virgule',
+
+                    maximumIPv6
+
+                  ]) {
+
+                    assert.ok(
+                      result.csv.includes(value),
+                      value
+                    );
+
+                  }
+
+                  assert.ok(
+                    result.csv.startsWith("\uFEFF")
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 04 — ACTIVATION DES EXPORTS
+              ======================================== */
+
+              await check(
+
+                "Activation après une analyse URL",
+
+                async () => {
+
+                  await fill(
+
+                    "url-input",
+
+                    "https://example.com:8443/private-ci-path?secret_ci=hidden_ci#fragment_ci"
+
+                  );
+
+                  await submit("url");
+
+                  assert.equal(
+
+                    await field("url-results").isVisible(),
+
+                    true
+
+                  );
+
+                  assert.equal(
+
+                    await field("export").isEnabled(),
+
+                    true
+
+                  );
+
+                  assert.equal(
+
+                    await field("export-json").isEnabled(),
+
+                    true
+
+                  );
+
+                  assert.equal(
+
+                    await field("export-csv").isEnabled(),
+
+                    true
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 05 — DIX CATÉGORIES
+              ======================================== */
+
+              await check(
+
+                "Préparation des dix catégories de résultats",
+
+                async () => {
+
+                  // IP Inspector
+
+                  await fill(
+                    "ip-input",
+                    "2001:db8::1"
+                  );
+
+                  await submit("ip");
+
+                  // IPv4 Subnet Calculator
+
+                  await fill(
+                    "subnet-input",
+                    "192.168.1.130/26"
+                  );
+
+                  await submit("subnet");
+
+                  // IPv6 Subnet Calculator
+
+                  await fill(
+                    "ipv6-subnet-input",
+                    "::/0"
+                  );
+
+                  await submit("ipv6-subnet");
+
+                  // IP Address Converter
+
+                  await field("converter-family")
+                    .selectOption("ipv6");
+
+                  await field("converter-format")
+                    .selectOption("decimal");
+
+                  await fill(
+
+                    "converter-input",
+
+                    "42540766411282592856903984951653826561"
+
+                  );
+
+                  await submit("converter");
+
+                  // IP Membership Checker
+
+                  await fill(
+
+                    "membership-address-input",
+
+                    "192.168.1.130"
+
+                  );
+
+                  await fill(
+
+                    "membership-cidr-input",
+
+                    "192.168.1.128/26"
+
+                  );
+
+                  await submit("membership");
+
+                  // CIDR Comparator
+
+                  await fill(
+
+                    "comparison-a-input",
+
+                    "2001:db8::/32"
+
+                  );
+
+                  await fill(
+
+                    "comparison-b-input",
+
+                    "2001:db8:abcd::/48"
+
+                  );
+
+                  await submit("comparison");
+
+                  // Subnet Divider
+
+                  await fill(
+                    "divider-cidr-input",
+                    "::/0"
+                  );
+
+                  await fill(
+                    "divider-prefix-input",
+                    "128"
+                  );
+
+                  await fill(
+                    "divider-index-input",
+                    lastIPv6Index
+                  );
+
+                  await submit("divider");
+
+                  // VLSM Planner
+
+                  await fill(
+
+                    "vlsm-cidr-input",
+
+                    "192.168.1.0/24"
+
+                  );
+
+                  await fill(
+
+                    "vlsm-requests-input",
+
+                    [
+
+                      "Administration;100",
+
+                      "Dev;50",
+
+                      "Invites;20",
+
+                      "Maintenance;10"
+
+                    ].join("\n")
+
+                  );
+
+                  await submit("vlsm");
+
+                  // CIDR Aggregator
+
+                  await fill(
+
+                    "aggregator-input",
+
+                    "::/1\n8000::/1"
+
+                  );
+
+                  await submit("aggregator");
+
+                  // URL Encoder
+
+                  await fill(
+
+                    "codec-input",
+
+                    "SECRET_CODEC_CI & test"
+
+                  );
+
+                  await submit("codec");
+
+                  for (const type of [
+
+                    "url",
+
+                    "ip",
+
+                    "subnet",
+
+                    "ipv6-subnet",
+
+                    "converter",
+
+                    "membership",
+
+                    "comparison",
+
+                    "divider",
+
+                    "vlsm",
+
+                    "aggregator"
+
+                  ]) {
+
+                    assert.equal(
+
+                      await field(type + "-results").isVisible(),
+
+                      true,
+
+                      type
+
+                    );
+
+                  }
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 06 — TÉLÉCHARGEMENT JSON
+              ======================================== */
+
+              await check(
+
+                "Téléchargement du rapport JSON",
+
+                async () => {
+
+                  jsonContent = await download(
+                    "json"
+                  );
+
+                  report = JSON.parse(
+                    jsonContent
+                  );
+
+                  assert.equal(
+
+                    report.application,
+
+                    "Network Inspector"
+
+                  );
+
+                  assert.equal(
+
+                    report.inspectorVersion,
+
+                    "0.6.0"
+
+                  );
+
+                  assert.equal(
+
+                    report.exporterVersion,
+
+                    "1.0.0"
+
+                  );
+
+                  assert.equal(
+
+                    report.schemaVersion,
+
+                    "1.0.0"
+
+                  );
+
+                  assert.ok(
+
+                    Number.isFinite(
+                      Date.parse(report.generatedAt)
+                    )
+
+                  );
+
+                  assert.equal(
+                    report.sections.length,
+                    10
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 07 — EXACTITUDE DES DONNÉES
+              ======================================== */
+
+              await check(
+
+                "Exactitude des résultats JSON",
+
+                async () => {
+
+                  const ip = section(
+                    report,
+                    "ip"
+                  ).records[0];
+
+                  assert.equal(
+                    ip.address,
+                    "2001:db8::1"
+                  );
+
+                  const ipv4 = section(
+                    report,
+                    "subnet"
+                  ).records[0];
+
+                  assert.equal(
+
+                    ipv4.network,
+
+                    "192.168.1.128/26"
+
+                  );
+
+                  assert.equal(
+                    ipv4.total,
+                    "64"
+                  );
+
+                  assert.equal(
+                    ipv4.hosts,
+                    "62"
+                  );
+
+                  const ipv6 = section(
+                    report,
+                    "ipv6-subnet"
+                  ).records[0];
+
+                  assert.equal(
+
+                    ipv6.total,
+
+                    maximumIPv6
+
+                  );
+
+                  const converter = section(
+                    report,
+                    "converter"
+                  ).records[0];
+
+                  assert.equal(
+
+                    converter.address,
+
+                    "2001:db8::1"
+
+                  );
+
+                  assert.equal(
+
+                    converter.decimal,
+
+                    "42540766411282592856903984951653826561"
+
+                  );
+
+                  const membership = section(
+                    report,
+                    "membership"
+                  ).records[0];
+
+                  assert.equal(
+                    membership.member,
+                    true
+                  );
+
+                  assert.equal(
+                    membership.offset,
+                    "2"
+                  );
+
+                  const comparison = section(
+                    report,
+                    "comparison"
+                  ).records[0];
+
+                  assert.equal(
+
+                    comparison.intersection,
+
+                    "2001:db8:abcd::/48"
+
+                  );
+
+                  assert.equal(
+
+                    comparison.common_count,
+
+                    "1208925819614629174706176"
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 08 — EXPORTATION DES PLANS
+              ======================================== */
+
+              await check(
+
+                "Plans CIDR, VLSM et agrégations",
+
+                async () => {
+
+                  const divider = section(
+                    report,
+                    "divider"
+                  ).records;
+
+                  assert.equal(
+                    divider.length,
+                    2
+                  );
+
+                  assert.equal(
+                    divider[0].count,
+                    maximumIPv6
+                  );
+
+                  assert.equal(
+                    divider[0].displayed,
+                    "1"
+                  );
+
+                  assert.equal(
+                    divider[0].next_index,
+                    null
+                  );
+
+                  assert.equal(
+                    divider[1].index,
+                    lastIPv6Index
+                  );
+
+                  assert.equal(
+
+                    divider[1].cidr,
+
+                    "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff/128"
+
+                  );
+
+                  const vlsm = section(
+                    report,
+                    "vlsm"
+                  ).records;
+
+                  assert.equal(
+                    vlsm.length,
+                    5
+                  );
+
+                  assert.equal(
+                    vlsm[0].allocated,
+                    "240"
+                  );
+
+                  assert.equal(
+                    vlsm[0].unallocated,
+                    "16"
+                  );
+
+                  assert.ok(
+
+                    vlsm.some(
+
+                      record =>
+
+                        record.cidr ===
+                          "192.168.1.0/25" &&
+
+                        record.name ===
+                          "Administration"
+
+                    )
+
+                  );
+
+                  const aggregator = section(
+                    report,
+                    "aggregator"
+                  ).records;
+
+                  assert.equal(
+                    aggregator.length,
+                    2
+                  );
+
+                  assert.equal(
+                    aggregator[0].total,
+                    maximumIPv6
+                  );
+
+                  assert.equal(
+                    aggregator[1].cidr,
+                    "::/0"
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 09 — TÉLÉCHARGEMENT CSV
+              ======================================== */
+
+              await check(
+
+                "Téléchargement du rapport CSV",
+
+                async () => {
+
+                  csvContent = await download(
+                    "csv"
+                  );
+
+                  assert.ok(
+                    csvContent.startsWith("\uFEFF")
+                  );
+
+                  assert.ok(
+
+                    csvContent.includes(
+
+                      '"section","title","record","field","value","type"'
+
+                    )
+
+                  );
+
+                  assert.ok(
+                    csvContent.includes(maximumIPv6)
+                  );
+
+                  assert.ok(
+                    csvContent.includes(lastIPv6Index)
+                  );
+
+                  assert.ok(
+                    csvContent.includes("192.168.1.0/25")
+                  );
+
+                  assert.ok(
+                    csvContent.includes("2001:db8:abcd::/48")
+                  );
+
+                  for (const id of [
+
+                    "url",
+
+                    "ip",
+
+                    "subnet",
+
+                    "ipv6-subnet",
+
+                    "converter",
+
+                    "membership",
+
+                    "comparison",
+
+                    "divider",
+
+                    "vlsm",
+
+                    "aggregator"
+
+                  ]) {
+
+                    assert.ok(
+
+                      csvContent.includes(
+                        '"' + id + '",'
+                      ),
+
+                      id
+
+                    );
+
+                  }
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 10 — CONFIDENTIALITÉ
+              ======================================== */
+
+              await check(
+
+                "Exclusion des données URL sensibles",
+
+                async () => {
+
+                  const url = section(
+                    report,
+                    "url"
+                  ).records[0];
+
+                  assert.equal(
+                    url.hostname,
+                    "example.com"
+                  );
+
+                  assert.equal(
+                    url.port,
+                    "8443"
+                  );
+
+                  assert.equal(
+
+                    url.path_length,
+
+                    String("/private-ci-path".length)
+
+                  );
+
+                  assert.equal(
+                    url.parameter_count,
+                    "1"
+                  );
+
+                  assert.equal(
+                    url.has_fragment,
+                    true
+                  );
+
+                  for (const secret of [
+
+                    "private-ci-path",
+
+                    "secret_ci",
+
+                    "hidden_ci",
+
+                    "fragment_ci",
+
+                    "SECRET_CODEC_CI"
+
+                  ]) {
+
+                    assert.ok(
+
+                      !jsonContent.includes(secret),
+
+                      "Donnée présente dans JSON : " + secret
+
+                    );
+
+                    assert.ok(
+
+                      !csvContent.includes(secret),
+
+                      "Donnée présente dans CSV : " + secret
+
+                    );
+
+                  }
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 11 — INVALIDATION
+              ======================================== */
+
+              await check(
+
+                "Exclusion des résultats invalidés",
+
+                async () => {
+
+                  await fill(
+
+                    "url-input",
+
+                    "https://example.org/modified"
+
+                  );
+
+                  assert.equal(
+
+                    await field("url-results").isVisible(),
+
+                    false
+
+                  );
+
+                  const updated = JSON.parse(
+
+                    await download("json")
+
+                  );
+
+                  assert.equal(
+
+                    updated.sections.length,
+
+                    9
+
+                  );
+
+                  assert.equal(
+
+                    updated.sections.some(
+                      item => item.id === "url"
+                    ),
+
+                    false
+
+                  );
+
+                  assert.ok(
+
+                    updated.sections.some(
+                      item => item.id === "vlsm"
+                    )
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 12 — RÉINITIALISATION
+              ======================================== */
+
+              await check(
+
+                "Réinitialisation des commandes d'export",
+
+                async () => {
+
+                  await field("reset").click();
+
+                  assert.equal(
+
+                    await field("export").isDisabled(),
+
+                    true
+
+                  );
+
+                  assert.equal(
+
+                    await field("export-json").isDisabled(),
+
+                    true
+
+                  );
+
+                  assert.equal(
+
+                    await field("export-csv").isDisabled(),
+
+                    true
+
+                  );
+
+                  // Une visualisation seule ne doit pas
+                  // activer les rapports historiques.
+
+                  await field("visualizer-example").click();
+
+                  assert.equal(
+
+                    await field("visualizer-results").isVisible(),
+
+                    true
+
+                  );
+
+                  assert.equal(
+
+                    await field("export-json").isDisabled(),
+
+                    true
+
+                  );
+
+                  assert.equal(
+
+                    await field("export-csv").isDisabled(),
+
+                    true
+
+                  );
+
+                  await field("reset").click();
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 13 — ERREURS ET REQUÊTES
+              ======================================== */
+
+              await check(
+
+                "Absence d'erreurs JavaScript et de requêtes externes",
+
+                async () => {
+
+                  assert.deepEqual(
+                    errors,
+                    []
+                  );
+
+                  assert.deepEqual(
+                    remoteRequests,
+                    []
+                  );
+
+                }
+
+              );
+
+              console.log("\n================================");
+
+              console.log("NETWORK EXPORTER");
+
+              console.log("Version : 1.0.0");
+
+              console.log("Schéma : 1.0.0");
+
+              console.log(
+
+                "Scénarios réussis : " + passed + " / 13"
+
+              );
+
+              console.log("================================");
+
+              assert.equal(
+                passed,
+                13
+              );
+
+            } finally {
+
+              await browser.close();
+
+            }
+
+          })().catch(error => {
+
+            console.error(error);
+
+            process.exitCode = 1;
+
+          });
+
+          NODE
