@@ -8,7 +8,7 @@
 
   <title>Recherche &amp; Innovation — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Laboratoire indépendant de recherche informatique, d'intelligence artificielle et d'ingénierie logicielle. Découvrez System Diagnostic et Network Inspector v0.5.0 avec calcul, conversion, appartenance et comparaison de blocs CIDR IPv4 et IPv6.">
+  <meta name="description" content="Laboratoire indépendant de recherche informatique, d'intelligence artificielle et d'ingénierie logicielle. Découvrez System Diagnostic et Network Inspector v0.6.0 : analyse IPv4 et IPv6, planification VLSM, subdivision et agrégation CIDR, tests automatisés.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Recherche &amp; Innovation — TAKOUBAKOY LAB">
-  <meta property="og:description" content="Recherche informatique, expérimentation, innovation et développement de technologies indépendantes.">
+  <meta property="og:description" content="Recherche informatique, ingénierie réseau, expérimentation, validation automatisée et développement de technologies indépendantes.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:image:width" content="1200">
@@ -214,6 +214,35 @@
       line-height: 1.7;
     }
 
+    /* INTÉGRATION CONTINUE */
+
+    .research-ci {
+      padding: 28px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      background: var(--bg-card);
+    }
+
+    .research-ci h3 {
+      margin-bottom: 16px;
+    }
+
+    .research-ci p {
+      color: var(--text-muted);
+    }
+
+    .research-ci .research-summary {
+      margin-top: 24px;
+    }
+
+    .research-ci .research-metric {
+      background: var(--bg-secondary);
+    }
+
+    .research-ci .experiment-actions {
+      margin-top: 24px;
+    }
+
     /* MÉTHODOLOGIE */
 
     .research-method {
@@ -275,7 +304,8 @@
         font-size: 1.6rem;
       }
 
-      .experiment-card {
+      .experiment-card,
+      .research-ci {
         padding: 24px;
       }
 
@@ -453,8 +483,9 @@
 
           <p>
             Architecture logicielle, développement
-            multiplateforme, qualité du code
-            et méthodologies de conception.
+            multiplateforme, qualité du code,
+            intégration continue et méthodologies
+            de conception.
           </p>
 
         </article>
@@ -566,6 +597,19 @@
 
         </article>
 
+        <article class="domain-card">
+
+          <h3>Tests automatisés</h3>
+
+          <p>
+            Vérifications reproductibles,
+            contrôle syntaxique, tests fonctionnels
+            dans un navigateur et détection
+            des régressions logicielles.
+          </p>
+
+        </article>
+
       </div>
 
     </section>
@@ -601,8 +645,8 @@
         </div>
 
         <div class="research-metric">
-          <strong>IPv4 / IPv6</strong>
-          <p>Calculs, conversions et analyse CIDR</p>
+          <strong>11</strong>
+          <p>Modules de Network Inspector</p>
         </div>
 
       </div>
@@ -851,17 +895,37 @@
           <h3>Network Inspector</h3>
 
           <p class="experiment-version">
-            Version 0.5.0 — Subnet Analyzer 1.0.0
+            Version 0.6.0
           </p>
 
           <p>
             Développement d'une suite d'outils web
-            d'analyse des URL et des adresses IP,
-            de calcul des sous-réseaux,
-            de conversion numérique bidirectionnelle
-            et d'analyse des relations entre blocs
-            CIDR IPv4 et IPv6.
+            d'analyse et de planification réseau,
+            intégrant les calculs IPv4 et IPv6,
+            les conversions numériques,
+            les relations CIDR et l'organisation
+            des espaces d'adressage.
           </p>
+
+          <div class="experiment-details">
+
+            <h4>Architecture des moteurs</h4>
+
+            <ul>
+
+              <li>Subnet Analyzer 1.0.0.</li>
+
+              <li>Network Planner 1.0.0.</li>
+
+              <li>Calculs entiers exacts avec BigInt.</li>
+
+              <li>Contrôleur JavaScript natif.</li>
+
+              <li>Exécution locale côté navigateur.</li>
+
+            </ul>
+
+          </div>
 
           <div class="experiment-details">
 
@@ -877,33 +941,17 @@
 
               <li>Calcul des blocs IPv6 de /0 à /128.</li>
 
-              <li>Arithmétique exacte sur 32 et 128 bits.</li>
+              <li>Conversions numériques bidirectionnelles.</li>
 
-              <li>
-                Conversion bidirectionnelle entre
-                adresse IP, décimal, binaire et hexadécimal.
-              </li>
+              <li>Vérification d'appartenance CIDR.</li>
 
-              <li>
-                Vérification d'appartenance
-                à un bloc CIDR.
-              </li>
+              <li>Comparaison et intersection de blocs.</li>
 
-              <li>
-                Calcul de la position et du décalage
-                numérique d'une adresse.
-              </li>
+              <li>Subdivision IPv4 et IPv6 avec pagination.</li>
 
-              <li>
-                Comparaison de blocs CIDR IPv4 et IPv6.
-              </li>
+              <li>Planification d'adressage VLSM IPv4.</li>
 
-              <li>
-                Détection des inclusions,
-                des blocs identiques et des blocs disjoints.
-              </li>
-
-              <li>Calcul des intersections et capacités exactes.</li>
+              <li>Agrégation exacte des préfixes CIDR.</li>
 
               <li>Encodage et décodage de composants d'URL.</li>
 
@@ -915,13 +963,14 @@
 
           <div class="experiment-validation">
 
-            <strong>56 / 56 vérifications réussies</strong>
+            <strong>Première exécution automatisée réussie</strong>
 
             <p>
-              Version 0.5.0 :
-              34 vérifications isolées du moteur
-              et 22 scénarios fonctionnels sur smartphone,
-              documentés le 27 décembre 2026.
+              Le workflow GitHub Actions de Network Inspector
+              a terminé sa première exécution avec succès
+              en 47 secondes, sur la branche lab-dev.
+              Le programme de validation comprend
+              18 scénarios fonctionnels automatisés.
             </p>
 
           </div>
@@ -933,48 +982,35 @@
             <ul>
 
               <li>
-                Validation des calculs isolés
-                du moteur Subnet Analyzer.
+                61 vérifications réussies
+                pour la version 0.4.0.
               </li>
 
               <li>
-                Huit scénarios mobiles
-                pour IP Membership Checker.
+                56 vérifications réussies
+                pour la version 0.5.0.
               </li>
 
               <li>
-                Neuf scénarios mobiles
-                pour CIDR Comparator.
+                40 vérifications isolées ciblées
+                pour le moteur Network Planner.
               </li>
 
               <li>
-                Calcul exact des capacités maximales
-                de l'espace IPv6.
+                Contrôles arithmétiques complémentaires
+                sur des cas IPv4 générés
+                de manière déterministe.
               </li>
 
               <li>
-                Normalisation et comparaison
-                des blocs CIDR.
+                Validation automatisée
+                avec Chromium et Playwright.
               </li>
 
               <li>
-                Rejet des incompatibilités IPv4/IPv6
-                et des préfixes hors limites.
-              </li>
-
-              <li>
-                Rapport combiné regroupant
-                sept catégories d'analyse
-                dans huit sections.
-              </li>
-
-              <li>
-                Tests de non-régression
-                de l'encodage et du décodage.
-              </li>
-
-              <li>
-                Réinitialisation générale confirmée.
+                Rapport technique comprenant
+                dix catégories de résultats
+                et onze sections.
               </li>
 
             </ul>
@@ -982,12 +1018,11 @@
           </div>
 
           <p>
-            Dernière validation fonctionnelle :
-            27 décembre 2026 sur smartphone Android.
-            Les résultats concernent les scénarios
-            documentés et ne constituent pas
-            une validation exhaustive de la compatibilité
-            ou de la sécurité de l'application.
+            Les programmes de validation sont distingués
+            selon les versions et les méthodes employées.
+            Les résultats ne constituent pas
+            une certification de sécurité
+            ni une validation exhaustive des navigateurs.
           </p>
 
           <div class="experiment-actions">
@@ -1013,6 +1048,136 @@
           </div>
 
         </article>
+
+      </div>
+
+    </section>
+
+    <!-- INTÉGRATION CONTINUE -->
+
+    <section
+      class="content-section"
+      id="integration-continue">
+
+      <div class="section-heading">
+
+        <h2>Intégration continue &amp; qualité logicielle</h2>
+
+        <p>
+          Des vérifications automatisées pour améliorer
+          la reproductibilité des expérimentations
+          et détecter les régressions logicielles.
+        </p>
+
+      </div>
+
+      <div class="research-ci">
+
+        <h3>Validation automatisée de Network Inspector</h3>
+
+        <p>
+          Introduite avec Network Inspector v0.6.0,
+          l'infrastructure de validation repose
+          sur GitHub Actions, Node.js,
+          Playwright et Chromium.
+        </p>
+
+        <p>
+          Lorsqu'un commit est effectué
+          sur la branche lab-dev,
+          le workflow lance des vérifications
+          syntaxiques et fonctionnelles
+          dans un environnement temporaire.
+        </p>
+
+        <div class="research-summary">
+
+          <div class="research-metric">
+
+            <strong>18</strong>
+
+            <p>Scénarios automatisés configurés</p>
+
+          </div>
+
+          <div class="research-metric">
+
+            <strong>47 s</strong>
+
+            <p>Durée de la première exécution</p>
+
+          </div>
+
+          <div class="research-metric">
+
+            <strong>Success</strong>
+
+            <p>Résultat de la première exécution</p>
+
+          </div>
+
+        </div>
+
+        <div class="experiment-details">
+
+          <h4>Première exécution documentée</h4>
+
+          <ul>
+
+            <li>Workflow : Network Inspector — Tests automatiques.</li>
+
+            <li>Exécution : nº 1.</li>
+
+            <li>Branche : lab-dev.</li>
+
+            <li>Commit : 093a3ca.</li>
+
+            <li>Job : browser-tests.</li>
+
+            <li>Durée du job : 41 secondes.</li>
+
+            <li>Statut global : Success.</li>
+
+          </ul>
+
+        </div>
+
+        <p>
+          Le workflow de validation ne modifie pas
+          le code source et ne publie pas directement
+          le site.
+          Il constitue un processus indépendant
+          du mécanisme de publication GitHub Pages.
+        </p>
+
+        <p>
+          Les essais automatisés complètent
+          les vérifications humaines.
+          Le statut réussi ne garantit pas
+          l'absence de défaut dans l'ensemble du logiciel.
+        </p>
+
+        <div class="experiment-actions">
+
+          <a
+            href="https://github.com/TAKOUBAKOY90/takoubakoy-lab/actions"
+            class="primary-link">
+
+            Consulter les tests automatiques
+            <span aria-hidden="true">→</span>
+
+          </a>
+
+          <a
+            href="experimentations/network-inspector.html#integration-continue"
+            class="primary-link">
+
+            Documentation de validation
+            <span aria-hidden="true">→</span>
+
+          </a>
+
+        </div>
 
       </div>
 
@@ -1090,8 +1255,8 @@
 
           <p>
             Examiner les résultats,
-            vérifier les hypothèses
-            et reproduire les essais si nécessaire.
+            automatiser les vérifications reproductibles
+            et réaliser les validations humaines nécessaires.
           </p>
 
         </li>
@@ -1184,20 +1349,21 @@
           <h3>Network Inspector</h3>
 
           <p class="experiment-version">
-            Version 0.5.0
+            Version 0.6.0
           </p>
 
           <p>
-            Analysez les adresses web et réseau,
-            calculez les sous-réseaux IPv4 et IPv6,
-            convertissez les représentations numériques,
-            vérifiez l'appartenance des adresses
-            et comparez les blocs CIDR.
+            Analysez, convertissez et comparez
+            les adresses réseau.
+            Calculez les sous-réseaux IPv4 et IPv6,
+            subdivisez les blocs CIDR,
+            planifiez l'adressage IPv4
+            et agrégez les préfixes.
           </p>
 
           <div class="experiment-details">
 
-            <h4>Huit modules fonctionnels</h4>
+            <h4>Onze modules fonctionnels</h4>
 
             <ul>
 
@@ -1215,6 +1381,12 @@
 
               <li>CIDR Comparator.</li>
 
+              <li>CIDR Subdivision.</li>
+
+              <li>VLSM Planner.</li>
+
+              <li>CIDR Aggregator.</li>
+
               <li>URL Encoder / Decoder.</li>
 
             </ul>
@@ -1222,11 +1394,15 @@
           </div>
 
           <p>
-            Les analyses, calculs, conversions
-            et comparaisons sont exécutés
-            côté navigateur.
-            Sept catégories de résultats
-            peuvent être exportées
+            Les analyses, calculs et opérations
+            de planification sont réalisés
+            côté navigateur,
+            sans requête réseau vers les adresses saisies.
+          </p>
+
+          <p>
+            Dix catégories de résultats
+            peuvent être réunies
             dans un rapport technique local.
           </p>
 
@@ -1271,6 +1447,14 @@
         des hypothèses et des objectifs futurs.
         Toute publication doit reposer sur
         des éléments documentés et vérifiables.
+      </p>
+
+      <p>
+        L'automatisation accompagne
+        la démarche de recherche.
+        Elle permet de réduire les tâches répétitives
+        et de consacrer davantage de ressources
+        à la conception et à l'innovation.
       </p>
 
       <p class="philosophy-signature">
