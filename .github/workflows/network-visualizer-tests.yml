@@ -1,0 +1,985 @@
+name: Network Visualizer — Tests automatiques
+
+on:
+  push:
+    branches:
+      - lab-dev
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  visualizer-tests:
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 15
+
+    steps:
+
+      - name: Récupération du dépôt
+        uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Configuration de Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Vérification syntaxique
+        run: |
+          node --check assets/js/modules/network-visualizer.js
+          node --check assets/js/modules/network-visualizer-ui.js
+
+      - name: Installation de Chromium
+        run: |
+          npm install \
+            --prefix "$RUNNER_TEMP/ni-ci" \
+            --no-save \
+            --package-lock=false \
+            playwright@1.66.1
+
+          "$RUNNER_TEMP/ni-ci/node_modules/.bin/playwright" \
+            install --with-deps chromium
+
+      - name: Tests automatiques de Network Visualizer
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/ni-ci/node_modules"
+
+          python3 -m http.server 8765 \
+            --bind 127.0.0.1 \
+            > "$RUNNER_TEMP/ni-http.log" 2>&1 &
+
+          server_pid=$!
+
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+
+          for i in {1..30}; do
+            if curl -fsS \
+              http://127.0.0.1:8765/network-inspector/ \
+              > /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          curl -fsS \
+            http://127.0.0.1:8765/network-inspector/ \
+            > /dev/null
+
+          node <<'NODE'
+
+          const assert = require("node:assert/strict");
+          const { chromium } = require("playwright");
+
+          (async () => {
+
+            const browser = await chromium.launch({
+              headless: true
+            });
+
+            let passed = 0;
+
+            try {
+
+              const page = await browser.newPage({
+
+                viewport: {
+                  width: 390,
+                  height: 844
+                },
+
+                isMobile: true,
+                hasTouch: true,
+                acceptDownloads: true
+
+              });
+
+              page.setDefaultTimeout(7000);
+
+              const errors = [];
+              const remoteRequests = [];
+
+              const origin = "http://127.0.0.1:8765";
+
+              let auditing = false;
+
+              page.on("pageerror", error => {
+                errors.push(error.message);
+              });
+
+              await page.route("**/*", route => {
+
+                const url = new URL(
+                  route.request().url()
+                );
+
+                if (
+                  ["http:", "https:"].includes(url.protocol) &&
+                  url.origin !== origin
+                ) {
+
+                  if (auditing) {
+                    remoteRequests.push(url.origin);
+                  }
+
+                  return route.abort();
+
+                }
+
+                return route.continue();
+
+              });
+
+              await page.goto(
+                origin + "/network-inspector/"
+              );
+
+              await page.waitForLoadState("networkidle");
+
+              auditing = true;
+
+              const field = id =>
+                page.locator("#ni-" + id);
+
+              const visualizer = id =>
+                field("visualizer-" + id);
+
+              const text = async locator =>
+                (await locator.innerText()).trim();
+
+              const numberText = async locator =>
+                (await text(locator)).replace(/\s/g, "");
+
+              const check = async (name, callback) => {
+
+                console.log("\nTEST — " + name);
+
+                await callback();
+
+                passed++;
+
+                console.log("OK — " + name);
+
+              };
+
+              const submitVisualizer = async () => {
+
+                await visualizer("form")
+                  .locator('button[type="submit"]')
+                  .click();
+
+              };
+
+              const setVisualization = async (
+                parent,
+                entries,
+                mode = "layout"
+              ) => {
+
+                await visualizer("mode")
+                  .selectOption(mode);
+
+                await visualizer("parent-input")
+                  .fill(parent);
+
+                await visualizer("blocks-input")
+                  .fill(entries);
+
+                await submitVisualizer();
+
+              };
+
+              // TEST 01 — CHARGEMENT
+
+              await check(
+                "Chargement du moteur et de l'interface",
+                async () => {
+
+                  const engine = await page.evaluate(() => {
+
+                    const module =
+                      window.TAKOUBAKOY_NETWORK_VISUALIZER;
+
+                    if (!module) {
+                      return null;
+                    }
+
+                    return {
+
+                      version: module.version,
+
+                      frozen: Object.isFrozen(module),
+
+                      layout:
+                        typeof module.buildLayout,
+
+                      tree:
+                        typeof module.buildTree
+
+                    };
+
+                  });
+
+                  assert.deepEqual(engine, {
+
+                    version: "1.0.0",
+
+                    frozen: true,
+
+                    layout: "function",
+
+                    tree: "function"
+
+                  });
+
+                  assert.equal(
+                    await page.locator(
+                      "#network-visualizer"
+                    ).count(),
+                    1
+                  );
+
+                  assert.equal(
+                    await page.locator(
+                      'a[href="#network-visualizer"]'
+                    ).count(),
+                    1
+                  );
+
+                  assert.equal(
+                    await visualizer("form").count(),
+                    1
+                  );
+
+                  assert.equal(
+                    await visualizer("results").isVisible(),
+                    false
+                  );
+
+                }
+              );
+
+              // TEST 02 — CALCUL IPV4
+
+              await check(
+                "Calcul de la répartition IPv4",
+                async () => {
+
+                  const result = await page.evaluate(() => {
+
+                    return window
+                      .TAKOUBAKOY_NETWORK_VISUALIZER
+                      .buildLayout(
+
+                        "192.168.1.0/24",
+
+                        [
+
+                          {
+                            cidr: "192.168.1.0/25",
+                            label: "Administration"
+                          },
+
+                          {
+                            cidr: "192.168.1.128/26",
+                            label: "Dev"
+                          },
+
+                          {
+                            cidr: "192.168.1.192/27",
+                            label: "Invites"
+                          },
+
+                          {
+                            cidr: "192.168.1.224/28",
+                            label: "Maintenance"
+                          }
+
+                        ]
+
+                      );
+
+                  });
+
+                  assert.equal(
+                    result.parent.cidr,
+                    "192.168.1.0/24"
+                  );
+
+                  assert.equal(
+                    result.parent.total,
+                    "256"
+                  );
+
+                  assert.equal(
+                    result.allocated,
+                    "240"
+                  );
+
+                  assert.equal(
+                    result.unallocated,
+                    "16"
+                  );
+
+                  assert.equal(
+                    result.segments.length,
+                    5
+                  );
+
+                  const last = result.segments.at(-1);
+
+                  assert.equal(
+                    last.kind,
+                    "free"
+                  );
+
+                  assert.equal(
+                    last.first,
+                    "192.168.1.240"
+                  );
+
+                  assert.equal(
+                    last.last,
+                    "192.168.1.255"
+                  );
+
+                  assert.equal(
+                    last.count,
+                    "16"
+                  );
+
+                  assert.equal(
+                    last.startPercent,
+                    93.75
+                  );
+
+                  assert.equal(
+                    last.endPercent,
+                    100
+                  );
+
+                }
+              );
+
+              // TEST 03 — PRECISION IPV6
+
+              await check(
+                "Précision entière sur 128 bits",
+                async () => {
+
+                  const result = await page.evaluate(() => {
+
+                    return window
+                      .TAKOUBAKOY_NETWORK_VISUALIZER
+                      .buildLayout(
+
+                        "::/0",
+
+                        [
+
+                          {
+                            cidr:
+                              "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff/128",
+
+                            label: "Derniere adresse"
+                          }
+
+                        ]
+
+                      );
+
+                  });
+
+                  assert.equal(
+                    result.parent.total,
+                    "340282366920938463463374607431768211456"
+                  );
+
+                  assert.equal(
+                    result.allocated,
+                    "1"
+                  );
+
+                  assert.equal(
+                    result.unallocated,
+                    "340282366920938463463374607431768211455"
+                  );
+
+                  assert.equal(
+                    result.segments.length,
+                    2
+                  );
+
+                  assert.equal(
+                    result.segments.at(-1).count,
+                    "1"
+                  );
+
+                  assert.equal(
+                    result.segments.at(-1).offset,
+                    "340282366920938463463374607431768211455"
+                  );
+
+                }
+              );
+
+              // TEST 04 — ARBRE CIDR
+
+              await check(
+                "Construction de l'arbre CIDR",
+                async () => {
+
+                  const tree = await page.evaluate(() => {
+
+                    return window
+                      .TAKOUBAKOY_NETWORK_VISUALIZER
+                      .buildTree(
+
+                        "192.168.0.0/16",
+
+                        [
+
+                          "192.168.1.0/24",
+
+                          "192.168.1.128/25",
+
+                          "192.168.2.0/24"
+
+                        ]
+
+                      );
+
+                  });
+
+                  assert.equal(
+                    tree.cidr,
+                    "192.168.0.0/16"
+                  );
+
+                  assert.equal(
+                    tree.children.length,
+                    2
+                  );
+
+                  const branch = tree.children.find(
+                    node =>
+                      node.cidr === "192.168.1.0/24"
+                  );
+
+                  assert.ok(branch);
+
+                  assert.equal(
+                    branch.children.length,
+                    1
+                  );
+
+                  assert.equal(
+                    branch.children[0].cidr,
+                    "192.168.1.128/25"
+                  );
+
+                }
+              );
+
+              // TEST 05 — REJET DES ENTREES INVALIDES
+
+              await check(
+                "Validation et rejet des blocs invalides",
+                async () => {
+
+                  const rejected = await page.evaluate(() => {
+
+                    const engine =
+                      window.TAKOUBAKOY_NETWORK_VISUALIZER;
+
+                    const cases = [
+
+                      () => engine.buildLayout(
+
+                        "192.168.1.0/24",
+
+                        [
+                          "192.168.1.0/25",
+                          "192.168.1.0/26"
+                        ]
+
+                      ),
+
+                      () => engine.buildLayout(
+
+                        "192.168.1.0/24",
+
+                        ["192.168.2.0/24"]
+
+                      ),
+
+                      () => engine.buildLayout(
+
+                        "192.168.1.0/24",
+
+                        ["2001:db8::/64"]
+
+                      ),
+
+                      () => engine.buildTree(
+
+                        "192.168.1.0/24",
+
+                        [
+                          "192.168.1.0/26",
+                          "192.168.1.0/26"
+                        ]
+
+                      ),
+
+                      () => engine.buildLayout(
+
+                        "192.168.1.0/33",
+
+                        []
+
+                      )
+
+                    ];
+
+                    return cases.map(callback => {
+
+                      try {
+
+                        callback();
+
+                        return false;
+
+                      } catch {
+
+                        return true;
+
+                      }
+
+                    });
+
+                  });
+
+                  assert.deepEqual(
+
+                    rejected,
+
+                    [true, true, true, true, true]
+
+                  );
+
+                }
+              );
+
+              // TEST 06 — VISUALISATION GRAPHIQUE
+
+              await check(
+                "Visualisation graphique de l'exemple",
+                async () => {
+
+                  await visualizer("example").click();
+
+                  assert.equal(
+                    await visualizer("results").isVisible(),
+                    true
+                  );
+
+                  assert.equal(
+                    await text(visualizer("parent")),
+                    "192.168.1.0/24"
+                  );
+
+                  assert.equal(
+                    await numberText(visualizer("total")),
+                    "256"
+                  );
+
+                  assert.equal(
+                    await numberText(visualizer("allocated")),
+                    "240"
+                  );
+
+                  assert.equal(
+                    await numberText(visualizer("free")),
+                    "16"
+                  );
+
+                  assert.equal(
+                    await visualizer("chart")
+                      .locator(".nv-segment")
+                      .count(),
+                    5
+                  );
+
+                  assert.equal(
+                    await visualizer("list")
+                      .locator("li")
+                      .count(),
+                    5
+                  );
+
+                  assert.equal(
+                    await visualizer("list")
+                      .locator(".nv-row-free")
+                      .count(),
+                    1
+                  );
+
+                  const rows = await text(
+                    visualizer("list")
+                  );
+
+                  assert.ok(
+                    rows.includes("192.168.1.240")
+                  );
+
+                  assert.ok(
+                    rows.includes("192.168.1.255")
+                  );
+
+                }
+              );
+
+              // TEST 07 — ARBRE INTERACTIF
+
+              await check(
+                "Affichage interactif de l'arbre CIDR",
+                async () => {
+
+                  await setVisualization(
+
+                    "192.168.0.0/16",
+
+                    [
+
+                      "A;192.168.1.0/24",
+
+                      "B;192.168.1.128/25",
+
+                      "C;192.168.2.0/24"
+
+                    ].join("\n"),
+
+                    "tree"
+
+                  );
+
+                  assert.equal(
+                    await visualizer("results").isVisible(),
+                    true
+                  );
+
+                  assert.equal(
+                    await visualizer("tree").isVisible(),
+                    true
+                  );
+
+                  assert.equal(
+                    await visualizer("allocated-card")
+                      .isVisible(),
+                    false
+                  );
+
+                  assert.equal(
+                    await visualizer("free-card")
+                      .isVisible(),
+                    false
+                  );
+
+                  const root = visualizer("tree")
+                    .locator("details")
+                    .first();
+
+                  assert.equal(
+                    await root.evaluate(node => node.open),
+                    true
+                  );
+
+                  const treeText = await visualizer("tree")
+                    .textContent();
+
+                  assert.ok(
+                    treeText.includes("192.168.1.0/24")
+                  );
+
+                  assert.ok(
+                    treeText.includes("192.168.1.128/25")
+                  );
+
+                  assert.ok(
+                    treeText.includes("192.168.2.0/24")
+                  );
+
+                  const summary = visualizer("tree")
+                    .locator("summary")
+                    .filter({
+                      hasText: "192.168.1.0/24"
+                    })
+                    .first();
+
+                  await summary.click();
+
+                  assert.equal(
+
+                    await summary.evaluate(
+                      node => node.parentElement.open
+                    ),
+
+                    true
+
+                  );
+
+                }
+              );
+
+              // TEST 08 — IMPORTATION VLSM
+
+              await check(
+                "Importation du plan VLSM",
+                async () => {
+
+                  await field("vlsm-cidr-input")
+                    .fill("192.168.1.0/24");
+
+                  await field("vlsm-requests-input")
+                    .fill(
+
+                      [
+
+                        "Administration;100",
+
+                        "Dev;50",
+
+                        "Invites;20",
+
+                        "Maintenance;10"
+
+                      ].join("\n")
+
+                    );
+
+                  await field("vlsm-form")
+                    .locator('button[type="submit"]')
+                    .click();
+
+                  assert.equal(
+                    await field("vlsm-results")
+                      .isVisible(),
+                    true
+                  );
+
+                  assert.equal(
+                    await numberText(field("vlsm-allocated")),
+                    "240"
+                  );
+
+                  await field("vlsm-visualize").click();
+
+                  assert.equal(
+                    await visualizer("results").isVisible(),
+                    true
+                  );
+
+                  assert.equal(
+                    await visualizer("mode").inputValue(),
+                    "layout"
+                  );
+
+                  assert.equal(
+                    await numberText(visualizer("allocated")),
+                    "240"
+                  );
+
+                  assert.equal(
+                    await numberText(visualizer("free")),
+                    "16"
+                  );
+
+                  assert.equal(
+                    await visualizer("list")
+                      .locator("li")
+                      .count(),
+                    5
+                  );
+
+                }
+              );
+
+              // TEST 09 — INVALIDATION ET AFFICHAGE TEXTUEL
+
+              await check(
+                "Invalidation et affichage textuel",
+                async () => {
+
+                  await setVisualization(
+
+                    "192.168.1.0/24",
+
+                    "<strong>TEST CI</strong>;192.168.1.0/25"
+
+                  );
+
+                  assert.equal(
+                    await visualizer("results").isVisible(),
+                    true
+                  );
+
+                  const output = await text(
+                    visualizer("list")
+                  );
+
+                  assert.ok(
+                    output.includes("<strong>TEST CI</strong>")
+                  );
+
+                  assert.equal(
+
+                    await visualizer("list")
+                      .locator("strong")
+                      .filter({
+                        hasText: /^TEST CI$/
+                      })
+                      .count(),
+
+                    0
+
+                  );
+
+                  await visualizer("blocks-input")
+                    .fill(
+
+                      [
+
+                        "A;192.168.1.0/25",
+
+                        "B;192.168.1.0/26"
+
+                      ].join("\n")
+
+                    );
+
+                  assert.equal(
+                    await visualizer("results").isVisible(),
+                    false
+                  );
+
+                  await submitVisualizer();
+
+                  assert.equal(
+                    await visualizer("results").isVisible(),
+                    false
+                  );
+
+                  assert.notEqual(
+                    await text(visualizer("status")),
+                    "Visualisation terminée."
+                  );
+
+                }
+              );
+
+              // TEST 10 — REINITIALISATION
+
+              await check(
+                "Réinitialisation générale",
+                async () => {
+
+                  await visualizer("example").click();
+
+                  assert.equal(
+                    await visualizer("results").isVisible(),
+                    true
+                  );
+
+                  await field("reset").click();
+
+                  assert.equal(
+                    await visualizer("results").isVisible(),
+                    false
+                  );
+
+                  assert.equal(
+                    await visualizer("parent-input").inputValue(),
+                    ""
+                  );
+
+                  assert.equal(
+                    await visualizer("blocks-input").inputValue(),
+                    ""
+                  );
+
+                  assert.equal(
+                    await visualizer("mode").inputValue(),
+                    "layout"
+                  );
+
+                  assert.equal(
+                    await field("export").isDisabled(),
+                    true
+                  );
+
+                  await visualizer("example").click();
+
+                  assert.equal(
+                    await visualizer("results").isVisible(),
+                    true
+                  );
+
+                  assert.equal(
+                    await field("export").isDisabled(),
+                    true
+                  );
+
+                  await field("reset").click();
+
+                }
+              );
+
+              // TEST 11 — ERREURS ET CONFIDENTIALITE
+
+              await check(
+                "Absence d'erreurs JavaScript et de requêtes externes",
+                async () => {
+
+                  assert.deepEqual(errors, []);
+
+                  assert.deepEqual(remoteRequests, []);
+
+                }
+              );
+
+              console.log("\n================================");
+
+              console.log("NETWORK VISUALIZER");
+
+              console.log("Version du moteur : 1.0.0");
+
+              console.log(
+                "Scénarios réussis : " + passed + " / 11"
+              );
+
+              console.log("================================");
+
+              assert.equal(passed, 11);
+
+            } finally {
+
+              await browser.close();
+
+            }
+
+          })().catch(error => {
+
+            console.error(error);
+
+            process.exitCode = 1;
+
+          });
+
+          NODE
