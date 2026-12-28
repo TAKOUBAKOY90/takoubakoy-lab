@@ -8,7 +8,7 @@
 
   <title>Network Inspector — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Network Inspector v0.6.0 : analyse URL et IP, calcul des sous-réseaux IPv4 et IPv6, conversion, comparaison CIDR, subdivision, planification VLSM, agrégation et visualisation réseau.">
+  <meta name="description" content="Network Inspector : analyse URL et IP, calcul des sous-réseaux IPv4 et IPv6, conversion, comparaison CIDR, subdivision, planification VLSM, agrégation, visualisation réseau et exportation TXT, JSON et CSV.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -36,6 +36,9 @@
 
        Network Planner
        Network Visualizer
+       Network Exporter
+
+       Digital Independence
     ======================================== */
 
     .inspector-page [hidden] {
@@ -559,11 +562,40 @@
       justify-content: center;
     }
 
-    /* RAPPORT */
+    /* NETWORK EXPORTER */
+
+    .inspector-export-formats {
+      display: grid;
+      gap: 12px;
+      margin: 22px 0;
+    }
+
+    .inspector-export-format {
+      padding: 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-secondary, #0c1522);
+    }
+
+    .inspector-export-format strong {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--accent-blue);
+    }
+
+    .inspector-export-format p {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.7;
+    }
 
     .inspector-reset {
       border-color: var(--accent-red);
       background: rgba(255, 83, 100, 0.06);
+    }
+
+    #ni-export-structured-status:empty {
+      display: none;
     }
 
     /* CONFIDENTIALITÉ */
@@ -648,6 +680,7 @@
       .planner-pagination button {
         justify-content: center;
         width: 100%;
+        white-space: normal;
       }
 
       .planner-pagination button {
@@ -684,7 +717,9 @@
 
   </style>
 
-  <!-- MOTEURS JAVASCRIPT -->
+  <!-- ========================================
+       MOTEURS ET CONTRÔLEURS JAVASCRIPT
+  ======================================== -->
 
   <script src="../assets/js/modules/subnet-analyzer.js?v=1.0.0" defer></script>
 
@@ -692,11 +727,13 @@
 
   <script src="../assets/js/modules/network-visualizer.js?v=1.0.0" defer></script>
 
-  <!-- CONTRÔLEURS -->
-
   <script src="../assets/js/modules/network-inspector.js?v=0.6.0" defer></script>
 
   <script src="../assets/js/modules/network-visualizer-ui.js?v=1.0.0" defer></script>
+
+  <script src="../assets/js/modules/network-exporter.js?v=1.0.0" defer></script>
+
+  <script src="../assets/js/modules/network-exporter-ui.js?v=1.0.0" defer></script>
 
   <script src="../assets/js/main.js" defer></script>
 
@@ -747,8 +784,7 @@
 
   </header>
 
-  <main id="network-inspector"
-        class="inspector-page">
+  <main id="network-inspector" class="inspector-page">
 
     <!-- PRÉSENTATION -->
 
@@ -765,8 +801,9 @@
         Analysez les adresses web et IP,
         calculez les sous-réseaux IPv4 et IPv6,
         convertissez et comparez les blocs CIDR,
-        concevez et visualisez vos plans d'adressage
-        directement dans votre navigateur.
+        concevez et visualisez vos plans d'adressage,
+        puis exportez vos résultats directement
+        depuis votre navigateur.
 
       </p>
 
@@ -775,26 +812,38 @@
         aria-label="Modules de Network Inspector">
 
         <a href="#url-inspector">Analyse URL</a>
+
         <a href="#ip-inspector">Analyse IP</a>
+
         <a href="#subnet-calculator">Sous-réseaux IPv4</a>
+
         <a href="#ipv6-subnet-calculator">Sous-réseaux IPv6</a>
+
         <a href="#ip-converter">Conversion IP</a>
+
         <a href="#ip-membership">Appartenance CIDR</a>
+
         <a href="#cidr-comparator">Comparaison CIDR</a>
+
         <a href="#subnet-divider">Subdivision CIDR</a>
+
         <a href="#vlsm-planner">Planification VLSM</a>
+
         <a href="#cidr-aggregator">Agrégation CIDR</a>
 
-        <!-- Le lien Network Visualizer est ajouté par son contrôleur. -->
+        <!-- Le lien Network Visualizer est généré par son interface. -->
 
         <a href="#url-codec">Encodage</a>
+
         <a href="#inspector-report">Rapport</a>
 
       </nav>
 
       <p class="inspector-version">
+
         Version du module :
         <span id="ni-version">En attente</span>
+
       </p>
 
       <noscript>
@@ -808,7 +857,9 @@
 
     </section>
 
-    <!-- URL INSPECTOR -->
+    <!-- ========================================
+         URL INSPECTOR
+    ======================================== -->
 
     <section class="inspector-section" id="url-inspector">
 
@@ -830,7 +881,9 @@
               class="inspector-form"
               autocomplete="off">
 
-          <label for="ni-url-input">Adresse URL</label>
+          <label for="ni-url-input">
+            Adresse URL
+          </label>
 
           <input
             type="text"
@@ -845,16 +898,20 @@
             required>
 
           <p class="inspector-help" id="ni-url-help">
+
             Saisissez une adresse complète commençant
             par http:// ou https://.
             Évitez les URL contenant des données confidentielles.
+
           </p>
 
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
+
               Analyser l'URL
               <span aria-hidden="true">→</span>
+
             </button>
 
           </div>
@@ -924,7 +981,7 @@
 
             <p class="inspector-help">
               Les valeurs sont affichées localement.
-              Elles ne sont pas incluses dans le rapport.
+              Elles ne sont pas incluses dans les rapports.
             </p>
 
           </div>
@@ -935,7 +992,9 @@
 
     </section>
 
-    <!-- IP INSPECTOR -->
+    <!-- ========================================
+         IP INSPECTOR
+    ======================================== -->
 
     <section class="inspector-section" id="ip-inspector">
 
@@ -970,17 +1029,21 @@
             required>
 
           <p id="ni-ip-help" class="inspector-help">
+
             Saisissez une adresse IP sans port,
             sans préfixe CIDR et sans identifiant de zone.
             Pour les préfixes CIDR, utilisez les calculateurs
             de sous-réseaux.
+
           </p>
 
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
+
               Analyser l'adresse IP
               <span aria-hidden="true">→</span>
+
             </button>
 
           </div>
@@ -1026,7 +1089,9 @@
 
     </section>
 
-    <!-- IPV4 SUBNET CALCULATOR -->
+    <!-- ========================================
+         IPV4 SUBNET CALCULATOR
+    ======================================== -->
 
     <section class="inspector-section" id="subnet-calculator">
 
@@ -1064,16 +1129,19 @@
             required>
 
           <p id="ni-subnet-help" class="inspector-help">
+
             Saisissez une adresse IPv4 suivie
             d'un préfixe CIDR compris entre /0 et /32.
-            Exemple : 192.168.1.42/24.
+
           </p>
 
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
+
               Calculer le sous-réseau IPv4
               <span aria-hidden="true">→</span>
+
             </button>
 
           </div>
@@ -1208,7 +1276,9 @@
 
     </section>
 
-    <!-- IPV6 SUBNET CALCULATOR -->
+    <!-- ========================================
+         IPV6 SUBNET CALCULATOR
+    ======================================== -->
 
     <section class="inspector-section" id="ipv6-subnet-calculator">
 
@@ -1251,15 +1321,16 @@
             Saisissez une adresse IPv6 sans crochets
             ni identifiant de zone, suivie d'un préfixe
             compris entre /0 et /128.
-            Exemple : 2001:db8::1/64.
 
           </p>
 
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
+
               Calculer le sous-réseau IPv6
               <span aria-hidden="true">→</span>
+
             </button>
 
           </div>
@@ -1394,7 +1465,9 @@
 
     </section>
 
-    <!-- IP ADDRESS CONVERTER -->
+    <!-- ========================================
+         IP ADDRESS CONVERTER
+    ======================================== -->
 
     <section class="inspector-section" id="ip-converter">
 
@@ -1405,8 +1478,7 @@
         <p>
           Convertissez les adresses IPv4 et IPv6
           entre représentations décimales,
-          binaires et hexadécimales,
-          avec une précision entière sur 32 et 128 bits.
+          binaires et hexadécimales.
         </p>
 
       </div>
@@ -1426,8 +1498,15 @@
               </label>
 
               <select id="ni-converter-family" required>
-                <option value="ipv4" selected>IPv4 — 32 bits</option>
-                <option value="ipv6">IPv6 — 128 bits</option>
+
+                <option value="ipv4" selected>
+                  IPv4 — 32 bits
+                </option>
+
+                <option value="ipv6">
+                  IPv6 — 128 bits
+                </option>
+
               </select>
 
             </div>
@@ -1439,10 +1518,23 @@
               </label>
 
               <select id="ni-converter-format" required>
-                <option value="address" selected>Adresse IP</option>
-                <option value="decimal">Entier décimal</option>
-                <option value="binary">Binaire</option>
-                <option value="hexadecimal">Hexadécimal</option>
+
+                <option value="address" selected>
+                  Adresse IP
+                </option>
+
+                <option value="decimal">
+                  Entier décimal
+                </option>
+
+                <option value="binary">
+                  Binaire
+                </option>
+
+                <option value="hexadecimal">
+                  Hexadécimal
+                </option>
+
               </select>
 
             </div>
@@ -1465,10 +1557,11 @@
             required>
 
           <p id="ni-converter-help" class="inspector-help">
-            Sélectionnez la famille IP et le format
-            correspondant à votre saisie.
+
+            Sélectionnez la famille IP et le format.
             Les entiers décimaux doivent être non signés
-            et ne pas contenir de séparateurs.
+            et sans séparateur.
+
           </p>
 
           <details class="converter-examples">
@@ -1477,11 +1570,11 @@
 
             <ul>
 
-              <li>Adresse IPv4 : <code>192.168.1.1</code></li>
+              <li>IPv4 : <code>192.168.1.1</code></li>
 
-              <li>Adresse IPv6 : <code>2001:db8::1</code></li>
+              <li>IPv6 : <code>2001:db8::1</code></li>
 
-              <li>Entier décimal : <code>3232235777</code></li>
+              <li>Décimal : <code>3232235777</code></li>
 
               <li>
                 Binaire :
@@ -1489,7 +1582,7 @@
               </li>
 
               <li>
-                Binaire IPv4 groupé :
+                Binaire groupé :
                 <code>11000000.10101000.00000001.00000001</code>
               </li>
 
@@ -1504,7 +1597,7 @@
 
             <p class="inspector-help">
               Les préfixes 0b et 0x sont facultatifs.
-              Le binaire IPv6 complet peut utiliser huit groupes
+              Le binaire IPv6 peut utiliser huit groupes
               de 16 bits séparés par des deux-points.
             </p>
 
@@ -1513,8 +1606,10 @@
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
+
               Convertir la valeur
               <span aria-hidden="true">→</span>
+
             </button>
 
           </div>
@@ -1606,15 +1701,7 @@
 
           <p class="subnet-note">
             Les conversions numériques utilisent des entiers
-            exacts et respectent les limites IPv4 et IPv6.
-            Une conversion change la représentation d'une
-            adresse sans effectuer de traduction de protocole.
-          </p>
-
-          <p class="inspector-help">
-            Vous pouvez copier une valeur obtenue
-            et la réutiliser dans le convertisseur
-            avec le format d'entrée correspondant.
+            exacts. Elles ne réalisent pas de traduction de protocole.
           </p>
 
         </div>
@@ -1623,7 +1710,9 @@
 
     </section>
 
-    <!-- IP MEMBERSHIP CHECKER -->
+    <!-- ========================================
+         IP MEMBERSHIP CHECKER
+    ======================================== -->
 
     <section class="inspector-section" id="ip-membership">
 
@@ -1632,9 +1721,8 @@
         <h2>IP Membership Checker</h2>
 
         <p>
-          Vérifiez si une adresse IPv4 ou IPv6 appartient
-          à un bloc CIDR et déterminez sa position
-          numérique dans ce bloc.
+          Vérifiez l'appartenance d'une adresse IPv4 ou IPv6
+          à un bloc CIDR et déterminez sa position numérique.
         </p>
 
       </div>
@@ -1692,8 +1780,6 @@
 
             L'adresse et le bloc doivent appartenir
             à la même famille IP.
-            Les préfixes pris en charge sont /0 à /32
-            pour IPv4 et /0 à /128 pour IPv6.
 
           </p>
 
@@ -1720,8 +1806,10 @@ Résultat : adresse incluse</pre>
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
+
               Vérifier l'appartenance
               <span aria-hidden="true">→</span>
+
             </button>
 
           </div>
@@ -1812,11 +1900,9 @@ Résultat : adresse incluse</pre>
           </div>
 
           <p class="subnet-note">
-            L'appartenance représente une relation
-            mathématique entre l'adresse et le bloc CIDR.
-            Elle ne garantit pas que l'adresse soit
-            attribuable à un hôte ou accessible.
-            Le décalage de la première adresse est égal à zéro.
+            L'appartenance représente une relation mathématique.
+            Elle ne garantit pas qu'une adresse soit attribuable
+            ou accessible. Le premier indice est zéro.
           </p>
 
         </div>
@@ -1825,7 +1911,9 @@ Résultat : adresse incluse</pre>
 
     </section>
 
-    <!-- CIDR COMPARATOR -->
+    <!-- ========================================
+         CIDR COMPARATOR
+    ======================================== -->
 
     <section class="inspector-section" id="cidr-comparator">
 
@@ -1893,9 +1981,7 @@ Résultat : adresse incluse</pre>
              class="inspector-help">
 
             Saisissez deux blocs CIDR de même famille IP.
-            Le moteur normalise les préfixes avant
-            de déterminer leur inclusion
-            ou leur absence de chevauchement.
+            Le moteur normalise les préfixes avant la comparaison.
 
           </p>
 
@@ -1929,8 +2015,10 @@ Résultat : A contient B</pre>
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
+
               Comparer les blocs CIDR
               <span aria-hidden="true">→</span>
+
             </button>
 
           </div>
@@ -2032,11 +2120,9 @@ Résultat : A contient B</pre>
 
           <p class="subnet-note">
             Deux blocs CIDR alignés de même famille IP
-            peuvent être disjoints, identiques
-            ou inclus l'un dans l'autre.
-            En cas de chevauchement, l'intersection
-            correspond au bloc le plus spécifique.
-            Les capacités sont mathématiques.
+            peuvent être disjoints, identiques ou inclus
+            l'un dans l'autre. Leur intersection correspond,
+            lorsqu'elle existe, au bloc le plus spécifique.
           </p>
 
         </div>
@@ -2045,7 +2131,9 @@ Résultat : A contient B</pre>
 
     </section>
 
-    <!-- SUBNET DIVIDER -->
+    <!-- ========================================
+         SUBNET DIVIDER
+    ======================================== -->
 
     <section class="inspector-section" id="subnet-divider">
 
@@ -2055,9 +2143,8 @@ Résultat : A contient B</pre>
 
         <p>
           Divisez un bloc CIDR IPv4 ou IPv6
-          en sous-réseaux de taille identique.
-          Explorez les résultats grâce à une
-          navigation paginée.
+          en sous-réseaux de taille identique
+          et explorez les résultats paginés.
         </p>
 
       </div>
@@ -2148,8 +2235,7 @@ Résultat : A contient B</pre>
              class="inspector-help">
 
             Les indices commencent à zéro.
-            Utilisez un entier décimal sans séparateur
-            pour accéder directement à un sous-réseau.
+            Saisissez un entier décimal sans séparateur.
 
           </p>
 
@@ -2157,7 +2243,7 @@ Résultat : A contient B</pre>
 
             Le nouveau préfixe doit être supérieur
             ou égal au préfixe initial.
-            Saisissez le nouveau préfixe sans barre oblique.
+            Saisissez-le sans barre oblique.
             Les limites sont /32 pour IPv4 et /128 pour IPv6.
 
           </p>
@@ -2193,8 +2279,10 @@ Sous-réseaux obtenus : 65536</pre>
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
+
               Subdiviser le bloc CIDR
               <span aria-hidden="true">→</span>
+
             </button>
 
           </div>
@@ -2316,11 +2404,11 @@ Sous-réseaux obtenus : 65536</pre>
           </div>
 
           <p class="subnet-note">
+
             La subdivision utilise une arithmétique exacte.
-            Le nombre de résultats est limité
-            à 128 sous-réseaux par page.
-            Seule la page actuelle est incluse
-            dans le rapport technique.
+            Le nombre de résultats est limité à 128 par page.
+            Seule la page actuelle est incluse dans les rapports.
+
           </p>
 
         </div>
@@ -2329,7 +2417,9 @@ Sous-réseaux obtenus : 65536</pre>
 
     </section>
 
-    <!-- VLSM PLANNER -->
+    <!-- ========================================
+         VLSM PLANNER
+    ======================================== -->
 
     <section class="inspector-section" id="vlsm-planner">
 
@@ -2438,8 +2528,10 @@ Adresses restantes : 16</pre>
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
+
               Générer le plan VLSM
               <span aria-hidden="true">→</span>
+
             </button>
 
           </div>
@@ -2502,24 +2594,19 @@ Adresses restantes : 16</pre>
                 class="inspector-plan-list">
             </ul>
 
-            <!--
-              Le bouton de visualisation du plan VLSM
-              est ajouté automatiquement
-              par network-visualizer-ui.js.
-            -->
+            <!-- Le bouton de visualisation VLSM
+                 est généré automatiquement. -->
 
           </div>
 
           <p class="subnet-note">
-            Le planificateur utilise le modèle
-            conventionnel IPv4 avec des préfixes
-            allant jusqu'à /30.
-            Les cas particuliers /31 et /32
-            ne sont pas utilisés pour les allocations VLSM.
 
-            Le plan généré est théorique.
-            Il n'est pas appliqué automatiquement
-            à des équipements réseau.
+            Le planificateur utilise le modèle conventionnel
+            IPv4 avec des préfixes allant jusqu'à /30.
+            Les cas /31 et /32 ne sont pas utilisés.
+            Le plan généré est théorique et n'est pas
+            appliqué automatiquement à des équipements réseau.
+
           </p>
 
         </div>
@@ -2528,7 +2615,9 @@ Adresses restantes : 16</pre>
 
     </section>
 
-    <!-- CIDR AGGREGATOR -->
+    <!-- ========================================
+         CIDR AGGREGATOR
+    ======================================== -->
 
     <section class="inspector-section" id="cidr-aggregator">
 
@@ -2614,17 +2703,17 @@ Nombre d'adresses :
 Résultat :
 
 192.168.0.0/24
-192.168.2.0/24
-
-Les deux blocs restent séparés.</pre>
+192.168.2.0/24</pre>
 
           </details>
 
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
+
               Agréger les blocs CIDR
               <span aria-hidden="true">→</span>
+
             </button>
 
           </div>
@@ -2680,13 +2769,13 @@ Les deux blocs restent séparés.</pre>
           </div>
 
           <p class="subnet-note">
+
             L'agrégation supprime les blocs redondants
             et fusionne les blocs adjacents compatibles.
             L'ensemble des adresses d'origine
             est conservé exactement.
+            Les résultats ne modifient aucune table de routage.
 
-            Les résultats ne constituent pas
-            une modification des tables de routage.
           </p>
 
         </div>
@@ -2696,18 +2785,18 @@ Les deux blocs restent séparés.</pre>
     </section>
 
     <!-- ========================================
-         NETWORK VISUALIZER
+         NETWORK VISUALIZER 1.0.0
 
-         L'interface graphique est générée
-         automatiquement à cet emplacement
+         L'interface de visualisation est générée
          par network-visualizer-ui.js.
 
-         Le lien de navigation interne et
-         le bouton VLSM sont également ajoutés
-         par le contrôleur spécialisé.
+         Le module est inséré automatiquement
+         avant URL Encoder / Decoder.
     ======================================== -->
 
-    <!-- URL ENCODER / DECODER -->
+    <!-- ========================================
+         URL ENCODER / DECODER
+    ======================================== -->
 
     <section class="inspector-section" id="url-codec">
 
@@ -2743,9 +2832,11 @@ Les deux blocs restent séparés.</pre>
             required></textarea>
 
           <p id="ni-codec-help" class="inspector-help">
+
             L'encodage concerne un composant d'URL.
             Il ne préserve pas la structure
             d'une URL complète.
+
           </p>
 
           <div class="inspector-actions">
@@ -2789,7 +2880,10 @@ Les deux blocs restent séparés.</pre>
 
     </section>
 
-    <!-- RAPPORT TECHNIQUE -->
+    <!-- ========================================
+         NETWORK EXPORTER
+         RAPPORTS TXT, JSON ET CSV
+    ======================================== -->
 
     <section class="inspector-section" id="inspector-report">
 
@@ -2798,37 +2892,85 @@ Les deux blocs restent séparés.</pre>
         <h2>Rapport technique</h2>
 
         <p>
+
           Exportez les résultats d'analyse,
           de calcul, de conversion et de planification
-          dans un fichier texte généré localement.
+          dans des fichiers générés localement.
+
         </p>
 
       </div>
 
       <div class="inspector-panel">
 
+        <h3>Formats d'exportation</h3>
+
+        <div class="inspector-export-formats">
+
+          <div class="inspector-export-format">
+
+            <strong>TXT — Rapport technique</strong>
+
+            <p>
+              Document texte lisible directement,
+              comportant dix catégories de résultats
+              et une section consacrée aux informations
+              et limites techniques.
+            </p>
+
+          </div>
+
+          <div class="inspector-export-format">
+
+            <strong>JSON — Données structurées</strong>
+
+            <p>
+              Format destiné à l'intégration logicielle,
+              à l'automatisation et à la réutilisation
+              des résultats avec des valeurs numériques exactes.
+            </p>
+
+          </div>
+
+          <div class="inspector-export-format">
+
+            <strong>CSV — Données tabulaires</strong>
+
+            <p>
+              Format destiné aux tableurs et aux traitements
+              de données. Importez les valeurs réseau et
+              les grands entiers comme du texte pour éviter
+              les conversions et arrondis automatiques.
+            </p>
+
+          </div>
+
+        </div>
+
         <p>
-          Le rapport contient dix catégories de résultats
-          réparties dans onze sections,
-          dont les plans VLSM, les agrégations CIDR
-          et la page de subdivision calculée.
+
+          Les rapports JSON et CSV contiennent uniquement
+          les catégories de résultats actuellement valides.
+          La subdivision CIDR exporte la page calculée,
+          tandis que les plans VLSM et les agrégations
+          exportent leurs résultats affichés.
+
         </p>
 
         <p>
-          Les chemins d'URL, paramètres,
-          contenus des fragments et résultats
-          d'encodage ne sont pas inclus dans le fichier.
-        </p>
 
-        <p>
-          Les résultats graphiques de Network Visualizer
-          ne sont pas encore inclus dans le rapport TXT.
+          Les chemins d'URL, noms et valeurs des paramètres,
+          contenus des fragments et résultats d'encodage
+          ne sont pas inclus dans les fichiers.
+
         </p>
 
         <p class="inspector-help">
+
           Effectuez au moins une analyse
           ou un calcul exportable pour activer
-          le téléchargement.
+          les téléchargements.
+
         </p>
 
         <div class="inspector-actions">
@@ -2839,10 +2981,13 @@ Les deux blocs restent séparés.</pre>
             class="primary-link"
             disabled>
 
-            Télécharger le rapport
+            Télécharger le rapport TXT
             <span aria-hidden="true">↓</span>
 
           </button>
+
+          <!-- Les boutons JSON et CSV sont générés
+               automatiquement par network-exporter-ui.js. -->
 
           <button
             type="button"
@@ -2856,18 +3001,22 @@ Les deux blocs restent séparés.</pre>
         </div>
 
         <p class="inspector-help">
-          Le fichier peut contenir des noms d'hôtes,
+
+          Les fichiers peuvent contenir des noms d'hôtes,
           des adresses IP, des noms de sous-réseaux,
-          des représentations numériques
-          et des plans d'adressage sensibles.
-          Vérifiez son contenu avant de le partager.
+          des représentations numériques et des plans
+          d'adressage sensibles.
+          Vérifiez leur contenu avant de les partager.
+
         </p>
 
       </div>
 
     </section>
 
-    <!-- CONFIDENTIALITÉ ET LIMITES -->
+    <!-- ========================================
+         CONFIDENTIALITÉ ET LIMITES
+    ======================================== -->
 
     <section class="inspector-section" id="inspector-privacy">
 
@@ -2946,9 +3095,7 @@ Les deux blocs restent séparés.</pre>
         <p>
           VLSM Planner génère un plan IPv4
           à partir des besoins en adresses hôtes.
-          Il utilise les conventions d'adressage
-          avec réservation de l'adresse réseau
-          et de l'adresse de broadcast.
+          Il réserve les adresses réseau et broadcast.
         </p>
 
         <p>
@@ -2957,42 +3104,72 @@ Les deux blocs restent séparés.</pre>
           Il ne configure aucune route sur un réseau réel.
         </p>
 
-        <h3>Network Visualizer</h3>
-
-        <p>
-          Network Visualizer permet de représenter
-          graphiquement la répartition des blocs
-          IPv4 et IPv6 et de construire
-          des arborescences CIDR.
-        </p>
-
-        <p>
-          Les capacités et les limites des blocs
-          sont calculées avec une arithmétique exacte.
-          Les proportions graphiques utilisent
-          une précision d'affichage limitée.
-          Les blocs très petits restent représentés
-          dans la liste détaillée des résultats.
-        </p>
-
-        <p>
-          Les espaces non alloués représentent
-          les adresses qui ne sont pas couvertes
-          par les blocs fournis au visualiseur.
-          Ils ne constituent pas une vérification
-          des adresses réellement disponibles.
-        </p>
-
         <p>
           Les plans générés sont théoriques.
           Leur déploiement nécessite une validation
           adaptée à l'environnement réseau concerné.
         </p>
 
+        <h3>Network Visualizer</h3>
+
+        <p>
+          Network Visualizer représente graphiquement
+          la répartition des blocs CIDR, les espaces
+          alloués et les espaces libres.
+        </p>
+
+        <p>
+          L'arbre CIDR interactif permet d'explorer
+          les relations hiérarchiques entre les blocs.
+          Ces représentations sont mathématiques et
+          ne constituent pas une découverte de réseau.
+        </p>
+
+        <p>
+          Les proportions graphiques très faibles peuvent
+          être difficiles à distinguer visuellement.
+          Les valeurs numériques associées sont conservées
+          avec une précision entière.
+        </p>
+
+        <h3>Network Exporter</h3>
+
+        <p>
+          Les fichiers TXT, JSON et CSV sont générés
+          localement depuis les résultats valides.
+          Aucun serveur de traitement supplémentaire
+          n'est nécessaire.
+        </p>
+
+        <p>
+          Les grandes valeurs numériques sont conservées
+          sous forme de chaînes décimales exactes
+          dans les résultats structurés.
+        </p>
+
+        <p>
+          Les fichiers CSV peuvent nécessiter une importation
+          manuelle des colonnes comme du texte pour préserver
+          les entiers de grande taille, les adresses IP
+          et les représentations binaires.
+        </p>
+
+        <p>
+          Certaines chaînes susceptibles d'être interprétées
+          comme des formules de tableur sont neutralisées
+          dans le CSV par l'ajout d'une apostrophe.
+          Le JSON conserve leurs valeurs d'origine.
+        </p>
+
+        <p>
+          Les visualisations graphiques et l'arbre CIDR
+          ne sont pas directement inclus dans les rapports.
+        </p>
+
         <p>
           Le module ne conserve pas d'historique persistant.
           Les données saisies peuvent être effacées
-          à l'aide de la commande de réinitialisation.
+          par la commande de réinitialisation générale.
         </p>
 
         <a
