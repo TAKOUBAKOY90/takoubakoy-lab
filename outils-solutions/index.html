@@ -8,7 +8,7 @@
 
   <title>IA &amp; Solutions — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Découvrez System Diagnostic et Network Inspector v0.5.0 : diagnostic informatique, analyse réseau, calcul des sous-réseaux IPv4 et IPv6, conversion numérique, appartenance et comparaison de blocs CIDR.">
+  <meta name="description" content="Découvrez System Diagnostic et Network Inspector v0.6.0 : diagnostic informatique, analyse réseau IPv4 et IPv6, conversion numérique, subdivision CIDR, planification VLSM et agrégation de préfixes.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="IA &amp; Solutions — TAKOUBAKOY LAB">
-  <meta property="og:description" content="Outils numériques, diagnostic informatique, analyse réseau, conversion IP, comparaison CIDR, intelligence artificielle et indépendance numérique.">
+  <meta property="og:description" content="Outils numériques, diagnostic informatique, analyse et planification réseau IPv4 et IPv6, intelligence artificielle et indépendance numérique.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/outils-solutions/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:image:width" content="1200">
@@ -145,6 +145,10 @@
       color: var(--accent-blue);
     }
 
+    .tool-catalog-features strong {
+      color: var(--text-main);
+    }
+
     /* INFORMATIONS TECHNIQUES */
 
     .tool-technical-note {
@@ -156,6 +160,40 @@
     }
 
     .tool-technical-note p {
+      margin-bottom: 0;
+      font-size: 0.85rem;
+      line-height: 1.7;
+    }
+
+    .tool-technical-note p + p {
+      margin-top: 12px;
+    }
+
+    .tool-technical-note h4 {
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+      color: var(--text-main);
+    }
+
+    /* VALIDATION TECHNIQUE */
+
+    .tool-validation {
+      margin-bottom: 24px;
+      padding: 18px;
+      border-left: 3px solid var(--accent-blue);
+      border-radius: 8px;
+      background: var(--bg-secondary);
+    }
+
+    .tool-validation strong {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--accent-blue);
+      font-size: 1.05rem;
+      overflow-wrap: anywhere;
+    }
+
+    .tool-validation p {
       margin-bottom: 0;
       font-size: 0.85rem;
       line-height: 1.7;
@@ -352,8 +390,9 @@
         <p>
           Des outils développés par TAKOUBAKOY LAB,
           accessibles directement depuis votre navigateur,
-          pour explorer les systèmes informatiques
-          et mieux comprendre les réseaux.
+          pour explorer les systèmes informatiques,
+          analyser les réseaux et planifier
+          les espaces d'adressage.
         </p>
 
       </div>
@@ -449,15 +488,15 @@
           </h3>
 
           <p class="tool-version">
-            Version 0.5.0 — 8 modules fonctionnels
+            Version 0.6.0 — 11 modules fonctionnels
           </p>
 
           <p>
             Analysez les adresses web et réseau,
             calculez les sous-réseaux IPv4 et IPv6,
             convertissez les représentations numériques,
-            vérifiez l'appartenance des adresses
-            et comparez les blocs CIDR.
+            comparez les blocs CIDR et organisez
+            vos espaces d'adressage.
           </p>
 
           <ul class="tool-catalog-features">
@@ -512,39 +551,117 @@
             </li>
 
             <li>
+              <strong>CIDR Subdivision :</strong>
+              subdivision de blocs IPv4 et IPv6,
+              calcul exact des sous-réseaux,
+              accès par indice et pagination.
+            </li>
+
+            <li>
+              <strong>VLSM Planner :</strong>
+              planification d'adressage IPv4
+              en fonction des besoins en hôtes,
+              avec allocation de blocs
+              de différentes capacités.
+            </li>
+
+            <li>
+              <strong>CIDR Aggregator :</strong>
+              regroupement exact des blocs IPv4
+              et IPv6, suppression des inclusions
+              et fusion des préfixes compatibles.
+            </li>
+
+            <li>
               <strong>URL Encoder / Decoder :</strong>
               encodage et décodage
               des composants d'URL.
-            </li>
-
-            <li>
-              Arithmétique BigInt pour préserver
-              la précision des grandes valeurs numériques.
-            </li>
-
-            <li>
-              Rapport technique local regroupant
-              sept catégories d'analyse.
             </li>
 
           </ul>
 
           <div class="tool-technical-note">
 
+            <h4>Architecture technique</h4>
+
             <p>
-              L'application intègre le moteur
-              Subnet Analyzer 1.0.0.
-              Les analyses, calculs, conversions
-              et comparaisons sont effectués
-              côté navigateur, sans requête réseau
-              vers les adresses saisies.
+              L'application intègre deux moteurs
+              JavaScript spécialisés :
+              Subnet Analyzer 1.0.0
+              et Network Planner 1.0.0.
             </p>
 
-            <p style="margin-top: 12px;">
+            <p>
+              L'arithmétique BigInt préserve
+              la précision des grandes valeurs
+              utilisées dans les calculs IPv4 et IPv6.
+            </p>
+
+            <p>
+              La subdivision limite l'affichage
+              à 128 sous-réseaux par page.
+              La planification VLSM accepte
+              jusqu'à 128 besoins en sous-réseaux IPv4.
+            </p>
+
+          </div>
+
+          <div class="tool-technical-note">
+
+            <h4>Rapport technique local</h4>
+
+            <p>
+              Dix catégories de résultats
+              peuvent être réunies dans un fichier TXT
+              comprenant onze sections.
+            </p>
+
+            <p>
+              La subdivision exporte la page actuelle.
+              Les plans VLSM et les résultats d'agrégation
+              peuvent également être intégrés au rapport.
+            </p>
+
+          </div>
+
+          <div class="tool-validation">
+
+            <strong>Validation automatisée</strong>
+
+            <p>
+              Network Inspector dispose d'un workflow
+              GitHub Actions intégrant Playwright
+              et Chromium.
+              Le programme comprend 18 scénarios
+              fonctionnels automatisés.
+              Sa première exécution documentée
+              a réussi en 47 secondes.
+            </p>
+
+          </div>
+
+          <div class="tool-technical-note">
+
+            <h4>Confidentialité et limites</h4>
+
+            <p>
+              Les analyses, calculs, conversions
+              et opérations de planification
+              sont réalisés côté navigateur,
+              sans requête réseau vers les adresses saisies.
+            </p>
+
+            <p>
               Les résultats représentent des propriétés
               syntaxiques et mathématiques.
+              L'application ne réalise pas de scan actif
+              et ne configure aucun équipement réseau.
+            </p>
+
+            <p>
               Les rapports exportés peuvent contenir
               des informations réseau sensibles.
+              Vérifiez leur contenu avant de les partager.
             </p>
 
           </div>
@@ -588,10 +705,46 @@
             </a>
 
             <a
+              href="../laboratoire/experimentations/network-inspector.html#subdivision-cidr"
+              class="tool-documentation-link">
+
+              Comprendre la subdivision CIDR
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a
+              href="../laboratoire/experimentations/network-inspector.html#planification-vlsm"
+              class="tool-documentation-link">
+
+              Comprendre la planification VLSM
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a
+              href="../laboratoire/experimentations/network-inspector.html#agregation-cidr"
+              class="tool-documentation-link">
+
+              Comprendre l'agrégation CIDR
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a
               href="../laboratoire/experimentations/network-inspector.html"
               class="tool-documentation-link">
 
               Documentation technique
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a
+              href="../laboratoire/experimentations/network-inspector.html#integration-continue"
+              class="tool-documentation-link">
+
+              Validation et tests automatisés
               <span aria-hidden="true">→</span>
 
             </a>
@@ -771,7 +924,8 @@
           <h3>Ingénierie logicielle</h3>
 
           <p>
-            Architecture, programmation, tests,
+            Architecture, programmation,
+            intégration continue, tests automatisés,
             documentation et contrôle qualité.
           </p>
 
