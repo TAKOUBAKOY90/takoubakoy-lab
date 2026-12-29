@@ -69,11 +69,16 @@ jobs:
             passed++;
 
             console.log("OK — " + name);
+
           };
 
           const cidrs = result =>
 
             result.blocks.map(block => block.cidr);
+
+          const excludedCIDRs = result =>
+
+            result.excludedBlocks.map(block => block.cidr);
 
           const ipv4ToNumber = address =>
 
@@ -89,6 +94,101 @@ jobs:
                 0
               );
 
+          const createRandomByte = initialSeed => {
+
+            let seed = initialSeed >>> 0;
+
+            return () => {
+
+              seed = (
+
+                Math.imul(seed, 1664525) +
+
+                1013904223
+
+              ) >>> 0;
+
+              return seed >>> 24;
+
+            };
+
+          };
+
+          const sumBlocks = blocks =>
+
+            blocks.reduce(
+
+              (total, block) =>
+
+                total + BigInt(block.total),
+
+              0n
+            );
+
+          /* ========================================
+             VALIDATION DE CONSERVATION
+          ======================================== */
+
+          const checkConservation = result => {
+
+            const parent = BigInt(result.parent.total);
+
+            const excluded = BigInt(result.excludedTotal);
+
+            const remaining = BigInt(result.remainingTotal);
+
+            assert.equal(
+
+              excluded + remaining,
+
+              parent
+
+            );
+
+            assert.equal(
+
+              sumBlocks(result.blocks),
+
+              remaining
+
+            );
+
+            assert.equal(
+
+              sumBlocks(result.excludedBlocks),
+
+              excluded
+
+            );
+
+            assert.equal(
+
+              result.count,
+
+              result.blocks.length
+
+            );
+
+            assert.equal(
+
+              result.excludedCount,
+
+              result.excludedBlocks.length
+
+            );
+
+            assert.equal(
+
+              result.empty,
+
+              remaining === 0n
+
+            );
+
+            assert.equal(result.exact, true);
+
+          };
+
           /* ========================================
              01 — VERSION ET INTERFACE PUBLIQUE
           ======================================== */
@@ -97,24 +197,33 @@ jobs:
 
             assert(ipam);
 
-            assert.equal(
-              ipam.version,
-              "1.0.0"
-            );
+            assert.equal(ipam.version, "1.0.0");
 
             assert.equal(
+
               typeof ipam.analyzeRange,
+
               "function"
+
             );
 
             assert.equal(
+
               typeof ipam.rangeToCIDR,
+
               "function"
+
             );
 
-            assert(
-              Object.isFrozen(ipam)
+            assert.equal(
+
+              typeof ipam.excludeCIDR,
+
+              "function"
+
             );
+
+            assert(Object.isFrozen(ipam));
 
           });
 
@@ -133,15 +242,10 @@ jobs:
             );
 
             assert.equal(result.family, "IPv4");
-
             assert.equal(result.bits, 32);
-
             assert.equal(result.first, "192.168.1.10");
-
             assert.equal(result.last, "192.168.1.30");
-
             assert.equal(result.total, "21");
-
             assert.equal(result.singleAddress, false);
 
             assert.equal(
@@ -152,16 +256,8 @@ jobs:
 
             );
 
-            assert.equal(
-
-              result.coveringBlock.total,
-
-              "32"
-
-            );
-
+            assert.equal(result.coveringBlock.total, "32");
             assert.equal(result.exactCIDR, false);
-
             assert.equal(result.extraAddresses, "11");
 
           });
@@ -181,9 +277,7 @@ jobs:
             );
 
             assert.equal(result.total, "128");
-
             assert.equal(result.exactCIDR, true);
-
             assert.equal(result.extraAddresses, "0");
 
             assert.equal(
@@ -211,11 +305,8 @@ jobs:
             );
 
             assert.equal(result.total, "1");
-
             assert.equal(result.singleAddress, true);
-
             assert.equal(result.exactCIDR, true);
-
             assert.equal(result.extraAddresses, "0");
 
             assert.equal(
@@ -242,13 +333,7 @@ jobs:
 
             );
 
-            assert.equal(
-
-              result.total,
-
-              "4294967296"
-
-            );
+            assert.equal(result.total, "4294967296");
 
             assert.equal(
 
@@ -259,7 +344,6 @@ jobs:
             );
 
             assert.equal(result.exactCIDR, true);
-
             assert.equal(result.extraAddresses, "0");
 
           });
@@ -279,13 +363,9 @@ jobs:
             );
 
             assert.equal(result.family, "IPv6");
-
             assert.equal(result.bits, 128);
-
             assert.equal(result.first, "2001:db8::1");
-
             assert.equal(result.last, "2001:db8::ff");
-
             assert.equal(result.total, "255");
 
             assert.equal(
@@ -349,7 +429,6 @@ jobs:
             );
 
             assert.equal(result.total, "1");
-
             assert.equal(result.singleAddress, true);
 
             assert.equal(
@@ -387,7 +466,6 @@ jobs:
             );
 
             assert.equal(result.exactCIDR, true);
-
             assert.equal(result.extraAddresses, "0");
 
           });
@@ -443,9 +521,7 @@ jobs:
             );
 
             assert.equal(result.total, "21");
-
             assert.equal(result.count, 6);
-
             assert.equal(result.exact, true);
 
             assert.deepEqual(
@@ -467,18 +543,10 @@ jobs:
                 "192.168.1.30/32"
 
               ]
+
             );
 
-            const sum = result.blocks.reduce(
-
-              (total, block) =>
-
-                total + BigInt(block.total),
-
-              0n
-            );
-
-            assert.equal(sum, 21n);
+            assert.equal(sumBlocks(result.blocks), 21n);
 
           });
 
@@ -497,7 +565,6 @@ jobs:
             );
 
             assert.equal(result.total, "512");
-
             assert.equal(result.count, 1);
 
             assert.deepEqual(
@@ -524,14 +591,7 @@ jobs:
 
             );
 
-            assert.equal(
-
-              result.total,
-
-              "4294967296"
-
-            );
-
+            assert.equal(result.total, "4294967296");
             assert.equal(result.count, 1);
 
             assert.deepEqual(
@@ -559,9 +619,7 @@ jobs:
             );
 
             assert.equal(result.total, "3");
-
             assert.equal(result.count, 2);
-
             assert.equal(result.exact, true);
 
             assert.deepEqual(
@@ -575,6 +633,7 @@ jobs:
                 "2001:db8::2/127"
 
               ]
+
             );
 
           });
@@ -594,7 +653,6 @@ jobs:
             );
 
             assert.equal(result.total, MAX_IPV6);
-
             assert.equal(result.count, 1);
 
             assert.deepEqual(
@@ -630,7 +688,6 @@ jobs:
             );
 
             assert.equal(result.total, "2");
-
             assert.equal(result.count, 1);
 
             assert.deepEqual(
@@ -642,6 +699,7 @@ jobs:
                 "ffff:ffff:ffff:ffff:ffff:ffff:ffff:fffe/127"
 
               ]
+
             );
 
           });
@@ -673,6 +731,7 @@ jobs:
                 /même famille IP/
 
               );
+
             }
 
           });
@@ -821,13 +880,7 @@ jobs:
 
             );
 
-            assert.equal(
-
-              result.first,
-
-              "192.168.1.1"
-
-            );
+            assert.equal(result.first, "192.168.1.1");
 
             assert.equal(result.total, "10");
 
@@ -893,6 +946,7 @@ jobs:
                 if (address % size !== 0) {
 
                   continue;
+
                 }
 
                 optimal[offset] = Math.min(
@@ -917,21 +971,11 @@ jobs:
 
           check("Conservation et minimalité — 1000 plages IPv4", () => {
 
-            let seed = 0x54414b4f;
+            const randomByte = createRandomByte(
 
-            const randomByte = () => {
+              0x54414b4f
 
-              seed = (
-
-                Math.imul(seed, 1664525) +
-
-                1013904223
-
-              ) >>> 0;
-
-              return seed >>> 24;
-
-            };
+            );
 
             for (let index = 0; index < 1000; index++) {
 
@@ -951,9 +995,7 @@ jobs:
 
                 "192.0.2." + last;
 
-              const expectedTotal =
-
-                last - first + 1;
+              const expectedTotal = last - first + 1;
 
               const result = ipam.rangeToCIDR(
 
@@ -1011,11 +1053,7 @@ jobs:
 
                 );
 
-                const capacity = Number(
-
-                  block.total
-
-                );
+                const capacity = Number(block.total);
 
                 assert.equal(
 
@@ -1090,10 +1128,1143 @@ jobs:
           });
 
           /* ========================================
+             CIDR EXCLUSION
+             NOUVEAUX SCÉNARIOS
+          ======================================== */
+
+          /* ========================================
+             22 — EXCLUSION IPV4 SIMPLE
+          ======================================== */
+
+          check("CIDR Exclusion — IPv4 simple", () => {
+
+            const result = ipam.excludeCIDR(
+
+              "192.168.1.0/24",
+
+              [
+
+                "192.168.1.64/26"
+
+              ]
+
+            );
+
+            assert.equal(result.family, "IPv4");
+            assert.equal(result.bits, 32);
+            assert.equal(result.parent.total, "256");
+            assert.equal(result.inputCount, 1);
+            assert.equal(result.excludedTotal, "64");
+            assert.equal(result.remainingTotal, "192");
+            assert.equal(result.count, 2);
+            assert.equal(result.empty, false);
+
+            assert.deepEqual(
+
+              cidrs(result),
+
+              [
+
+                "192.168.1.0/26",
+
+                "192.168.1.128/25"
+
+              ]
+
+            );
+
+            assert.deepEqual(
+
+              excludedCIDRs(result),
+
+              ["192.168.1.64/26"]
+
+            );
+
+            checkConservation(result);
+
+          });
+
+          /* ========================================
+             23 — EXCLUSIONS REDONDANTES
+          ======================================== */
+
+          check("CIDR Exclusion — doublons et inclusions", () => {
+
+            const result = ipam.excludeCIDR(
+
+              "192.168.1.0/24",
+
+              [
+
+                "192.168.1.0/26",
+
+                "192.168.1.0/27",
+
+                "192.168.1.0/26"
+
+              ]
+
+            );
+
+            assert.equal(result.inputCount, 3);
+
+            assert.equal(result.excludedCount, 1);
+
+            assert.equal(result.excludedTotal, "64");
+
+            assert.equal(result.remainingTotal, "192");
+
+            assert.deepEqual(
+
+              excludedCIDRs(result),
+
+              ["192.168.1.0/26"]
+
+            );
+
+            assert.deepEqual(
+
+              cidrs(result),
+
+              [
+
+                "192.168.1.64/26",
+
+                "192.168.1.128/25"
+
+              ]
+
+            );
+
+            checkConservation(result);
+
+          });
+
+          /* ========================================
+             24 — EXCLUSIONS ADJACENTES
+          ======================================== */
+
+          check("CIDR Exclusion — fusion des exclusions adjacentes", () => {
+
+            const result = ipam.excludeCIDR(
+
+              "192.168.1.0/24",
+
+              [
+
+                "192.168.1.0/26",
+
+                "192.168.1.64/26"
+
+              ]
+
+            );
+
+            assert.equal(result.excludedTotal, "128");
+
+            assert.equal(result.remainingTotal, "128");
+
+            assert.deepEqual(
+
+              excludedCIDRs(result),
+
+              ["192.168.1.0/25"]
+
+            );
+
+            assert.deepEqual(
+
+              cidrs(result),
+
+              ["192.168.1.128/25"]
+
+            );
+
+            checkConservation(result);
+
+          });
+
+          /* ========================================
+             25 — NORMALISATION ET TRI
+          ======================================== */
+
+          check("CIDR Exclusion — normalisation et ordre des blocs", () => {
+
+            const result = ipam.excludeCIDR(
+
+              "192.168.1.42/24",
+
+              [
+
+                "192.168.1.130/26",
+
+                "192.168.1.4/26"
+
+              ]
+
+            );
+
+            assert.equal(
+
+              result.parent.cidr,
+
+              "192.168.1.0/24"
+
+            );
+
+            assert.equal(result.excludedTotal, "128");
+
+            assert.equal(result.remainingTotal, "128");
+
+            assert.deepEqual(
+
+              excludedCIDRs(result),
+
+              [
+
+                "192.168.1.0/26",
+
+                "192.168.1.128/26"
+
+              ]
+
+            );
+
+            assert.deepEqual(
+
+              cidrs(result),
+
+              [
+
+                "192.168.1.64/26",
+
+                "192.168.1.192/26"
+
+              ]
+
+            );
+
+            checkConservation(result);
+
+          });
+
+          /* ========================================
+             26 — LISTE D'EXCLUSIONS VIDE
+          ======================================== */
+
+          check("CIDR Exclusion — aucune exclusion", () => {
+
+            for (const parent of [
+
+              "192.168.1.0/24",
+
+              "2001:db8::/64",
+
+              "0.0.0.0/0",
+
+              "::/0"
+
+            ]) {
+
+              const result = ipam.excludeCIDR(
+
+                parent,
+
+                []
+
+              );
+
+              assert.equal(result.inputCount, 0);
+
+              assert.equal(result.excludedTotal, "0");
+
+              assert.equal(
+
+                result.remainingTotal,
+
+                result.parent.total
+
+              );
+
+              assert.deepEqual(
+
+                result.excludedBlocks,
+
+                []
+
+              );
+
+              assert.deepEqual(
+
+                cidrs(result),
+
+                [parent]
+
+              );
+
+              checkConservation(result);
+
+            }
+
+          });
+
+          /* ========================================
+             27 — EXCLUSION TOTALE
+          ======================================== */
+
+          check("CIDR Exclusion — suppression totale du parent", () => {
+
+            const examples = [
+
+              {
+
+                parent: "192.168.1.0/24",
+
+                exclusions: [
+
+                  "192.168.1.0/25",
+
+                  "192.168.1.128/25"
+
+                ],
+
+                total: "256"
+
+              },
+
+              {
+
+                parent: "::/0",
+
+                exclusions: [
+
+                  "::/1",
+
+                  "8000::/1"
+
+                ],
+
+                total: MAX_IPV6
+
+              },
+
+              {
+
+                parent: "192.168.1.42/32",
+
+                exclusions: [
+
+                  "192.168.1.42/32"
+
+                ],
+
+                total: "1"
+
+              },
+
+              {
+
+                parent: "2001:db8::1/128",
+
+                exclusions: [
+
+                  "2001:db8::1/128"
+
+                ],
+
+                total: "1"
+
+              }
+
+            ];
+
+            for (const example of examples) {
+
+              const result = ipam.excludeCIDR(
+
+                example.parent,
+
+                example.exclusions
+
+              );
+
+              assert.equal(
+
+                result.excludedTotal,
+
+                example.total
+
+              );
+
+              assert.equal(
+
+                result.remainingTotal,
+
+                "0"
+
+              );
+
+              assert.equal(result.empty, true);
+
+              assert.equal(result.count, 0);
+
+              assert.deepEqual(result.blocks, []);
+
+              assert.deepEqual(
+
+                excludedCIDRs(result),
+
+                [example.parent]
+
+              );
+
+              checkConservation(result);
+
+            }
+
+          });
+
+          /* ========================================
+             28 — EXCLUSION IPV6
+          ======================================== */
+
+          check("CIDR Exclusion — IPv6 /64 moins /65", () => {
+
+            const result = ipam.excludeCIDR(
+
+              "2001:db8::/64",
+
+              [
+
+                "2001:db8::/65"
+
+              ]
+
+            );
+
+            assert.equal(result.family, "IPv6");
+
+            assert.equal(result.bits, 128);
+
+            assert.equal(
+
+              result.parent.total,
+
+              "18446744073709551616"
+
+            );
+
+            assert.equal(
+
+              result.excludedTotal,
+
+              "9223372036854775808"
+
+            );
+
+            assert.equal(
+
+              result.remainingTotal,
+
+              "9223372036854775808"
+
+            );
+
+            assert.deepEqual(
+
+              cidrs(result),
+
+              ["2001:db8:0:0:8000::/65"]
+
+            );
+
+            checkConservation(result);
+
+          });
+
+          /* ========================================
+             29 — EXCLUSION IPV6 MAXIMALE
+          ======================================== */
+
+          check("CIDR Exclusion — espace IPv6 moins une adresse", () => {
+
+            const address =
+
+              "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff/128";
+
+            const result = ipam.excludeCIDR(
+
+              "::/0",
+
+              [address]
+
+            );
+
+            assert.equal(
+
+              result.parent.total,
+
+              MAX_IPV6
+
+            );
+
+            assert.equal(
+
+              result.excludedTotal,
+
+              "1"
+
+            );
+
+            assert.equal(
+
+              result.remainingTotal,
+
+              "340282366920938463463374607431768211455"
+
+            );
+
+            assert.equal(result.count, 128);
+
+            assert.equal(
+
+              result.blocks[0].cidr,
+
+              "::/1"
+
+            );
+
+            assert.equal(
+
+              result.blocks[127].cidr,
+
+              "ffff:ffff:ffff:ffff:ffff:ffff:ffff:fffe/128"
+
+            );
+
+            assert.deepEqual(
+
+              excludedCIDRs(result),
+
+              [address]
+
+            );
+
+            for (let index = 0; index < 128; index++) {
+
+              assert.equal(
+
+                result.blocks[index].prefix,
+
+                index + 1
+
+              );
+
+              assert.equal(
+
+                result.blocks[index].total,
+
+                (1n << BigInt(127 - index)).toString()
+
+              );
+
+            }
+
+            checkConservation(result);
+
+          });
+
+          /* ========================================
+             30 — BLOCS INCOMPATIBLES
+          ======================================== */
+
+          check("CIDR Exclusion — rejet des blocs incompatibles", () => {
+
+            assert.throws(
+
+              () => ipam.excludeCIDR(
+
+                "192.168.1.0/24",
+
+                ["2001:db8::/64"]
+
+              ),
+
+              /même famille IP/
+
+            );
+
+            assert.throws(
+
+              () => ipam.excludeCIDR(
+
+                "2001:db8::/64",
+
+                ["192.168.1.0/24"]
+
+              ),
+
+              /même famille IP/
+
+            );
+
+            assert.throws(
+
+              () => ipam.excludeCIDR(
+
+                "192.168.1.0/24",
+
+                ["192.168.2.0/24"]
+
+              ),
+
+              /entièrement inclus/
+
+            );
+
+            assert.throws(
+
+              () => ipam.excludeCIDR(
+
+                "192.168.1.0/24",
+
+                ["192.168.0.0/16"]
+
+              ),
+
+              /entièrement inclus/
+
+            );
+
+            assert.throws(
+
+              () => ipam.excludeCIDR(
+
+                "2001:db8::/64",
+
+                ["2001:db8:1::/64"]
+
+              ),
+
+              /entièrement inclus/
+
+            );
+
+          });
+
+          /* ========================================
+             31 — PRÉFIXES INVALIDES
+          ======================================== */
+
+          check("CIDR Exclusion — préfixes et formats invalides", () => {
+
+            const invalid = [
+
+              "",
+
+              "192.168.1.0",
+
+              "192.168.1.0/33",
+
+              "192.168.1.0/-1",
+
+              "192.168.1.0/024",
+
+              "192.168.1.0/24.5",
+
+              "192.168.1.0/abc",
+
+              "192.168.1.0//24",
+
+              "192.168.1.0 /24",
+
+              "192.168.1.0/ 24",
+
+              "192.168.01.0/24",
+
+              "999.168.1.0/24",
+
+              "2001:db8::/129",
+
+              "2001:::1/64",
+
+              "fe80::1%eth0/64",
+
+              "[2001:db8::]/64",
+
+              null,
+
+              undefined,
+
+              12345,
+
+              {}
+
+            ];
+
+            for (const input of invalid) {
+
+              assert.throws(
+
+                () => ipam.excludeCIDR(
+
+                  input,
+
+                  []
+
+                ),
+
+                Error
+
+              );
+
+              assert.throws(
+
+                () => ipam.excludeCIDR(
+
+                  "192.168.1.0/24",
+
+                  [input]
+
+                ),
+
+                Error
+
+              );
+
+            }
+
+          });
+
+          /* ========================================
+             32 — LIMITES DES EXCLUSIONS
+          ======================================== */
+
+          check("CIDR Exclusion — validation des limites", () => {
+
+            for (const input of [
+
+              null,
+
+              undefined,
+
+              "192.168.1.0/26",
+
+              123,
+
+              {}
+
+            ]) {
+
+              assert.throws(
+
+                () => ipam.excludeCIDR(
+
+                  "192.168.1.0/24",
+
+                  input
+
+                ),
+
+                /tableau/
+
+              );
+
+            }
+
+            assert.throws(
+
+              () => ipam.excludeCIDR(
+
+                "192.168.1.0/24",
+
+                Array(257).fill(
+
+                  "192.168.1.0/26"
+
+                )
+
+              ),
+
+              /256/
+
+            );
+
+            assert.throws(
+
+              () => ipam.excludeCIDR(
+
+                "192.168.1.0/24",
+
+                Array(1)
+
+              ),
+
+              Error
+
+            );
+
+            const result = ipam.excludeCIDR(
+
+              "192.168.1.0/24",
+
+              Array(256).fill(
+
+                "192.168.1.0/26"
+
+              )
+
+            );
+
+            assert.equal(result.inputCount, 256);
+
+            assert.equal(result.excludedCount, 1);
+
+            assert.equal(result.excludedTotal, "64");
+
+            assert.equal(result.remainingTotal, "192");
+
+            checkConservation(result);
+
+          });
+
+          /* ========================================
+             OUTIL INDÉPENDANT DE CONTRÔLE
+
+             Représentation explicite de chaque
+             adresse d'un espace IPv4 /24.
+          ======================================== */
+
+          const blocksToBitmap = (blocks, base) => {
+
+            const bitmap = Array(256).fill(false);
+
+            let previousLast = -1;
+
+            for (const block of blocks) {
+
+              const first =
+
+                ipv4ToNumber(block.first) - base;
+
+              const last =
+
+                ipv4ToNumber(block.last) - base;
+
+              assert(first >= 0);
+
+              assert(last < 256);
+
+              assert(first <= last);
+
+              assert(first > previousLast);
+
+              const size = last - first + 1;
+
+              assert.equal(
+
+                Number(block.total),
+
+                size
+
+              );
+
+              assert.equal(
+
+                size,
+
+                2 ** (32 - block.prefix)
+
+              );
+
+              assert.equal(
+
+                (base + first) % size,
+
+                0
+
+              );
+
+              assert.equal(
+
+                block.cidr,
+
+                block.first + "/" + block.prefix
+
+              );
+
+              for (
+
+                let index = first;
+
+                index <= last;
+
+                index++
+
+              ) {
+
+                assert.equal(
+
+                  bitmap[index],
+
+                  false,
+
+                  "Adresse comptabilisée plusieurs fois"
+
+                );
+
+                bitmap[index] = true;
+
+              }
+
+              previousLast = last;
+
+            }
+
+            return bitmap;
+
+          };
+
+          const minimumBitmapBlockCount = bitmap => {
+
+            let total = 0;
+
+            for (let index = 0; index < 256;) {
+
+              if (!bitmap[index]) {
+
+                index++;
+
+                continue;
+
+              }
+
+              let end = index;
+
+              while (end < 256 && bitmap[end]) {
+
+                end++;
+
+              }
+
+              total += minimumBlockCount(
+
+                index,
+
+                end - 1
+
+              );
+
+              index = end;
+
+            }
+
+            return total;
+
+          };
+
+          /* ========================================
+             33 — 1000 EXCLUSIONS DÉTERMINISTES
+          ======================================== */
+
+          check("CIDR Exclusion — 1000 cas IPv4 déterministes", () => {
+
+            const randomByte = createRandomByte(
+
+              0x4950414d
+
+            );
+
+            const parent = "192.0.2.0/24";
+
+            const base = ipv4ToNumber(
+
+              "192.0.2.0"
+
+            );
+
+            for (let index = 0; index < 1000; index++) {
+
+              const exclusions = [];
+
+              const expectedExcluded =
+
+                Array(256).fill(false);
+
+              const requests = randomByte() % 9;
+
+              for (
+
+                let request = 0;
+
+                request < requests;
+
+                request++
+
+              ) {
+
+                const host = randomByte();
+
+                const prefix = 24 + randomByte() % 9;
+
+                const size = 2 ** (32 - prefix);
+
+                const first =
+
+                  Math.floor(host / size) * size;
+
+                exclusions.push(
+
+                  `192.0.2.${host}/${prefix}`
+
+                );
+
+                for (
+
+                  let address = first;
+
+                  address < first + size;
+
+                  address++
+
+                ) {
+
+                  expectedExcluded[address] = true;
+
+                }
+
+              }
+
+              const expectedRemaining =
+
+                expectedExcluded.map(value => !value);
+
+              const expectedExcludedTotal =
+
+                expectedExcluded.filter(Boolean).length;
+
+              const expectedRemainingTotal =
+
+                256 - expectedExcludedTotal;
+
+              const result = ipam.excludeCIDR(
+
+                parent,
+
+                exclusions
+
+              );
+
+              assert.equal(
+
+                result.inputCount,
+
+                exclusions.length
+
+              );
+
+              assert.equal(
+
+                result.excludedTotal,
+
+                String(expectedExcludedTotal),
+
+                "Capacité exclue — cas " + index
+
+              );
+
+              assert.equal(
+
+                result.remainingTotal,
+
+                String(expectedRemainingTotal),
+
+                "Capacité restante — cas " + index
+
+              );
+
+              const actualExcluded = blocksToBitmap(
+
+                result.excludedBlocks,
+
+                base
+
+              );
+
+              const actualRemaining = blocksToBitmap(
+
+                result.blocks,
+
+                base
+
+              );
+
+              assert.deepEqual(
+
+                actualExcluded,
+
+                expectedExcluded,
+
+                "Ensemble exclu — cas " + index
+
+              );
+
+              assert.deepEqual(
+
+                actualRemaining,
+
+                expectedRemaining,
+
+                "Ensemble restant — cas " + index
+
+              );
+
+              assert.equal(
+
+                result.count,
+
+                minimumBitmapBlockCount(
+
+                  expectedRemaining
+
+                ),
+
+                "Minimalité des blocs restants — cas " + index
+
+              );
+
+              assert.equal(
+
+                result.excludedCount,
+
+                minimumBitmapBlockCount(
+
+                  expectedExcluded
+
+                ),
+
+                "Minimalité des exclusions — cas " + index
+
+              );
+
+              checkConservation(result);
+
+            }
+
+            console.log(
+
+              "1000 cas de soustraction IPv4 contrôlés avec succès."
+
+            );
+
+          });
+
+          /* ========================================
              RAPPORT FINAL
           ======================================== */
 
-          assert.equal(passed, 21);
+          assert.equal(passed, 33);
 
           console.log("");
 
@@ -1117,13 +2288,19 @@ jobs:
 
           console.log(
 
-            "Scénarios réussis : " + passed + " / 21"
+            "Scénarios réussis : " + passed + " / 33"
 
           );
 
           console.log(
 
             "Plages IPv4 déterministes : 1000"
+
+          );
+
+          console.log(
+
+            "Exclusions IPv4 déterministes : 1000"
 
           );
 
