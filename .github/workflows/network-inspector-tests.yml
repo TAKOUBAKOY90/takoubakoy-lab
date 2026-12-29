@@ -5,20 +5,28 @@ on:
     branches:
       - lab-dev
 
+  workflow_dispatch:
+
 permissions:
   contents: read
 
 jobs:
+
   browser-tests:
+
     runs-on: ubuntu-latest
+
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v6.1.0
+
+      - name: Récupération du dépôt
+        uses: actions/checkout@v6.1.0
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@v7.1.0
+      - name: Configuration de Node.js
+        uses: actions/setup-node@v7.1.0
         with:
           node-version: '24'
           package-manager-cache: false
@@ -38,9 +46,12 @@ jobs:
         run: |
           export NODE_PATH="$RUNNER_TEMP/ni-ci/node_modules"
 
-          python3 -m http.server 8765 --bind 127.0.0.1 > "$RUNNER_TEMP/ni-http.log" 2>&1 &
+          python3 -m http.server 8765 \
+            --bind 127.0.0.1 \
+            > "$RUNNER_TEMP/ni-http.log" 2>&1 &
 
           server_pid=$!
+
           trap 'kill "$server_pid" 2>/dev/null || true' EXIT
 
           for i in {1..30}; do
@@ -55,13 +66,63 @@ jobs:
           node <<'NODE'
 
           const assert = require("node:assert/strict");
+
           const fs = require("node:fs/promises");
+
           const { chromium } = require("playwright");
 
           (async () => {
 
+            /* ========================================
+               DÉTECTION AUTOMATIQUE DE LA VERSION
+            ======================================== */
+
+            const source = await fs.readFile(
+
+              "assets/js/modules/network-inspector.js",
+
+              "utf8"
+
+            );
+
+            const versionMatches = Array.from(
+
+              source.matchAll(
+
+                /^\s*const VERSION\s*=\s*"(\d+\.\d+\.\d+)"\s*;/gm
+
+              )
+
+            );
+
+            assert.equal(
+
+              versionMatches.length,
+
+              1,
+
+              "La version du contrôleur doit être déclarée exactement une fois."
+
+            );
+
+            const expectedVersion = versionMatches[0][1];
+
+            console.log(
+
+              "Network Inspector — Version détectée : " +
+
+              expectedVersion
+
+            );
+
+            /* ========================================
+               INITIALISATION DU NAVIGATEUR
+            ======================================== */
+
             const browser = await chromium.launch({
+
               headless: true
+
             });
 
             let passed = 0;
@@ -69,633 +130,1291 @@ jobs:
             try {
 
               const page = await browser.newPage({
-                viewport: { width: 390, height: 844 },
+
+                viewport: {
+
+                  width: 390,
+
+                  height: 844
+
+                },
+
                 isMobile: true,
+
                 hasTouch: true,
+
                 acceptDownloads: true
+
               });
 
               page.setDefaultTimeout(7000);
 
               const errors = [];
+
               const remote = [];
 
               let auditing = false;
 
-              const origin = "http://127.0.0.1:8765";
+              const origin =
+
+                "http://127.0.0.1:8765";
 
               page.on("pageerror", e => {
+
                 errors.push(e.message);
+
               });
 
               await page.route("**/*", route => {
 
                 const url = new URL(
+
                   route.request().url()
+
                 );
 
                 if (
+
                   ["http:", "https:"].includes(url.protocol) &&
+
                   url.origin !== origin
+
                 ) {
 
                   if (auditing) {
+
                     remote.push(url.origin);
+
                   }
 
                   return route.abort();
+
                 }
 
                 return route.continue();
+
               });
 
               await page.goto(
+
                 origin + "/network-inspector/"
+
               );
 
               await page.waitForLoadState("networkidle");
 
               auditing = true;
 
+              /* ========================================
+                 UTILITAIRES
+              ======================================== */
+
               const field = id =>
+
                 page.locator("#ni-" + id);
 
               const fill = (id, value) =>
+
                 field(id).fill(value);
 
               const submit = id =>
+
                 field(id + "-form")
+
                   .locator('button[type="submit"]')
+
                   .click();
 
               const text = async (id, expected) => {
 
                 assert.equal(
+
                   (await field(id).innerText()).trim(),
+
                   expected,
+
                   id
+
                 );
+
               };
 
               const check = async (name, fn) => {
 
-                console.log("TEST — " + name);
+                console.log("\nTEST — " + name);
 
                 await fn();
 
                 passed++;
 
                 console.log("OK — " + name);
+
               };
 
               const enter = async (id, value, type) => {
 
                 await fill(id, value);
+
                 await submit(type);
+
               };
 
-              // 01 — Version et moteurs
+              /* ========================================
+                 TEST 01 — VERSION ET MOTEURS
+              ======================================== */
 
-              await check("Version et moteurs", async () => {
+              await check(
 
-                await text("version", "0.6.0");
+                "Version et moteurs",
 
-                assert.deepEqual(
-                  await page.evaluate(() => [
-                    window.TAKOUBAKOY_SUBNET_ANALYZER.version,
-                    window.TAKOUBAKOY_NETWORK_PLANNER.version
-                  ]),
-                  ["1.0.0", "1.0.0"]
-                );
+                async () => {
 
-                assert(await field("export").isDisabled());
-              });
+                  await text(
 
-              // 02 — URL Inspector
+                    "version",
 
-              await check("Analyse URL", async () => {
+                    expectedVersion
 
-                await enter(
-                  "url-input",
-                  "https://example.com:8443/private-ci-path?secret_ci=hidden_ci#fragment_ci",
-                  "url"
-                );
+                  );
 
-                await text("url-host", "example.com");
-                await text("url-port", "8443");
-                await text("url-query-count", "1");
-              });
+                  assert.deepEqual(
 
-              // 03 — IP Inspector
+                    await page.evaluate(() => [
 
-              await check("Analyse IP", async () => {
+                      window.TAKOUBAKOY_SUBNET_ANALYZER.version,
 
-                await enter(
-                  "ip-input",
-                  "2001:0db8:0:0:0:0:0:1",
-                  "ip"
-                );
+                      window.TAKOUBAKOY_NETWORK_PLANNER.version
 
-                await text(
-                  "ip-normalized",
-                  "2001:db8::1"
-                );
-              });
+                    ]),
 
-              // 04 — Calcul IPv4
+                    ["1.0.0", "1.0.0"]
 
-              await check("Calcul IPv4", async () => {
-
-                await enter(
-                  "subnet-input",
-                  "192.168.1.130/26",
-                  "subnet"
-                );
-
-                await text(
-                  "subnet-network",
-                  "192.168.1.128/26"
-                );
-
-                await text("subnet-hosts", "62");
-              });
-
-              // 05 — Calcul IPv6
-
-              await check("Calcul IPv6", async () => {
-
-                await enter(
-                  "ipv6-subnet-input",
-                  "2001:db8:0:1:abcd::1/73",
-                  "ipv6-subnet"
-                );
-
-                await text(
-                  "ipv6-subnet-network",
-                  "2001:db8:0:1:ab80::/73"
-                );
-
-                await text(
-                  "ipv6-subnet-mask",
-                  "ffff:ffff:ffff:ffff:ff80:0000:0000:0000"
-                );
-              });
-
-              // 06 — Conversion IPv6
-
-              await check("Conversion IPv6", async () => {
-
-                await field("converter-family")
-                  .selectOption("ipv6");
-
-                await field("converter-format")
-                  .selectOption("decimal");
-
-                await enter(
-                  "converter-input",
-                  "42540766411282592856903984951653826561",
-                  "converter"
-                );
-
-                await text(
-                  "converter-normalized",
-                  "2001:db8::1"
-                );
-              });
-
-              // 07 — Appartenance CIDR
-
-              await check("Appartenance CIDR", async () => {
-
-                await fill(
-                  "membership-address-input",
-                  "192.168.1.130"
-                );
-
-                await enter(
-                  "membership-cidr-input",
-                  "192.168.1.128/26",
-                  "membership"
-                );
-
-                await text(
-                  "membership-member",
-                  "Oui — adresse incluse"
-                );
-
-                await text("membership-offset", "2");
-              });
-
-              // 08 — Comparaison CIDR
-
-              await check("Comparaison CIDR", async () => {
-
-                await fill(
-                  "comparison-a-input",
-                  "2001:db8::/32"
-                );
-
-                await enter(
-                  "comparison-b-input",
-                  "2001:db8:abcd::/48",
-                  "comparison"
-                );
-
-                await text(
-                  "comparison-intersection",
-                  "2001:db8:abcd::/48"
-                );
-
-                await text(
-                  "comparison-common-count",
-                  "1208925819614629174706176"
-                );
-              });
-
-              // 09 — Subdivision et pagination IPv4
-
-              await check("Subdivision IPv4 et pagination", async () => {
-
-                await fill(
-                  "divider-cidr-input",
-                  "192.168.1.0/24"
-                );
-
-                await fill(
-                  "divider-prefix-input",
-                  "32"
-                );
-
-                await submit("divider");
-
-                await text("divider-count", "256");
-                await text("divider-start-index", "0");
-
-                const limit = Number(
-                  await field("divider-limit-input").inputValue()
-                );
-
-                assert(limit >= 1 && limit <= 128);
-
-                await text(
-                  "divider-end-index",
-                  String(limit - 1)
-                );
-
-                assert(
-                  await field("divider-previous").isDisabled()
-                );
-
-                await field("divider-next").click();
-
-                await text(
-                  "divider-start-index",
-                  String(limit)
-                );
-
-                await text(
-                  "divider-end-index",
-                  String(2 * limit - 1)
-                );
-
-                await field("divider-previous").click();
-
-                await text("divider-start-index", "0");
-              });
-
-              // 10 — Subdivision IPv6 maximale
-
-              await check("Subdivision IPv6 aux limites", async () => {
-
-                await fill(
-                  "divider-cidr-input",
-                  "::/0"
-                );
-
-                await fill(
-                  "divider-prefix-input",
-                  "128"
-                );
-
-                await fill(
-                  "divider-index-input",
-                  "340282366920938463463374607431768211455"
-                );
-
-                await submit("divider");
-
-                await text(
-                  "divider-count",
-                  "340282366920938463463374607431768211456"
-                );
-
-                await text("divider-displayed", "1");
-
-                assert.match(
-                  await field("divider-list").innerText(),
-                  /ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff\/128/
-                );
-
-                assert(
-                  await field("divider-next").isDisabled()
-                );
-              });
-
-              // 11 — Planification VLSM
-
-              await check("Planification VLSM", async () => {
-
-                await fill(
-                  "vlsm-cidr-input",
-                  "192.168.1.0/24"
-                );
-
-                await enter(
-                  "vlsm-requests-input",
-                  "Administration;100\nDev;50\nInvites;20\nMaintenance;10",
-                  "vlsm"
-                );
-
-                await text("vlsm-allocated", "240");
-                await text("vlsm-unallocated", "16");
-
-                const list = await field("vlsm-list").innerText();
-
-                for (const cidr of [
-                  "192.168.1.0/25",
-                  "192.168.1.128/26",
-                  "192.168.1.192/27",
-                  "192.168.1.224/28"
-                ]) {
-
-                  assert(list.includes(cidr), cidr);
-                }
-              });
-
-              // 12 — Agrégation IPv4
-
-              await check("Agrégation exacte IPv4", async () => {
-
-                await enter(
-                  "aggregator-input",
-                  "192.168.0.0/24\n192.168.1.0/24\n192.168.0.0/25",
-                  "aggregator"
-                );
-
-                await text("aggregator-total", "512");
-                await text("aggregator-output-count", "1");
-
-                assert(
-                  (await field("aggregator-list").innerText())
-                    .includes("192.168.0.0/23")
-                );
-              });
-
-              // 13 — Agrégation IPv6
-
-              await check("Agrégation IPv6", async () => {
-
-                await enter(
-                  "aggregator-input",
-                  "::/1\n8000::/1",
-                  "aggregator"
-                );
-
-                await text(
-                  "aggregator-total",
-                  "340282366920938463463374607431768211456"
-                );
-
-                assert(
-                  (await field("aggregator-list").innerText())
-                    .includes("::/0")
-                );
-              });
-
-              // 14 — Encodage et décodage
-
-              await check("Codec aller-retour et erreur", async () => {
-
-                const original = "TAKOUBAKOY LAB & Sécurité";
-
-                await enter(
-                  "codec-input",
-                  original,
-                  "codec"
-                );
-
-                const encoded = await field("codec-output").inputValue();
-
-                assert.equal(
-                  encoded,
-                  "TAKOUBAKOY%20LAB%20%26%20S%C3%A9curit%C3%A9"
-                );
-
-                await fill("codec-input", encoded);
-                await field("codec-decode").click();
-
-                assert.equal(
-                  await field("codec-output").inputValue(),
-                  original
-                );
-
-                await fill("codec-input", "%ZZ");
-                await field("codec-decode").click();
-
-                assert.equal(
-                  await field("codec-output").inputValue(),
-                  ""
-                );
-
-                assert.match(
-                  await field("codec-status").innerText(),
-                  /encodage invalide/
-                );
-              });
-
-              // 15 — Rapport technique
-
-              await check("Rapport et confidentialité exportée", async () => {
-
-                const pending = page.waitForEvent("download");
-
-                await field("export").click();
-
-                const download = await pending;
-
-                assert.equal(
-                  download.suggestedFilename(),
-                  "takoubakoy-network-inspector.txt"
-                );
-
-                const report = await fs.readFile(
-                  await download.path(),
-                  "utf8"
-                );
-
-                const headers = [
-                  "1. ANALYSE URL",
-                  "2. ANALYSE IP",
-                  "3. CALCUL DE SOUS-RÉSEAU IPV4",
-                  "4. CALCUL DE SOUS-RÉSEAU IPV6",
-                  "5. CONVERSION D'ADRESSE IP",
-                  "6. APPARTENANCE À UN SOUS-RÉSEAU",
-                  "7. COMPARAISON DE BLOCS CIDR",
-                  "8. SUBDIVISION DE BLOCS CIDR",
-                  "9. PLANIFICATION VLSM IPV4",
-                  "10. AGRÉGATION DE BLOCS CIDR",
-                  "11. INFORMATIONS ET LIMITES"
-                ];
-
-                for (const header of headers) {
-
-                  assert(report.includes(header), header);
-                }
-
-                assert(
-                  report.includes("Version du module : 0.6.0")
-                );
-
-                assert(
-                  report.includes(
-                    "Nombre exact de sous-réseaux : 340282366920938463463374607431768211456"
-                  )
-                );
-
-                assert(
-                  report.includes("Sous-réseaux exportés : 1")
-                );
-
-                assert(
-                  report.includes(
-                    "Nombre d'adresses non allouées aux blocs : 16"
-                  )
-                );
-
-                for (const secret of [
-                  "private-ci-path",
-                  "secret_ci",
-                  "hidden_ci",
-                  "fragment_ci",
-                  "TAKOUBAKOY%20LAB%20%26%20S%C3%A9curit%C3%A9"
-                ]) {
+                  );
 
                   assert(
-                    !report.includes(secret),
-                    "Donnée exclue : " + secret
+
+                    await field("export").isDisabled()
+
                   );
+
                 }
-              });
 
-              // 16 — Rejet des saisies invalides
+              );
 
-              await check("Saisies invalides et effacement", async () => {
+              /* ========================================
+                 TEST 02 — URL INSPECTOR
+              ======================================== */
 
-                await fill("divider-prefix-input", "129");
-                await submit("divider");
+              await check(
 
-                assert(
-                  await field("divider-results").isHidden()
-                );
+                "Analyse URL",
 
-                await enter(
-                  "vlsm-requests-input",
-                  "Impossible;1000",
-                  "vlsm"
-                );
+                async () => {
 
-                assert(
-                  await field("vlsm-results").isHidden()
-                );
+                  await enter(
 
-                assert.match(
-                  await field("vlsm-status").innerText(),
-                  /Capacité insuffisante/
-                );
+                    "url-input",
 
-                await enter(
-                  "aggregator-input",
-                  "192.168.0.0/24\n::/64",
-                  "aggregator"
-                );
+                    "https://example.com:8443/private-ci-path?secret_ci=hidden_ci#fragment_ci",
 
-                assert(
-                  await field("aggregator-results").isHidden()
-                );
+                    "url"
 
-                assert.match(
-                  await field("aggregator-status").innerText(),
-                  /même famille IP/
-                );
-              });
+                  );
 
-              // 17 — Réinitialisation générale
+                  await text(
 
-              await check("Réinitialisation générale", async () => {
+                    "url-host",
 
-                await field("reset").click();
+                    "example.com"
 
-                for (const type of [
-                  "url",
-                  "ip",
-                  "subnet",
-                  "ipv6-subnet",
-                  "converter",
-                  "membership",
-                  "comparison",
-                  "divider",
-                  "vlsm",
-                  "aggregator"
-                ]) {
+                  );
+
+                  await text(
+
+                    "url-port",
+
+                    "8443"
+
+                  );
+
+                  await text(
+
+                    "url-query-count",
+
+                    "1"
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 03 — IP INSPECTOR
+              ======================================== */
+
+              await check(
+
+                "Analyse IP",
+
+                async () => {
+
+                  await enter(
+
+                    "ip-input",
+
+                    "2001:0db8:0:0:0:0:0:1",
+
+                    "ip"
+
+                  );
+
+                  await text(
+
+                    "ip-normalized",
+
+                    "2001:db8::1"
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 04 — CALCUL IPV4
+              ======================================== */
+
+              await check(
+
+                "Calcul IPv4",
+
+                async () => {
+
+                  await enter(
+
+                    "subnet-input",
+
+                    "192.168.1.130/26",
+
+                    "subnet"
+
+                  );
+
+                  await text(
+
+                    "subnet-network",
+
+                    "192.168.1.128/26"
+
+                  );
+
+                  await text(
+
+                    "subnet-hosts",
+
+                    "62"
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 05 — CALCUL IPV6
+              ======================================== */
+
+              await check(
+
+                "Calcul IPv6",
+
+                async () => {
+
+                  await enter(
+
+                    "ipv6-subnet-input",
+
+                    "2001:db8:0:1:abcd::1/73",
+
+                    "ipv6-subnet"
+
+                  );
+
+                  await text(
+
+                    "ipv6-subnet-network",
+
+                    "2001:db8:0:1:ab80::/73"
+
+                  );
+
+                  await text(
+
+                    "ipv6-subnet-mask",
+
+                    "ffff:ffff:ffff:ffff:ff80:0000:0000:0000"
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 06 — CONVERSION IPV6
+              ======================================== */
+
+              await check(
+
+                "Conversion IPv6",
+
+                async () => {
+
+                  await field("converter-family")
+
+                    .selectOption("ipv6");
+
+                  await field("converter-format")
+
+                    .selectOption("decimal");
+
+                  await enter(
+
+                    "converter-input",
+
+                    "42540766411282592856903984951653826561",
+
+                    "converter"
+
+                  );
+
+                  await text(
+
+                    "converter-normalized",
+
+                    "2001:db8::1"
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 07 — APPARTENANCE CIDR
+              ======================================== */
+
+              await check(
+
+                "Appartenance CIDR",
+
+                async () => {
+
+                  await fill(
+
+                    "membership-address-input",
+
+                    "192.168.1.130"
+
+                  );
+
+                  await enter(
+
+                    "membership-cidr-input",
+
+                    "192.168.1.128/26",
+
+                    "membership"
+
+                  );
+
+                  await text(
+
+                    "membership-member",
+
+                    "Oui — adresse incluse"
+
+                  );
+
+                  await text(
+
+                    "membership-offset",
+
+                    "2"
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 08 — COMPARAISON CIDR
+              ======================================== */
+
+              await check(
+
+                "Comparaison CIDR",
+
+                async () => {
+
+                  await fill(
+
+                    "comparison-a-input",
+
+                    "2001:db8::/32"
+
+                  );
+
+                  await enter(
+
+                    "comparison-b-input",
+
+                    "2001:db8:abcd::/48",
+
+                    "comparison"
+
+                  );
+
+                  await text(
+
+                    "comparison-intersection",
+
+                    "2001:db8:abcd::/48"
+
+                  );
+
+                  await text(
+
+                    "comparison-common-count",
+
+                    "1208925819614629174706176"
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 09 — SUBDIVISION IPV4
+              ======================================== */
+
+              await check(
+
+                "Subdivision IPv4 et pagination",
+
+                async () => {
+
+                  await fill(
+
+                    "divider-cidr-input",
+
+                    "192.168.1.0/24"
+
+                  );
+
+                  await fill(
+
+                    "divider-prefix-input",
+
+                    "32"
+
+                  );
+
+                  await submit("divider");
+
+                  await text(
+
+                    "divider-count",
+
+                    "256"
+
+                  );
+
+                  await text(
+
+                    "divider-start-index",
+
+                    "0"
+
+                  );
+
+                  const limit = Number(
+
+                    await field("divider-limit-input")
+
+                      .inputValue()
+
+                  );
 
                   assert(
-                    await field(type + "-results").isHidden(),
-                    type
+
+                    limit >= 1 && limit <= 128
+
                   );
+
+                  await text(
+
+                    "divider-end-index",
+
+                    String(limit - 1)
+
+                  );
+
+                  assert(
+
+                    await field("divider-previous")
+
+                      .isDisabled()
+
+                  );
+
+                  await field("divider-next").click();
+
+                  await text(
+
+                    "divider-start-index",
+
+                    String(limit)
+
+                  );
+
+                  await text(
+
+                    "divider-end-index",
+
+                    String(2 * limit - 1)
+
+                  );
+
+                  await field("divider-previous").click();
+
+                  await text(
+
+                    "divider-start-index",
+
+                    "0"
+
+                  );
+
                 }
 
-                assert.equal(
-                  await field("divider-index-input").inputValue(),
-                  "0"
-                );
+              );
 
-                assert.equal(
-                  await field("divider-limit-input").inputValue(),
-                  "64"
-                );
+              /* ========================================
+                 TEST 10 — SUBDIVISION IPV6 MAXIMALE
+              ======================================== */
 
-                assert.equal(
-                  await field("vlsm-requests-input").inputValue(),
-                  ""
-                );
+              await check(
 
-                assert.equal(
-                  await field("aggregator-input").inputValue(),
-                  ""
-                );
+                "Subdivision IPv6 aux limites",
 
-                assert(await field("export").isDisabled());
-                assert(await field("divider-next").isDisabled());
-                assert(await field("divider-previous").isDisabled());
+                async () => {
 
-                await text("version", "0.6.0");
-              });
+                  await fill(
 
-              // 18 — Erreurs JavaScript et requêtes externes
+                    "divider-cidr-input",
 
-              await check("Absence d'erreur JS et de requête externe pendant les essais", async () => {
+                    "::/0"
 
-                assert.deepEqual(errors, []);
-                assert.deepEqual(remote, []);
-              });
+                  );
+
+                  await fill(
+
+                    "divider-prefix-input",
+
+                    "128"
+
+                  );
+
+                  await fill(
+
+                    "divider-index-input",
+
+                    "340282366920938463463374607431768211455"
+
+                  );
+
+                  await submit("divider");
+
+                  await text(
+
+                    "divider-count",
+
+                    "340282366920938463463374607431768211456"
+
+                  );
+
+                  await text(
+
+                    "divider-displayed",
+
+                    "1"
+
+                  );
+
+                  assert.match(
+
+                    await field("divider-list").innerText(),
+
+                    /ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff\/128/
+
+                  );
+
+                  assert(
+
+                    await field("divider-next")
+
+                      .isDisabled()
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 11 — PLANIFICATION VLSM
+              ======================================== */
+
+              await check(
+
+                "Planification VLSM",
+
+                async () => {
+
+                  await fill(
+
+                    "vlsm-cidr-input",
+
+                    "192.168.1.0/24"
+
+                  );
+
+                  await enter(
+
+                    "vlsm-requests-input",
+
+                    "Administration;100\nDev;50\nInvites;20\nMaintenance;10",
+
+                    "vlsm"
+
+                  );
+
+                  await text(
+
+                    "vlsm-allocated",
+
+                    "240"
+
+                  );
+
+                  await text(
+
+                    "vlsm-unallocated",
+
+                    "16"
+
+                  );
+
+                  const list =
+
+                    await field("vlsm-list").innerText();
+
+                  for (const cidr of [
+
+                    "192.168.1.0/25",
+
+                    "192.168.1.128/26",
+
+                    "192.168.1.192/27",
+
+                    "192.168.1.224/28"
+
+                  ]) {
+
+                    assert(
+
+                      list.includes(cidr),
+
+                      cidr
+
+                    );
+
+                  }
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 12 — AGRÉGATION IPV4
+              ======================================== */
+
+              await check(
+
+                "Agrégation exacte IPv4",
+
+                async () => {
+
+                  await enter(
+
+                    "aggregator-input",
+
+                    "192.168.0.0/24\n192.168.1.0/24\n192.168.0.0/25",
+
+                    "aggregator"
+
+                  );
+
+                  await text(
+
+                    "aggregator-total",
+
+                    "512"
+
+                  );
+
+                  await text(
+
+                    "aggregator-output-count",
+
+                    "1"
+
+                  );
+
+                  assert(
+
+                    (await field("aggregator-list").innerText())
+
+                      .includes("192.168.0.0/23")
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 13 — AGRÉGATION IPV6
+              ======================================== */
+
+              await check(
+
+                "Agrégation IPv6",
+
+                async () => {
+
+                  await enter(
+
+                    "aggregator-input",
+
+                    "::/1\n8000::/1",
+
+                    "aggregator"
+
+                  );
+
+                  await text(
+
+                    "aggregator-total",
+
+                    "340282366920938463463374607431768211456"
+
+                  );
+
+                  assert(
+
+                    (await field("aggregator-list").innerText())
+
+                      .includes("::/0")
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 14 — ENCODAGE ET DÉCODAGE
+              ======================================== */
+
+              await check(
+
+                "Codec aller-retour et erreur",
+
+                async () => {
+
+                  const original =
+
+                    "TAKOUBAKOY LAB & Sécurité";
+
+                  await enter(
+
+                    "codec-input",
+
+                    original,
+
+                    "codec"
+
+                  );
+
+                  const encoded =
+
+                    await field("codec-output").inputValue();
+
+                  assert.equal(
+
+                    encoded,
+
+                    "TAKOUBAKOY%20LAB%20%26%20S%C3%A9curit%C3%A9"
+
+                  );
+
+                  await fill(
+
+                    "codec-input",
+
+                    encoded
+
+                  );
+
+                  await field("codec-decode").click();
+
+                  assert.equal(
+
+                    await field("codec-output").inputValue(),
+
+                    original
+
+                  );
+
+                  await fill(
+
+                    "codec-input",
+
+                    "%ZZ"
+
+                  );
+
+                  await field("codec-decode").click();
+
+                  assert.equal(
+
+                    await field("codec-output").inputValue(),
+
+                    ""
+
+                  );
+
+                  assert.match(
+
+                    await field("codec-status").innerText(),
+
+                    /encodage invalide/
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 15 — RAPPORT TECHNIQUE
+              ======================================== */
+
+              await check(
+
+                "Rapport et confidentialité exportée",
+
+                async () => {
+
+                  const pending = page.waitForEvent(
+
+                    "download"
+
+                  );
+
+                  await field("export").click();
+
+                  const download = await pending;
+
+                  assert.equal(
+
+                    download.suggestedFilename(),
+
+                    "takoubakoy-network-inspector.txt"
+
+                  );
+
+                  const report = await fs.readFile(
+
+                    await download.path(),
+
+                    "utf8"
+
+                  );
+
+                  const headers = [
+
+                    "1. ANALYSE URL",
+
+                    "2. ANALYSE IP",
+
+                    "3. CALCUL DE SOUS-RÉSEAU IPV4",
+
+                    "4. CALCUL DE SOUS-RÉSEAU IPV6",
+
+                    "5. CONVERSION D'ADRESSE IP",
+
+                    "6. APPARTENANCE À UN SOUS-RÉSEAU",
+
+                    "7. COMPARAISON DE BLOCS CIDR",
+
+                    "8. SUBDIVISION DE BLOCS CIDR",
+
+                    "9. PLANIFICATION VLSM IPV4",
+
+                    "10. AGRÉGATION DE BLOCS CIDR",
+
+                    "11. INFORMATIONS ET LIMITES"
+
+                  ];
+
+                  for (const header of headers) {
+
+                    assert(
+
+                      report.includes(header),
+
+                      header
+
+                    );
+
+                  }
+
+                  /* Version dynamique du rapport */
+
+                  assert(
+
+                    report.split(/\r?\n/).includes(
+
+                      "Version du module : " + expectedVersion
+
+                    ),
+
+                    "Version incorrecte dans le rapport TXT."
+
+                  );
+
+                  assert(
+
+                    report.includes(
+
+                      "Nombre exact de sous-réseaux : 340282366920938463463374607431768211456"
+
+                    )
+
+                  );
+
+                  assert(
+
+                    report.includes(
+
+                      "Sous-réseaux exportés : 1"
+
+                    )
+
+                  );
+
+                  assert(
+
+                    report.includes(
+
+                      "Nombre d'adresses non allouées aux blocs : 16"
+
+                    )
+
+                  );
+
+                  for (const secret of [
+
+                    "private-ci-path",
+
+                    "secret_ci",
+
+                    "hidden_ci",
+
+                    "fragment_ci",
+
+                    "TAKOUBAKOY%20LAB%20%26%20S%C3%A9curit%C3%A9"
+
+                  ]) {
+
+                    assert(
+
+                      !report.includes(secret),
+
+                      "Donnée exclue : " + secret
+
+                    );
+
+                  }
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 16 — SAISIES INVALIDES
+              ======================================== */
+
+              await check(
+
+                "Saisies invalides et effacement",
+
+                async () => {
+
+                  await fill(
+
+                    "divider-prefix-input",
+
+                    "129"
+
+                  );
+
+                  await submit("divider");
+
+                  assert(
+
+                    await field("divider-results").isHidden()
+
+                  );
+
+                  await enter(
+
+                    "vlsm-requests-input",
+
+                    "Impossible;1000",
+
+                    "vlsm"
+
+                  );
+
+                  assert(
+
+                    await field("vlsm-results").isHidden()
+
+                  );
+
+                  assert.match(
+
+                    await field("vlsm-status").innerText(),
+
+                    /Capacité insuffisante/
+
+                  );
+
+                  await enter(
+
+                    "aggregator-input",
+
+                    "192.168.0.0/24\n::/64",
+
+                    "aggregator"
+
+                  );
+
+                  assert(
+
+                    await field("aggregator-results").isHidden()
+
+                  );
+
+                  assert.match(
+
+                    await field("aggregator-status").innerText(),
+
+                    /même famille IP/
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 17 — RÉINITIALISATION GÉNÉRALE
+              ======================================== */
+
+              await check(
+
+                "Réinitialisation générale",
+
+                async () => {
+
+                  await field("reset").click();
+
+                  for (const type of [
+
+                    "url",
+
+                    "ip",
+
+                    "subnet",
+
+                    "ipv6-subnet",
+
+                    "converter",
+
+                    "membership",
+
+                    "comparison",
+
+                    "divider",
+
+                    "vlsm",
+
+                    "aggregator"
+
+                  ]) {
+
+                    assert(
+
+                      await field(type + "-results").isHidden(),
+
+                      type
+
+                    );
+
+                  }
+
+                  assert.equal(
+
+                    await field("divider-index-input")
+
+                      .inputValue(),
+
+                    "0"
+
+                  );
+
+                  assert.equal(
+
+                    await field("divider-limit-input")
+
+                      .inputValue(),
+
+                    "64"
+
+                  );
+
+                  assert.equal(
+
+                    await field("vlsm-requests-input")
+
+                      .inputValue(),
+
+                    ""
+
+                  );
+
+                  assert.equal(
+
+                    await field("aggregator-input")
+
+                      .inputValue(),
+
+                    ""
+
+                  );
+
+                  assert(
+
+                    await field("export").isDisabled()
+
+                  );
+
+                  assert(
+
+                    await field("divider-next").isDisabled()
+
+                  );
+
+                  assert(
+
+                    await field("divider-previous").isDisabled()
+
+                  );
+
+                  await text(
+
+                    "version",
+
+                    expectedVersion
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 TEST 18 — ERREURS ET REQUÊTES
+              ======================================== */
+
+              await check(
+
+                "Absence d'erreur JS et de requête externe pendant les essais",
+
+                async () => {
+
+                  assert.deepEqual(errors, []);
+
+                  assert.deepEqual(remote, []);
+
+                }
+
+              );
+
+              /* ========================================
+                 BILAN FINAL
+              ======================================== */
+
+              console.log("\n================================");
+
+              console.log("TAKOUBAKOY LAB");
+
+              console.log("NETWORK INSPECTOR");
 
               console.log(
-                "TOTAL : " + passed + " scénarios réussis."
+
+                "Version : " + expectedVersion
+
+              );
+
+              console.log(
+
+                "Scénarios réussis : " + passed + " / 18"
+
+              );
+
+              console.log("================================");
+
+              assert.equal(
+
+                passed,
+
+                18
+
               );
 
             } finally {
 
               await browser.close();
+
             }
 
           })().catch(error => {
@@ -703,6 +1422,7 @@ jobs:
             console.error(error);
 
             process.exitCode = 1;
+
           });
 
           NODE
