@@ -2,10 +2,10 @@
    TAKOUBAKOY LAB — Network IPAM Engine
 
    Version : 1.0.0
-   Phase 1 — IP Range Operations
 
    IP Range Analyzer
    Range to CIDR
+   CIDR Exclusion
 
    IPv4 / IPv6
    Exact BigInt Arithmetic
@@ -20,6 +20,7 @@
   const VERSION = "1.0.0";
 
   const MAX_ADDRESS_LENGTH = 132;
+  const MAX_EXCLUSIONS = 256;
 
   const ZERO = 0n;
   const ONE = 1n;
@@ -65,6 +66,7 @@
     const parts = address.split(".");
 
     if (
+
       parts.length !== 4 ||
 
       !parts.every(part =>
@@ -95,9 +97,9 @@
      CONVERSION IPV4
   ======================================== */
 
-  const formatIPv4 = value => {
+  const formatIPv4 = value =>
 
-    return [24n, 16n, 8n, 0n]
+    [24n, 16n, 8n, 0n]
 
       .map(shift =>
 
@@ -106,7 +108,6 @@
       )
 
       .join(".");
-  };
 
   /* ========================================
      ANALYSE IPV6
@@ -142,9 +143,13 @@
 
       );
 
-      const high = (ipv4 >> 16n).toString(16);
+      const high =
 
-      const low = (ipv4 & 65535n).toString(16);
+        (ipv4 >> 16n).toString(16);
+
+      const low =
+
+        (ipv4 & 65535n).toString(16);
 
       address =
 
@@ -249,7 +254,6 @@
     }
 
     let bestStart = -1;
-
     let bestLength = 0;
 
     /* Recherche du plus long groupe de zéros */
@@ -349,13 +353,72 @@
     };
   };
 
-  const formatAddress = (value, family) => {
+  const formatAddress = (value, family) =>
 
-    return family === "IPv4"
+    family === "IPv4"
 
       ? formatIPv4(value)
 
       : formatIPv6(value);
+
+  /* ========================================
+     ANALYSE D'UN BLOC CIDR
+  ======================================== */
+
+  const parseCIDR = input => {
+
+    const value = normalizeInput(input);
+
+    const match =
+
+      /^([^/\s]+)\/(0|[1-9]\d{0,2})$/.exec(value);
+
+    if (!match) {
+
+      throw new Error(
+        "Saisissez un bloc CIDR IPv4 ou IPv6 valide."
+      );
+    }
+
+    const address = parseAddress(match[1]);
+
+    const prefix = Number(match[2]);
+
+    if (prefix > address.bits) {
+
+      throw new Error(
+        `Le préfixe CIDR doit être compris entre /0 et /${address.bits}.`
+      );
+    }
+
+    const total =
+
+      ONE << BigInt(address.bits - prefix);
+
+    const first =
+
+      address.value / total * total;
+
+    const last = first + total - ONE;
+
+    return {
+
+      family: address.family,
+
+      bits: address.bits,
+
+      prefix,
+
+      cidr:
+
+        `${formatAddress(first, address.family)}/${prefix}`,
+
+      first,
+
+      last,
+
+      total
+    };
   };
 
   /* ========================================
@@ -567,12 +630,95 @@
   };
 
   /* ========================================
+     DÉCOMPOSITION INTERNE D'UNE PLAGE
+
+     Fonction partagée entre :
+
+     Range to CIDR
+     CIDR Exclusion
+  ======================================== */
+
+  const decomposeRange = (
+
+    first,
+
+    last,
+
+    family,
+
+    bits
+
+  ) => {
+
+    if (first > last) {
+
+      return [];
+    }
+
+    const blocks = [];
+
+    let current = first;
+
+    let covered = ZERO;
+
+    const expected = last - first + ONE;
+
+    while (current <= last) {
+
+      const remaining =
+
+        last - current + ONE;
+
+      let size = getAlignedSize(
+
+        current,
+
+        bits
+      );
+
+      while (size > remaining) {
+
+        size >>= ONE;
+      }
+
+      const hostBits =
+
+        size.toString(2).length - 1;
+
+      const prefix = bits - hostBits;
+
+      const block = buildBlock(
+
+        current,
+
+        prefix,
+
+        family,
+
+        bits
+      );
+
+      blocks.push(block);
+
+      covered += size;
+
+      current += size;
+    }
+
+    if (covered !== expected) {
+
+      throw new Error(
+        "Erreur interne : la décomposition CIDR ne conserve pas la capacité de la plage."
+      );
+    }
+
+    return blocks;
+  };
+
+  /* ========================================
      RANGE TO CIDR
 
      rangeToCIDR(firstInput, lastInput)
-
-     Conversion exacte d'une plage
-     en un ensemble minimal de blocs CIDR.
   ======================================== */
 
   const rangeToCIDR = (
@@ -590,73 +736,16 @@
       lastInput
     );
 
-    const blocks = [];
+    const blocks = decomposeRange(
 
-    let current = range.first;
+      range.first,
 
-    let covered = ZERO;
+      range.last,
 
-    while (current <= range.last) {
+      range.family,
 
-      const remaining =
-
-        range.last - current + ONE;
-
-      let size = getAlignedSize(
-
-        current,
-
-        range.bits
-      );
-
-      /*
-        Réduction du bloc jusqu'à ce
-        qu'il respecte la limite finale
-        de la plage demandée.
-      */
-
-      while (size > remaining) {
-
-        size >>= ONE;
-      }
-
-      const hostBits =
-
-        size.toString(2).length - 1;
-
-      const prefix =
-
-        range.bits - hostBits;
-
-      const block = buildBlock(
-
-        current,
-
-        prefix,
-
-        range.family,
-
-        range.bits
-      );
-
-      blocks.push(block);
-
-      covered += size;
-
-      current += size;
-    }
-
-    /*
-      Contrôle interne de conservation
-      de la capacité totale.
-    */
-
-    if (covered !== range.total) {
-
-      throw new Error(
-        "Erreur interne : la décomposition CIDR ne conserve pas la capacité de la plage."
-      );
-    }
+      range.bits
+    );
 
     return {
 
@@ -689,6 +778,378 @@
   };
 
   /* ========================================
+     TRI ET FUSION DES INTERVALLES
+
+     Élimine les doublons,
+     les inclusions et les chevauchements.
+
+     Fusionne les intervalles adjacents.
+  ======================================== */
+
+  const mergeIntervals = intervals => {
+
+    if (!intervals.length) {
+
+      return [];
+    }
+
+    const sorted = intervals
+
+      .map(interval => ({
+
+        first: interval.first,
+
+        last: interval.last
+
+      }))
+
+      .sort((a, b) => {
+
+        if (a.first < b.first) {
+
+          return -1;
+        }
+
+        if (a.first > b.first) {
+
+          return 1;
+        }
+
+        if (a.last < b.last) {
+
+          return -1;
+        }
+
+        if (a.last > b.last) {
+
+          return 1;
+        }
+
+        return 0;
+      });
+
+    const merged = [];
+
+    for (const interval of sorted) {
+
+      const previous =
+
+        merged[merged.length - 1];
+
+      if (
+
+        !previous ||
+
+        interval.first > previous.last + ONE
+
+      ) {
+
+        merged.push({
+
+          first: interval.first,
+
+          last: interval.last
+
+        });
+
+        continue;
+      }
+
+      if (interval.last > previous.last) {
+
+        previous.last = interval.last;
+      }
+
+    }
+
+    return merged;
+  };
+
+  /* ========================================
+     CAPACITÉ EXACTE D'INTERVALLES
+  ======================================== */
+
+  const countIntervals = intervals =>
+
+    intervals.reduce(
+
+      (total, interval) =>
+
+        total +
+
+        interval.last -
+
+        interval.first +
+
+        ONE,
+
+      ZERO
+    );
+
+  /* ========================================
+     CIDR EXCLUSION
+
+     excludeCIDR(parentCidr, exclusions)
+
+     Soustraction exacte de blocs
+     IPv4 ou IPv6 à un réseau parent.
+
+     Les exclusions sont normalisées,
+     triées et fusionnées avant calcul.
+  ======================================== */
+
+  const excludeCIDR = (
+
+    parentCidr,
+
+    exclusions
+
+  ) => {
+
+    const parent = parseCIDR(parentCidr);
+
+    if (!Array.isArray(exclusions)) {
+
+      throw new Error(
+        "Les blocs à exclure doivent être fournis sous forme de tableau."
+      );
+    }
+
+    if (exclusions.length > MAX_EXCLUSIONS) {
+
+      throw new Error(
+        `La limite est de ${MAX_EXCLUSIONS} blocs à exclure.`
+      );
+    }
+
+    const validated = [];
+
+    /* Validation des blocs à exclure */
+
+    for (const input of exclusions) {
+
+      const block = parseCIDR(input);
+
+      if (block.family !== parent.family) {
+
+        throw new Error(
+          "Les blocs à exclure doivent appartenir à la même famille IP que le réseau parent."
+        );
+      }
+
+      if (
+
+        block.first < parent.first ||
+
+        block.last > parent.last
+
+      ) {
+
+        throw new Error(
+          `Le bloc ${block.cidr} n'est pas entièrement inclus dans le réseau parent.`
+        );
+      }
+
+      validated.push({
+
+        first: block.first,
+
+        last: block.last
+      });
+
+    }
+
+    /*
+      Fusion de l'ensemble des exclusions
+      afin d'éviter le double comptage.
+    */
+
+    const merged = mergeIntervals(
+
+      validated
+    );
+
+    const excludedTotal = countIntervals(
+
+      merged
+    );
+
+    /* Calcul des intervalles restants */
+
+    const remaining = [];
+
+    let cursor = parent.first;
+
+    for (const interval of merged) {
+
+      if (cursor < interval.first) {
+
+        remaining.push({
+
+          first: cursor,
+
+          last: interval.first - ONE
+        });
+
+      }
+
+      cursor = interval.last + ONE;
+    }
+
+    if (cursor <= parent.last) {
+
+      remaining.push({
+
+        first: cursor,
+
+        last: parent.last
+      });
+
+    }
+
+    const remainingTotal = countIntervals(
+
+      remaining
+    );
+
+    /*
+      Contrôle de conservation :
+
+      Total parent =
+      Total exclu + Total restant
+    */
+
+    if (
+
+      excludedTotal + remainingTotal !== parent.total
+
+    ) {
+
+      throw new Error(
+        "Erreur interne : la soustraction CIDR ne conserve pas la capacité du réseau parent."
+      );
+    }
+
+    /* Décomposition des intervalles restants */
+
+    const blocks = [];
+
+    for (const interval of remaining) {
+
+      const result = decomposeRange(
+
+        interval.first,
+
+        interval.last,
+
+        parent.family,
+
+        parent.bits
+      );
+
+      for (const block of result) {
+
+        blocks.push(block);
+      }
+
+    }
+
+    /* Décomposition normalisée des exclusions */
+
+    const excludedBlocks = [];
+
+    for (const interval of merged) {
+
+      const result = decomposeRange(
+
+        interval.first,
+
+        interval.last,
+
+        parent.family,
+
+        parent.bits
+      );
+
+      for (const block of result) {
+
+        excludedBlocks.push(block);
+      }
+
+    }
+
+    /* Contrôle des capacités résultantes */
+
+    const covered = blocks.reduce(
+
+      (total, block) =>
+
+        total + BigInt(block.total),
+
+      ZERO
+    );
+
+    const excludedCovered = excludedBlocks.reduce(
+
+      (total, block) =>
+
+        total + BigInt(block.total),
+
+      ZERO
+    );
+
+    if (
+
+      covered !== remainingTotal ||
+
+      excludedCovered !== excludedTotal
+
+    ) {
+
+      throw new Error(
+        "Erreur interne : les blocs résultants ne conservent pas les capacités calculées."
+      );
+    }
+
+    return {
+
+      family: parent.family,
+
+      bits: parent.bits,
+
+      parent: buildBlock(
+
+        parent.first,
+
+        parent.prefix,
+
+        parent.family,
+
+        parent.bits
+
+      ),
+
+      inputCount: exclusions.length,
+
+      excludedCount: excludedBlocks.length,
+
+      excludedTotal: excludedTotal.toString(),
+
+      remainingTotal: remainingTotal.toString(),
+
+      count: blocks.length,
+
+      empty: remainingTotal === ZERO,
+
+      exact: true,
+
+      excludedBlocks,
+
+      blocks
+    };
+  };
+
+  /* ========================================
      INTERFACE PUBLIQUE
 
      Network IPAM Engine 1.0.0
@@ -702,7 +1163,9 @@
 
       analyzeRange,
 
-      rangeToCIDR
+      rangeToCIDR,
+
+      excludeCIDR
 
     });
 
