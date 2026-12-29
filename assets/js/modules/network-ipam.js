@@ -6,6 +6,7 @@
    IP Range Analyzer
    Range to CIDR
    CIDR Exclusion
+   Network Conflict Analyzer
 
    IPv4 / IPv6
    Exact BigInt Arithmetic
@@ -21,6 +22,8 @@
 
   const MAX_ADDRESS_LENGTH = 132;
   const MAX_EXCLUSIONS = 256;
+  const MAX_ALLOCATIONS = 128;
+  const MAX_LABEL_LENGTH = 128;
 
   const ZERO = 0n;
   const ONE = 1n;
@@ -76,6 +79,7 @@
         Number(part) <= 255
 
       )
+
     ) {
 
       throw new Error(
@@ -219,6 +223,7 @@
         /^[0-9a-f]{1,4}$/.test(group)
 
       )
+
     ) {
 
       throw new Error(
@@ -254,9 +259,8 @@
     }
 
     let bestStart = -1;
-    let bestLength = 0;
 
-    /* Recherche du plus long groupe de zéros */
+    let bestLength = 0;
 
     for (let index = 0; index < 8;) {
 
@@ -619,23 +623,11 @@
       return ONE << BigInt(bits);
     }
 
-    /*
-      Identifie le bit à 1 le moins
-      significatif pour déterminer
-      la plus grande puissance de deux
-      compatible avec l'alignement.
-    */
-
     return value & -value;
   };
 
   /* ========================================
      DÉCOMPOSITION INTERNE D'UNE PLAGE
-
-     Fonction partagée entre :
-
-     Range to CIDR
-     CIDR Exclusion
   ======================================== */
 
   const decomposeRange = (
@@ -779,11 +771,6 @@
 
   /* ========================================
      TRI ET FUSION DES INTERVALLES
-
-     Élimine les doublons,
-     les inclusions et les chevauchements.
-
-     Fusionne les intervalles adjacents.
   ======================================== */
 
   const mergeIntervals = intervals => {
@@ -890,12 +877,6 @@
      CIDR EXCLUSION
 
      excludeCIDR(parentCidr, exclusions)
-
-     Soustraction exacte de blocs
-     IPv4 ou IPv6 à un réseau parent.
-
-     Les exclusions sont normalisées,
-     triées et fusionnées avant calcul.
   ======================================== */
 
   const excludeCIDR = (
@@ -923,8 +904,6 @@
     }
 
     const validated = [];
-
-    /* Validation des blocs à exclure */
 
     for (const input of exclusions) {
 
@@ -959,11 +938,6 @@
 
     }
 
-    /*
-      Fusion de l'ensemble des exclusions
-      afin d'éviter le double comptage.
-    */
-
     const merged = mergeIntervals(
 
       validated
@@ -973,8 +947,6 @@
 
       merged
     );
-
-    /* Calcul des intervalles restants */
 
     const remaining = [];
 
@@ -1012,13 +984,6 @@
       remaining
     );
 
-    /*
-      Contrôle de conservation :
-
-      Total parent =
-      Total exclu + Total restant
-    */
-
     if (
 
       excludedTotal + remainingTotal !== parent.total
@@ -1029,8 +994,6 @@
         "Erreur interne : la soustraction CIDR ne conserve pas la capacité du réseau parent."
       );
     }
-
-    /* Décomposition des intervalles restants */
 
     const blocks = [];
 
@@ -1054,8 +1017,6 @@
 
     }
 
-    /* Décomposition normalisée des exclusions */
-
     const excludedBlocks = [];
 
     for (const interval of merged) {
@@ -1077,8 +1038,6 @@
       }
 
     }
-
-    /* Contrôle des capacités résultantes */
 
     const covered = blocks.reduce(
 
@@ -1150,6 +1109,522 @@
   };
 
   /* ========================================
+     NETWORK CONFLICT ANALYZER
+
+     Préparation des allocations
+  ======================================== */
+
+  const parseAllocation = (input, index) => {
+
+    let cidr;
+
+    let label;
+
+    if (typeof input === "string") {
+
+      cidr = input;
+
+      label = `Bloc ${index + 1}`;
+
+    } else if (
+
+      input !== null &&
+
+      typeof input === "object" &&
+
+      !Array.isArray(input)
+
+    ) {
+
+      cidr = input.cidr;
+
+      if (input.label === undefined) {
+
+        label = `Bloc ${index + 1}`;
+
+      } else {
+
+        if (typeof input.label !== "string") {
+
+          throw new Error(
+            `Le nom du bloc ${index + 1} doit être fourni sous forme de texte.`
+          );
+        }
+
+        if (input.label.length > MAX_LABEL_LENGTH) {
+
+          throw new Error(
+            `Le nom du bloc ${index + 1} dépasse ${MAX_LABEL_LENGTH} caractères.`
+          );
+        }
+
+        label = input.label.trim() ||
+
+          `Bloc ${index + 1}`;
+      }
+
+    } else {
+
+      throw new Error(
+        `Allocation invalide à la position ${index + 1}.`
+      );
+    }
+
+    const block = parseCIDR(cidr);
+
+    return {
+
+      index,
+
+      label,
+
+      ...block
+    };
+  };
+
+  /* ========================================
+     REPRÉSENTATION PUBLIQUE D'UNE ALLOCATION
+  ======================================== */
+
+  const publicAllocation = (
+
+    allocation,
+
+    valid
+
+  ) => ({
+
+    index: allocation.index,
+
+    label: allocation.label,
+
+    family: allocation.family,
+
+    prefix: allocation.prefix,
+
+    cidr: allocation.cidr,
+
+    first: formatAddress(
+
+      allocation.first,
+
+      allocation.family
+
+    ),
+
+    last: formatAddress(
+
+      allocation.last,
+
+      allocation.family
+
+    ),
+
+    total: allocation.total.toString(),
+
+    valid
+  });
+
+  /* ========================================
+     COMPARAISON INTERNE DES ALLOCATIONS
+  ======================================== */
+
+  const compareAllocations = (a, b) => {
+
+    /* Aucun chevauchement */
+
+    if (
+
+      a.last < b.first ||
+
+      b.last < a.first
+
+    ) {
+
+      return null;
+    }
+
+    let relation;
+
+    let intersection;
+
+    /* Doublon exact après normalisation */
+
+    if (
+
+      a.first === b.first &&
+
+      a.last === b.last
+
+    ) {
+
+      relation = "duplicate";
+
+      intersection = a;
+
+    } else if (
+
+      a.first <= b.first &&
+
+      a.last >= b.last
+
+    ) {
+
+      relation = "a-contains-b";
+
+      intersection = b;
+
+    } else if (
+
+      b.first <= a.first &&
+
+      b.last >= a.last
+
+    ) {
+
+      relation = "b-contains-a";
+
+      intersection = a;
+
+    } else {
+
+      /*
+        Pour des blocs CIDR normalisés
+        de même famille IP, une intersection
+        implique une inclusion ou une égalité.
+      */
+
+      throw new Error(
+        "Erreur interne : intersection CIDR incompatible."
+      );
+    }
+
+    return {
+
+      aIndex: a.index,
+
+      bIndex: b.index,
+
+      aLabel: a.label,
+
+      bLabel: b.label,
+
+      aCidr: a.cidr,
+
+      bCidr: b.cidr,
+
+      relation,
+
+      intersection: intersection.cidr,
+
+      first: formatAddress(
+
+        intersection.first,
+
+        intersection.family
+
+      ),
+
+      last: formatAddress(
+
+        intersection.last,
+
+        intersection.family
+
+      ),
+
+      commonCount: intersection.total.toString()
+    };
+  };
+
+  /* ========================================
+     ANALYSE DES CONFLITS RÉSEAU
+
+     analyzeConflicts(parentCidr, entries)
+
+     Formats acceptés :
+
+     [
+       "192.168.1.0/25",
+
+       {
+         label: "Administration",
+         cidr: "192.168.1.0/26"
+       }
+     ]
+  ======================================== */
+
+  const analyzeConflicts = (
+
+    parentCidr,
+
+    entries
+
+  ) => {
+
+    const parent = parseCIDR(parentCidr);
+
+    if (!Array.isArray(entries)) {
+
+      throw new Error(
+        "Les allocations doivent être fournies sous forme de tableau."
+      );
+    }
+
+    if (entries.length > MAX_ALLOCATIONS) {
+
+      throw new Error(
+        `La limite est de ${MAX_ALLOCATIONS} allocations.`
+      );
+    }
+
+    const allocations = [];
+
+    const validAllocations = [];
+
+    const issues = [];
+
+    const conflicts = [];
+
+    /* ========================================
+       VALIDATION DES ALLOCATIONS
+    ======================================== */
+
+    for (
+
+      let index = 0;
+
+      index < entries.length;
+
+      index++
+
+    ) {
+
+      const allocation = parseAllocation(
+
+        entries[index],
+
+        index
+      );
+
+      let issue = null;
+
+      /* Contrôle de famille IP */
+
+      if (allocation.family !== parent.family) {
+
+        issue = {
+
+          index,
+
+          label: allocation.label,
+
+          cidr: allocation.cidr,
+
+          code: "different-family",
+
+          message:
+
+            "L'allocation appartient à une famille IP différente du réseau parent."
+        };
+
+      /* Contrôle d'appartenance au parent */
+
+      } else if (
+
+        allocation.first < parent.first ||
+
+        allocation.last > parent.last
+
+      ) {
+
+        issue = {
+
+          index,
+
+          label: allocation.label,
+
+          cidr: allocation.cidr,
+
+          code: "outside-parent",
+
+          message:
+
+            "L'allocation n'est pas entièrement incluse dans le réseau parent."
+        };
+
+      }
+
+      const valid = issue === null;
+
+      allocations.push(
+
+        publicAllocation(
+
+          allocation,
+
+          valid
+
+        )
+
+      );
+
+      if (issue) {
+
+        issues.push(issue);
+
+      } else {
+
+        validAllocations.push(allocation);
+      }
+
+    }
+
+    /* ========================================
+       DÉTECTION DES CONFLITS PAR PAIRES
+    ======================================== */
+
+    let duplicateCount = 0;
+
+    let inclusionCount = 0;
+
+    for (
+
+      let i = 0;
+
+      i < validAllocations.length;
+
+      i++
+
+    ) {
+
+      for (
+
+        let j = i + 1;
+
+        j < validAllocations.length;
+
+        j++
+
+      ) {
+
+        const conflict = compareAllocations(
+
+          validAllocations[i],
+
+          validAllocations[j]
+
+        );
+
+        if (!conflict) {
+
+          continue;
+        }
+
+        conflicts.push(conflict);
+
+        if (conflict.relation === "duplicate") {
+
+          duplicateCount++;
+
+        } else {
+
+          inclusionCount++;
+        }
+
+      }
+
+    }
+
+    /* ========================================
+       IDENTIFICATION DES BLOCS IMPLIQUÉS
+    ======================================== */
+
+    const conflictingIndexes = new Set();
+
+    for (const conflict of conflicts) {
+
+      conflictingIndexes.add(
+
+        conflict.aIndex
+
+      );
+
+      conflictingIndexes.add(
+
+        conflict.bIndex
+
+      );
+
+    }
+
+    const involved =
+
+      Array.from(conflictingIndexes)
+
+        .sort((a, b) => a - b);
+
+    /* ========================================
+       RÉSULTAT DE L'ANALYSE
+    ======================================== */
+
+    return {
+
+      family: parent.family,
+
+      bits: parent.bits,
+
+      parent: buildBlock(
+
+        parent.first,
+
+        parent.prefix,
+
+        parent.family,
+
+        parent.bits
+
+      ),
+
+      inputCount: entries.length,
+
+      validCount: validAllocations.length,
+
+      invalidCount: issues.length,
+
+      conflictCount: conflicts.length,
+
+      duplicateCount,
+
+      inclusionCount,
+
+      issueCount: issues.length,
+
+      conflictingAllocationCount:
+
+        conflictingIndexes.size,
+
+      conflictingIndexes: involved,
+
+      hasConflicts: conflicts.length > 0,
+
+      hasIssues: issues.length > 0,
+
+      isValid:
+
+        conflicts.length === 0 &&
+
+        issues.length === 0,
+
+      allocations,
+
+      conflicts,
+
+      issues
+    };
+  };
+
+  /* ========================================
      INTERFACE PUBLIQUE
 
      Network IPAM Engine 1.0.0
@@ -1165,7 +1640,9 @@
 
       rangeToCIDR,
 
-      excludeCIDR
+      excludeCIDR,
+
+      analyzeConflicts
 
     });
 
