@@ -1,0 +1,1142 @@
+name: Network IPAM — Tests automatiques
+
+on:
+  push:
+    branches:
+      - lab-dev
+    paths:
+      - 'assets/js/modules/network-ipam.js'
+      - '.github/workflows/network-ipam-tests.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  ipam-tests:
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    steps:
+
+      - name: Récupération du dépôt
+        uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Configuration de Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Vérification syntaxique JavaScript
+        run: |
+          node --check assets/js/modules/network-ipam.js
+
+      - name: Validation du moteur Network IPAM
+        run: |
+          node --input-type=commonjs <<'NODE'
+
+          "use strict";
+
+          const assert = require("node:assert/strict");
+
+          require("./assets/js/modules/network-ipam.js");
+
+          const ipam = globalThis.TAKOUBAKOY_NETWORK_IPAM;
+
+          const MAX_IPV6 =
+            "340282366920938463463374607431768211456";
+
+          let passed = 0;
+
+          /* ========================================
+             OUTILS DE VALIDATION
+          ======================================== */
+
+          const check = (name, task) => {
+
+            console.log("");
+            console.log("TEST — " + name);
+
+            task();
+
+            passed++;
+
+            console.log("OK — " + name);
+          };
+
+          const cidrs = result =>
+
+            result.blocks.map(block => block.cidr);
+
+          const ipv4ToNumber = address =>
+
+            address
+
+              .split(".")
+
+              .reduce(
+
+                (value, octet) =>
+                  value * 256 + Number(octet),
+
+                0
+              );
+
+          /* ========================================
+             01 — VERSION ET INTERFACE PUBLIQUE
+          ======================================== */
+
+          check("Version et interface publique", () => {
+
+            assert(ipam);
+
+            assert.equal(
+              ipam.version,
+              "1.0.0"
+            );
+
+            assert.equal(
+              typeof ipam.analyzeRange,
+              "function"
+            );
+
+            assert.equal(
+              typeof ipam.rangeToCIDR,
+              "function"
+            );
+
+            assert(
+              Object.isFrozen(ipam)
+            );
+
+          });
+
+          /* ========================================
+             02 — PLAGE IPV4
+          ======================================== */
+
+          check("Analyse d'une plage IPv4", () => {
+
+            const result = ipam.analyzeRange(
+
+              "192.168.1.10",
+
+              "192.168.1.30"
+
+            );
+
+            assert.equal(result.family, "IPv4");
+
+            assert.equal(result.bits, 32);
+
+            assert.equal(result.first, "192.168.1.10");
+
+            assert.equal(result.last, "192.168.1.30");
+
+            assert.equal(result.total, "21");
+
+            assert.equal(result.singleAddress, false);
+
+            assert.equal(
+
+              result.coveringBlock.cidr,
+
+              "192.168.1.0/27"
+
+            );
+
+            assert.equal(
+
+              result.coveringBlock.total,
+
+              "32"
+
+            );
+
+            assert.equal(result.exactCIDR, false);
+
+            assert.equal(result.extraAddresses, "11");
+
+          });
+
+          /* ========================================
+             03 — PLAGE IPV4 ALIGNÉE
+          ======================================== */
+
+          check("Plage IPv4 correspondant à un CIDR", () => {
+
+            const result = ipam.analyzeRange(
+
+              "192.168.1.128",
+
+              "192.168.1.255"
+
+            );
+
+            assert.equal(result.total, "128");
+
+            assert.equal(result.exactCIDR, true);
+
+            assert.equal(result.extraAddresses, "0");
+
+            assert.equal(
+
+              result.coveringBlock.cidr,
+
+              "192.168.1.128/25"
+
+            );
+
+          });
+
+          /* ========================================
+             04 — ADRESSE IPV4 UNIQUE
+          ======================================== */
+
+          check("Adresse IPv4 unique", () => {
+
+            const result = ipam.analyzeRange(
+
+              "192.168.1.42",
+
+              "192.168.1.42"
+
+            );
+
+            assert.equal(result.total, "1");
+
+            assert.equal(result.singleAddress, true);
+
+            assert.equal(result.exactCIDR, true);
+
+            assert.equal(result.extraAddresses, "0");
+
+            assert.equal(
+
+              result.coveringBlock.cidr,
+
+              "192.168.1.42/32"
+
+            );
+
+          });
+
+          /* ========================================
+             05 — ESPACE IPV4 COMPLET
+          ======================================== */
+
+          check("Espace IPv4 complet", () => {
+
+            const result = ipam.analyzeRange(
+
+              "0.0.0.0",
+
+              "255.255.255.255"
+
+            );
+
+            assert.equal(
+
+              result.total,
+
+              "4294967296"
+
+            );
+
+            assert.equal(
+
+              result.coveringBlock.cidr,
+
+              "0.0.0.0/0"
+
+            );
+
+            assert.equal(result.exactCIDR, true);
+
+            assert.equal(result.extraAddresses, "0");
+
+          });
+
+          /* ========================================
+             06 — NORMALISATION IPV6
+          ======================================== */
+
+          check("Normalisation des adresses IPv6", () => {
+
+            const result = ipam.analyzeRange(
+
+              "2001:0DB8:0000:0000:0000:0000:0000:0001",
+
+              "2001:db8::ff"
+
+            );
+
+            assert.equal(result.family, "IPv6");
+
+            assert.equal(result.bits, 128);
+
+            assert.equal(result.first, "2001:db8::1");
+
+            assert.equal(result.last, "2001:db8::ff");
+
+            assert.equal(result.total, "255");
+
+            assert.equal(
+
+              result.coveringBlock.cidr,
+
+              "2001:db8::/120"
+
+            );
+
+            assert.equal(result.extraAddresses, "1");
+
+          });
+
+          /* ========================================
+             07 — PLAGE IPV6 /64
+          ======================================== */
+
+          check("Capacité exacte IPv6 /64", () => {
+
+            const result = ipam.analyzeRange(
+
+              "2001:db8::",
+
+              "2001:db8::ffff:ffff:ffff:ffff"
+
+            );
+
+            assert.equal(
+
+              result.total,
+
+              "18446744073709551616"
+
+            );
+
+            assert.equal(
+
+              result.coveringBlock.cidr,
+
+              "2001:db8::/64"
+
+            );
+
+            assert.equal(result.exactCIDR, true);
+
+          });
+
+          /* ========================================
+             08 — ADRESSE IPV6 UNIQUE
+          ======================================== */
+
+          check("Adresse IPv6 unique", () => {
+
+            const result = ipam.analyzeRange(
+
+              "2001:db8::42",
+
+              "2001:db8::42"
+
+            );
+
+            assert.equal(result.total, "1");
+
+            assert.equal(result.singleAddress, true);
+
+            assert.equal(
+
+              result.coveringBlock.cidr,
+
+              "2001:db8::42/128"
+
+            );
+
+          });
+
+          /* ========================================
+             09 — ESPACE IPV6 COMPLET
+          ======================================== */
+
+          check("Espace IPv6 complet sur 128 bits", () => {
+
+            const result = ipam.analyzeRange(
+
+              "::",
+
+              "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"
+
+            );
+
+            assert.equal(result.total, MAX_IPV6);
+
+            assert.equal(
+
+              result.coveringBlock.cidr,
+
+              "::/0"
+
+            );
+
+            assert.equal(result.exactCIDR, true);
+
+            assert.equal(result.extraAddresses, "0");
+
+          });
+
+          /* ========================================
+             10 — IPV6 AVEC TERMINAISON IPV4
+          ======================================== */
+
+          check("Adresse IPv6 avec terminaison IPv4", () => {
+
+            const result = ipam.analyzeRange(
+
+              "::ffff:192.0.2.1",
+
+              "::ffff:192.0.2.2"
+
+            );
+
+            assert.equal(result.family, "IPv6");
+
+            assert.equal(
+
+              result.first,
+
+              "::ffff:c000:201"
+
+            );
+
+            assert.equal(
+
+              result.last,
+
+              "::ffff:c000:202"
+
+            );
+
+            assert.equal(result.total, "2");
+
+          });
+
+          /* ========================================
+             11 — DÉCOMPOSITION IPV4 EXACTE
+          ======================================== */
+
+          check("Range to CIDR — IPv4 non aligné", () => {
+
+            const result = ipam.rangeToCIDR(
+
+              "192.168.1.10",
+
+              "192.168.1.30"
+
+            );
+
+            assert.equal(result.total, "21");
+
+            assert.equal(result.count, 6);
+
+            assert.equal(result.exact, true);
+
+            assert.deepEqual(
+
+              cidrs(result),
+
+              [
+
+                "192.168.1.10/31",
+
+                "192.168.1.12/30",
+
+                "192.168.1.16/29",
+
+                "192.168.1.24/30",
+
+                "192.168.1.28/31",
+
+                "192.168.1.30/32"
+
+              ]
+            );
+
+            const sum = result.blocks.reduce(
+
+              (total, block) =>
+
+                total + BigInt(block.total),
+
+              0n
+            );
+
+            assert.equal(sum, 21n);
+
+          });
+
+          /* ========================================
+             12 — DÉCOMPOSITION IPV4 ALIGNÉE
+          ======================================== */
+
+          check("Range to CIDR — IPv4 aligné", () => {
+
+            const result = ipam.rangeToCIDR(
+
+              "192.168.0.0",
+
+              "192.168.1.255"
+
+            );
+
+            assert.equal(result.total, "512");
+
+            assert.equal(result.count, 1);
+
+            assert.deepEqual(
+
+              cidrs(result),
+
+              ["192.168.0.0/23"]
+
+            );
+
+          });
+
+          /* ========================================
+             13 — DÉCOMPOSITION IPV4 MAXIMALE
+          ======================================== */
+
+          check("Range to CIDR — espace IPv4 complet", () => {
+
+            const result = ipam.rangeToCIDR(
+
+              "0.0.0.0",
+
+              "255.255.255.255"
+
+            );
+
+            assert.equal(
+
+              result.total,
+
+              "4294967296"
+
+            );
+
+            assert.equal(result.count, 1);
+
+            assert.deepEqual(
+
+              cidrs(result),
+
+              ["0.0.0.0/0"]
+
+            );
+
+          });
+
+          /* ========================================
+             14 — DÉCOMPOSITION IPV6 EXACTE
+          ======================================== */
+
+          check("Range to CIDR — IPv6 non aligné", () => {
+
+            const result = ipam.rangeToCIDR(
+
+              "2001:db8::1",
+
+              "2001:db8::3"
+
+            );
+
+            assert.equal(result.total, "3");
+
+            assert.equal(result.count, 2);
+
+            assert.equal(result.exact, true);
+
+            assert.deepEqual(
+
+              cidrs(result),
+
+              [
+
+                "2001:db8::1/128",
+
+                "2001:db8::2/127"
+
+              ]
+            );
+
+          });
+
+          /* ========================================
+             15 — DÉCOMPOSITION IPV6 MAXIMALE
+          ======================================== */
+
+          check("Range to CIDR — espace IPv6 complet", () => {
+
+            const result = ipam.rangeToCIDR(
+
+              "::",
+
+              "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"
+
+            );
+
+            assert.equal(result.total, MAX_IPV6);
+
+            assert.equal(result.count, 1);
+
+            assert.deepEqual(
+
+              cidrs(result),
+
+              ["::/0"]
+
+            );
+
+            assert.equal(
+
+              result.blocks[0].total,
+
+              MAX_IPV6
+
+            );
+
+          });
+
+          /* ========================================
+             16 — DERNIÈRES ADRESSES IPV6
+          ======================================== */
+
+          check("Range to CIDR — limite supérieure IPv6", () => {
+
+            const result = ipam.rangeToCIDR(
+
+              "ffff:ffff:ffff:ffff:ffff:ffff:ffff:fffe",
+
+              "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"
+
+            );
+
+            assert.equal(result.total, "2");
+
+            assert.equal(result.count, 1);
+
+            assert.deepEqual(
+
+              cidrs(result),
+
+              [
+
+                "ffff:ffff:ffff:ffff:ffff:ffff:ffff:fffe/127"
+
+              ]
+            );
+
+          });
+
+          /* ========================================
+             17 — FAMILLES IP INCOMPATIBLES
+          ======================================== */
+
+          check("Rejet des familles IP incompatibles", () => {
+
+            for (const method of [
+
+              ipam.analyzeRange,
+
+              ipam.rangeToCIDR
+
+            ]) {
+
+              assert.throws(
+
+                () => method(
+
+                  "192.168.1.1",
+
+                  "2001:db8::1"
+
+                ),
+
+                /même famille IP/
+
+              );
+            }
+
+          });
+
+          /* ========================================
+             18 — PLAGES INVERSÉES
+          ======================================== */
+
+          check("Rejet des plages inversées", () => {
+
+            for (const method of [
+
+              ipam.analyzeRange,
+
+              ipam.rangeToCIDR
+
+            ]) {
+
+              assert.throws(
+
+                () => method(
+
+                  "192.168.1.100",
+
+                  "192.168.1.10"
+
+                ),
+
+                /inférieure ou égale/
+
+              );
+
+              assert.throws(
+
+                () => method(
+
+                  "2001:db8::ff",
+
+                  "2001:db8::1"
+
+                ),
+
+                /inférieure ou égale/
+
+              );
+
+            }
+
+          });
+
+          /* ========================================
+             19 — ADRESSES INVALIDES
+          ======================================== */
+
+          check("Rejet des adresses et formats invalides", () => {
+
+            const invalid = [
+
+              "",
+
+              "999.1.1.1",
+
+              "192.168.01.1",
+
+              "192.168.1",
+
+              "192.168.1.1/24",
+
+              "192.168.1.1:80",
+
+              "2001:::1",
+
+              "2001::db8::1",
+
+              "2001:db8::xyz",
+
+              "2001:db8::1/64",
+
+              "1:2:3:4:5:6:7:8:9",
+
+              "1:2:3:4:5:6:7:8::",
+
+              "fe80::1%eth0",
+
+              "[2001:db8::1]",
+
+              "::ffff:999.1.1.1",
+
+              "example.com",
+
+              "a".repeat(133),
+
+              null,
+
+              undefined,
+
+              12345,
+
+              {}
+
+            ];
+
+            for (const input of invalid) {
+
+              for (const method of [
+
+                ipam.analyzeRange,
+
+                ipam.rangeToCIDR
+
+              ]) {
+
+                assert.throws(
+
+                  () => method(
+
+                    input,
+
+                    "192.168.1.1"
+
+                  ),
+
+                  Error,
+
+                  "Saisie invalide : " + String(input)
+
+                );
+
+              }
+
+            }
+
+          });
+
+          /* ========================================
+             20 — NORMALISATION ET COMPRESSION
+          ======================================== */
+
+          check("Espaces périphériques et compression IPv6", () => {
+
+            const result = ipam.analyzeRange(
+
+              " 192.168.1.1 ",
+
+              " 192.168.1.10 "
+
+            );
+
+            assert.equal(
+
+              result.first,
+
+              "192.168.1.1"
+
+            );
+
+            assert.equal(result.total, "10");
+
+            const ipv6 = ipam.analyzeRange(
+
+              "2001:0:0:1:0:0:1:1",
+
+              "2001:0:0:1:0:0:1:1"
+
+            );
+
+            assert.equal(
+
+              ipv6.first,
+
+              "2001::1:0:0:1:1"
+
+            );
+
+            assert.equal(ipv6.total, "1");
+
+          });
+
+          /* ========================================
+             VÉRIFICATION INDÉPENDANTE
+             DE LA DÉCOMPOSITION MINIMALE
+          ======================================== */
+
+          const minimumBlockCount = (first, last) => {
+
+            const length = last - first + 1;
+
+            const optimal = Array(length + 1)
+
+              .fill(Infinity);
+
+            optimal[length] = 0;
+
+            for (
+
+              let offset = length - 1;
+
+              offset >= 0;
+
+              offset--
+
+            ) {
+
+              const address = first + offset;
+
+              const remaining = length - offset;
+
+              for (
+
+                let size = 1;
+
+                size <= remaining;
+
+                size *= 2
+
+              ) {
+
+                if (address % size !== 0) {
+
+                  continue;
+                }
+
+                optimal[offset] = Math.min(
+
+                  optimal[offset],
+
+                  1 + optimal[offset + size]
+
+                );
+
+              }
+
+            }
+
+            return optimal[0];
+
+          };
+
+          /* ========================================
+             21 — 1000 PLAGES IPV4 DÉTERMINISTES
+          ======================================== */
+
+          check("Conservation et minimalité — 1000 plages IPv4", () => {
+
+            let seed = 0x54414b4f;
+
+            const randomByte = () => {
+
+              seed = (
+
+                Math.imul(seed, 1664525) +
+
+                1013904223
+
+              ) >>> 0;
+
+              return seed >>> 24;
+
+            };
+
+            for (let index = 0; index < 1000; index++) {
+
+              const a = randomByte();
+
+              const b = randomByte();
+
+              const first = Math.min(a, b);
+
+              const last = Math.max(a, b);
+
+              const firstAddress =
+
+                "192.0.2." + first;
+
+              const lastAddress =
+
+                "192.0.2." + last;
+
+              const expectedTotal =
+
+                last - first + 1;
+
+              const result = ipam.rangeToCIDR(
+
+                firstAddress,
+
+                lastAddress
+
+              );
+
+              assert.equal(
+
+                result.total,
+
+                String(expectedTotal)
+
+              );
+
+              assert.equal(
+
+                result.count,
+
+                result.blocks.length
+
+              );
+
+              assert.equal(
+
+                result.count,
+
+                minimumBlockCount(first, last),
+
+                "Nombre minimal de blocs — cas " + index
+
+              );
+
+              let cursor = ipv4ToNumber(
+
+                firstAddress
+
+              );
+
+              let sum = 0;
+
+              for (const block of result.blocks) {
+
+                const start = ipv4ToNumber(
+
+                  block.first
+
+                );
+
+                const end = ipv4ToNumber(
+
+                  block.last
+
+                );
+
+                const capacity = Number(
+
+                  block.total
+
+                );
+
+                assert.equal(
+
+                  start,
+
+                  cursor,
+
+                  "Continuité — cas " + index
+
+                );
+
+                assert.equal(
+
+                  capacity,
+
+                  2 ** (32 - block.prefix),
+
+                  "Capacité CIDR — cas " + index
+
+                );
+
+                assert.equal(
+
+                  end - start + 1,
+
+                  capacity
+
+                );
+
+                assert.equal(
+
+                  start % capacity,
+
+                  0,
+
+                  "Alignement CIDR — cas " + index
+
+                );
+
+                assert.equal(
+
+                  block.cidr,
+
+                  block.first + "/" + block.prefix
+
+                );
+
+                sum += capacity;
+
+                cursor = end + 1;
+
+              }
+
+              assert.equal(sum, expectedTotal);
+
+              assert.equal(
+
+                cursor,
+
+                ipv4ToNumber(lastAddress) + 1
+
+              );
+
+            }
+
+            console.log(
+
+              "1000 plages déterministes contrôlées avec succès."
+
+            );
+
+          });
+
+          /* ========================================
+             RAPPORT FINAL
+          ======================================== */
+
+          assert.equal(passed, 21);
+
+          console.log("");
+
+          console.log(
+
+            "========================================"
+
+          );
+
+          console.log(
+
+            "TAKOUBAKOY LAB — Network IPAM Engine"
+
+          );
+
+          console.log(
+
+            "Version : " + ipam.version
+
+          );
+
+          console.log(
+
+            "Scénarios réussis : " + passed + " / 21"
+
+          );
+
+          console.log(
+
+            "Plages IPv4 déterministes : 1000"
+
+          );
+
+          console.log(
+
+            "Résultat : SUCCESS"
+
+          );
+
+          console.log(
+
+            "========================================"
+
+          );
+
+          NODE
