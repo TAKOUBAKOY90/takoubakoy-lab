@@ -8,7 +8,7 @@
 
   <title>Network Inspector — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Network Inspector : analyse URL et IP, calcul des sous-réseaux IPv4 et IPv6, conversion, comparaison CIDR, subdivision, planification VLSM, agrégation, visualisation réseau et exportation TXT, JSON et CSV.">
+  <meta name="description" content="Network Inspector v0.7.0 : analyse URL et IP, calcul des sous-réseaux IPv4 et IPv6, conversion, comparaison CIDR, subdivision, planification VLSM, agrégation, visualisation réseau et exportation TXT, JSON et CSV.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -32,7 +32,7 @@
 
     /* ========================================
        TAKOUBAKOY LAB
-       NETWORK INSPECTOR
+       NETWORK INSPECTOR 0.7.0
 
        Network Planner
        Network Visualizer
@@ -719,6 +719,7 @@
 
   <!-- ========================================
        MOTEURS ET CONTRÔLEURS JAVASCRIPT
+       NETWORK INSPECTOR 0.7.0
   ======================================== -->
 
   <script src="../assets/js/modules/subnet-analyzer.js?v=1.0.0" defer></script>
@@ -727,7 +728,7 @@
 
   <script src="../assets/js/modules/network-visualizer.js?v=1.0.0" defer></script>
 
-  <script src="../assets/js/modules/network-inspector.js?v=0.6.0" defer></script>
+  <script src="../assets/js/modules/network-inspector.js?v=0.7.0" defer></script>
 
   <script src="../assets/js/modules/network-visualizer-ui.js?v=1.0.0" defer></script>
 
@@ -812,29 +813,19 @@
         aria-label="Modules de Network Inspector">
 
         <a href="#url-inspector">Analyse URL</a>
-
         <a href="#ip-inspector">Analyse IP</a>
-
         <a href="#subnet-calculator">Sous-réseaux IPv4</a>
-
         <a href="#ipv6-subnet-calculator">Sous-réseaux IPv6</a>
-
         <a href="#ip-converter">Conversion IP</a>
-
         <a href="#ip-membership">Appartenance CIDR</a>
-
         <a href="#cidr-comparator">Comparaison CIDR</a>
-
         <a href="#subnet-divider">Subdivision CIDR</a>
-
         <a href="#vlsm-planner">Planification VLSM</a>
-
         <a href="#cidr-aggregator">Agrégation CIDR</a>
 
-        <!-- Le lien Network Visualizer est généré par son interface. -->
+        <!-- Le lien Network Visualizer est généré automatiquement. -->
 
         <a href="#url-codec">Encodage</a>
-
         <a href="#inspector-report">Rapport</a>
 
       </nav>
@@ -898,20 +889,16 @@
             required>
 
           <p class="inspector-help" id="ni-url-help">
-
             Saisissez une adresse complète commençant
             par http:// ou https://.
             Évitez les URL contenant des données confidentielles.
-
           </p>
 
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
-
               Analyser l'URL
               <span aria-hidden="true">→</span>
-
             </button>
 
           </div>
@@ -927,8 +914,7 @@
         </p>
 
         <div id="ni-url-results"
-             class="inspector-results"
-             hidden>
+             class="inspector-results" hidden>
 
           <h3>Résultats de l'analyse</h3>
 
@@ -976,8 +962,7 @@
             <h4>Paramètres détectés</h4>
 
             <ul id="ni-url-parameters"
-                class="inspector-parameter-list">
-            </ul>
+                class="inspector-parameter-list"></ul>
 
             <p class="inspector-help">
               Les valeurs sont affichées localement.
@@ -1029,21 +1014,15 @@
             required>
 
           <p id="ni-ip-help" class="inspector-help">
-
             Saisissez une adresse IP sans port,
             sans préfixe CIDR et sans identifiant de zone.
-            Pour les préfixes CIDR, utilisez les calculateurs
-            de sous-réseaux.
-
           </p>
 
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
-
               Analyser l'adresse IP
               <span aria-hidden="true">→</span>
-
             </button>
 
           </div>
@@ -1059,8 +1038,7 @@
         </p>
 
         <div id="ni-ip-results"
-             class="inspector-results"
-             hidden>
+             class="inspector-results" hidden>
 
           <h3>Résultats de l'analyse</h3>
 
@@ -1129,19 +1107,15 @@
             required>
 
           <p id="ni-subnet-help" class="inspector-help">
-
             Saisissez une adresse IPv4 suivie
             d'un préfixe CIDR compris entre /0 et /32.
-
           </p>
 
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
-
               Calculer le sous-réseau IPv4
               <span aria-hidden="true">→</span>
-
             </button>
 
           </div>
@@ -1157,8 +1131,7 @@
         </p>
 
         <div id="ni-subnet-results"
-             class="inspector-results"
-             hidden>
+             class="inspector-results" hidden>
 
           <h3>Résultats du calcul IPv4</h3>
 
@@ -1317,20 +1290,16 @@
 
           <p id="ni-ipv6-subnet-help"
              class="inspector-help">
-
             Saisissez une adresse IPv6 sans crochets
             ni identifiant de zone, suivie d'un préfixe
             compris entre /0 et /128.
-
           </p>
 
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
-
               Calculer le sous-réseau IPv6
               <span aria-hidden="true">→</span>
-
             </button>
 
           </div>
@@ -1346,8 +1315,7 @@
         </p>
 
         <div id="ni-ipv6-subnet-results"
-             class="inspector-results"
-             hidden>
+             class="inspector-results" hidden>
 
           <h3>Résultats du calcul IPv6</h3>
 
@@ -1498,15 +1466,8 @@
               </label>
 
               <select id="ni-converter-family" required>
-
-                <option value="ipv4" selected>
-                  IPv4 — 32 bits
-                </option>
-
-                <option value="ipv6">
-                  IPv6 — 128 bits
-                </option>
-
+                <option value="ipv4" selected>IPv4 — 32 bits</option>
+                <option value="ipv6">IPv6 — 128 bits</option>
               </select>
 
             </div>
@@ -1518,23 +1479,10 @@
               </label>
 
               <select id="ni-converter-format" required>
-
-                <option value="address" selected>
-                  Adresse IP
-                </option>
-
-                <option value="decimal">
-                  Entier décimal
-                </option>
-
-                <option value="binary">
-                  Binaire
-                </option>
-
-                <option value="hexadecimal">
-                  Hexadécimal
-                </option>
-
+                <option value="address" selected>Adresse IP</option>
+                <option value="decimal">Entier décimal</option>
+                <option value="binary">Binaire</option>
+                <option value="hexadecimal">Hexadécimal</option>
               </select>
 
             </div>
@@ -1557,11 +1505,9 @@
             required>
 
           <p id="ni-converter-help" class="inspector-help">
-
             Sélectionnez la famille IP et le format.
             Les entiers décimaux doivent être non signés
             et sans séparateur.
-
           </p>
 
           <details class="converter-examples">
@@ -1606,10 +1552,8 @@
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
-
               Convertir la valeur
               <span aria-hidden="true">→</span>
-
             </button>
 
           </div>
@@ -1625,8 +1569,7 @@
         </p>
 
         <div id="ni-converter-results"
-             class="inspector-results"
-             hidden>
+             class="inspector-results" hidden>
 
           <h3>Résultats de la conversion</h3>
 
@@ -1775,12 +1718,9 @@
 
           </div>
 
-          <p id="ni-membership-help"
-             class="inspector-help">
-
+          <p id="ni-membership-help" class="inspector-help">
             L'adresse et le bloc doivent appartenir
             à la même famille IP.
-
           </p>
 
           <details class="converter-examples">
@@ -1806,10 +1746,8 @@ Résultat : adresse incluse</pre>
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
-
               Vérifier l'appartenance
               <span aria-hidden="true">→</span>
-
             </button>
 
           </div>
@@ -1825,8 +1763,7 @@ Résultat : adresse incluse</pre>
         </p>
 
         <div id="ni-membership-results"
-             class="inspector-results"
-             hidden>
+             class="inspector-results" hidden>
 
           <h3>Résultats de l'appartenance</h3>
 
@@ -1977,12 +1914,9 @@ Résultat : adresse incluse</pre>
 
           </div>
 
-          <p id="ni-comparison-help"
-             class="inspector-help">
-
+          <p id="ni-comparison-help" class="inspector-help">
             Saisissez deux blocs CIDR de même famille IP.
             Le moteur normalise les préfixes avant la comparaison.
-
           </p>
 
           <details class="converter-examples">
@@ -2015,10 +1949,8 @@ Résultat : A contient B</pre>
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
-
               Comparer les blocs CIDR
               <span aria-hidden="true">→</span>
-
             </button>
 
           </div>
@@ -2034,8 +1966,7 @@ Résultat : A contient B</pre>
         </p>
 
         <div id="ni-comparison-results"
-             class="inspector-results"
-             hidden>
+             class="inspector-results" hidden>
 
           <h3>Résultats de la comparaison</h3>
 
@@ -2231,21 +2162,16 @@ Résultat : A contient B</pre>
             aria-describedby="ni-divider-index-help"
             required>
 
-          <p id="ni-divider-index-help"
-             class="inspector-help">
-
+          <p id="ni-divider-index-help" class="inspector-help">
             Les indices commencent à zéro.
             Saisissez un entier décimal sans séparateur.
-
           </p>
 
           <p id="ni-divider-help" class="inspector-help">
-
             Le nouveau préfixe doit être supérieur
             ou égal au préfixe initial.
             Saisissez-le sans barre oblique.
             Les limites sont /32 pour IPv4 et /128 pour IPv6.
-
           </p>
 
           <details class="converter-examples">
@@ -2279,10 +2205,8 @@ Sous-réseaux obtenus : 65536</pre>
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
-
               Subdiviser le bloc CIDR
               <span aria-hidden="true">→</span>
-
             </button>
 
           </div>
@@ -2298,8 +2222,7 @@ Sous-réseaux obtenus : 65536</pre>
         </p>
 
         <div id="ni-divider-results"
-             class="inspector-results"
-             hidden>
+             class="inspector-results" hidden>
 
           <h3>Résultats de la subdivision</h3>
 
@@ -2362,10 +2285,9 @@ Sous-réseaux obtenus : 65536</pre>
 
           </div>
 
-          <div
-            class="planner-pagination"
-            role="group"
-            aria-label="Navigation des pages de subdivision">
+          <div class="planner-pagination"
+               role="group"
+               aria-label="Navigation des pages de subdivision">
 
             <button
               type="button"
@@ -2398,17 +2320,14 @@ Sous-réseaux obtenus : 65536</pre>
             <h4>Sous-réseaux de la page actuelle</h4>
 
             <ul id="ni-divider-list"
-                class="inspector-plan-list">
-            </ul>
+                class="inspector-plan-list"></ul>
 
           </div>
 
           <p class="subnet-note">
-
             La subdivision utilise une arithmétique exacte.
             Le nombre de résultats est limité à 128 par page.
             Seule la page actuelle est incluse dans les rapports.
-
           </p>
 
         </div>
@@ -2471,24 +2390,18 @@ Sous-réseaux obtenus : 65536</pre>
             aria-describedby="ni-vlsm-requests-help"
             required></textarea>
 
-          <p id="ni-vlsm-requests-help"
-             class="inspector-help">
-
+          <p id="ni-vlsm-requests-help" class="inspector-help">
             Saisissez un besoin par ligne au format
             Nom;Nombre d'hôtes.
             Un nombre seul est également accepté.
             La limite est de 128 besoins.
-
           </p>
 
-          <p id="ni-vlsm-help"
-             class="inspector-help">
-
+          <p id="ni-vlsm-help" class="inspector-help">
             Le moteur utilise IPv4 et trie les besoins
             de la plus grande à la plus petite capacité.
             Chaque sous-réseau réserve une adresse réseau
             et une adresse de broadcast.
-
           </p>
 
           <details class="converter-examples">
@@ -2528,10 +2441,8 @@ Adresses restantes : 16</pre>
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
-
               Générer le plan VLSM
               <span aria-hidden="true">→</span>
-
             </button>
 
           </div>
@@ -2547,8 +2458,7 @@ Adresses restantes : 16</pre>
         </p>
 
         <div id="ni-vlsm-results"
-             class="inspector-results"
-             hidden>
+             class="inspector-results" hidden>
 
           <h3>Résultats de la planification VLSM</h3>
 
@@ -2591,8 +2501,7 @@ Adresses restantes : 16</pre>
             <h4>Plan d'adressage généré</h4>
 
             <ul id="ni-vlsm-list"
-                class="inspector-plan-list">
-            </ul>
+                class="inspector-plan-list"></ul>
 
             <!-- Le bouton de visualisation VLSM
                  est généré automatiquement. -->
@@ -2600,13 +2509,11 @@ Adresses restantes : 16</pre>
           </div>
 
           <p class="subnet-note">
-
             Le planificateur utilise le modèle conventionnel
             IPv4 avec des préfixes allant jusqu'à /30.
             Les cas /31 et /32 ne sont pas utilisés.
             Le plan généré est théorique et n'est pas
             appliqué automatiquement à des équipements réseau.
-
           </p>
 
         </div>
@@ -2655,14 +2562,11 @@ Adresses restantes : 16</pre>
             aria-describedby="ni-aggregator-help"
             required></textarea>
 
-          <p id="ni-aggregator-help"
-             class="inspector-help">
-
+          <p id="ni-aggregator-help" class="inspector-help">
             Saisissez jusqu'à 256 blocs CIDR,
             à raison d'un bloc par ligne.
             Tous les blocs doivent appartenir
             à la même famille IP.
-
           </p>
 
           <details class="converter-examples">
@@ -2710,10 +2614,8 @@ Résultat :
           <div class="inspector-actions">
 
             <button type="submit" class="primary-link">
-
               Agréger les blocs CIDR
               <span aria-hidden="true">→</span>
-
             </button>
 
           </div>
@@ -2729,8 +2631,7 @@ Résultat :
         </p>
 
         <div id="ni-aggregator-results"
-             class="inspector-results"
-             hidden>
+             class="inspector-results" hidden>
 
           <h3>Résultats de l'agrégation</h3>
 
@@ -2763,19 +2664,16 @@ Résultat :
             <h4>Blocs CIDR résultants</h4>
 
             <ul id="ni-aggregator-list"
-                class="inspector-plan-list">
-            </ul>
+                class="inspector-plan-list"></ul>
 
           </div>
 
           <p class="subnet-note">
-
             L'agrégation supprime les blocs redondants
             et fusionne les blocs adjacents compatibles.
             L'ensemble des adresses d'origine
             est conservé exactement.
             Les résultats ne modifient aucune table de routage.
-
           </p>
 
         </div>
@@ -2787,11 +2685,11 @@ Résultat :
     <!-- ========================================
          NETWORK VISUALIZER 1.0.0
 
-         L'interface de visualisation est générée
+         Interface générée automatiquement
          par network-visualizer-ui.js.
 
-         Le module est inséré automatiquement
-         avant URL Encoder / Decoder.
+         Le module est inséré avant
+         URL Encoder / Decoder.
     ======================================== -->
 
     <!-- ========================================
@@ -2832,11 +2730,9 @@ Résultat :
             required></textarea>
 
           <p id="ni-codec-help" class="inspector-help">
-
             L'encodage concerne un composant d'URL.
             Il ne préserve pas la structure
             d'une URL complète.
-
           </p>
 
           <div class="inspector-actions">
@@ -2892,11 +2788,9 @@ Résultat :
         <h2>Rapport technique</h2>
 
         <p>
-
           Exportez les résultats d'analyse,
           de calcul, de conversion et de planification
           dans des fichiers générés localement.
-
         </p>
 
       </div>
@@ -2948,29 +2842,23 @@ Résultat :
         </div>
 
         <p>
-
           Les rapports JSON et CSV contiennent uniquement
           les catégories de résultats actuellement valides.
           La subdivision CIDR exporte la page calculée,
           tandis que les plans VLSM et les agrégations
           exportent leurs résultats affichés.
-
         </p>
 
         <p>
-
           Les chemins d'URL, noms et valeurs des paramètres,
           contenus des fragments et résultats d'encodage
           ne sont pas inclus dans les fichiers.
-
         </p>
 
         <p class="inspector-help">
-
           Effectuez au moins une analyse
           ou un calcul exportable pour activer
           les téléchargements.
-
         </p>
 
         <div class="inspector-actions">
@@ -2987,7 +2875,7 @@ Résultat :
           </button>
 
           <!-- Les boutons JSON et CSV sont générés
-               automatiquement par network-exporter-ui.js. -->
+               par network-exporter-ui.js. -->
 
           <button
             type="button"
@@ -3001,13 +2889,11 @@ Résultat :
         </div>
 
         <p class="inspector-help">
-
           Les fichiers peuvent contenir des noms d'hôtes,
           des adresses IP, des noms de sous-réseaux,
           des représentations numériques et des plans
           d'adressage sensibles.
           Vérifiez leur contenu avant de les partager.
-
         </p>
 
       </div>
