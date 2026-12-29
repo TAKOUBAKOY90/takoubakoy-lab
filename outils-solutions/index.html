@@ -8,7 +8,7 @@
 
   <title>IA &amp; Solutions — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Découvrez System Diagnostic et Network Inspector v0.6.0 : diagnostic informatique, analyse réseau IPv4 et IPv6, conversion numérique, subdivision CIDR, planification VLSM et agrégation de préfixes.">
+  <meta name="description" content="Découvrez System Diagnostic et Network Inspector v0.7.0 : diagnostic informatique, analyse IPv4 et IPv6, conversion numérique, planification VLSM, visualisation réseau, agrégation CIDR et exportation TXT, JSON et CSV.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="IA &amp; Solutions — TAKOUBAKOY LAB">
-  <meta property="og:description" content="Outils numériques, diagnostic informatique, analyse et planification réseau IPv4 et IPv6, intelligence artificielle et indépendance numérique.">
+  <meta property="og:description" content="Outils numériques indépendants, diagnostic informatique, analyse IPv4 et IPv6, planification et visualisation réseau, exportation structurée et intelligence artificielle.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/outils-solutions/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:image:width" content="1200">
@@ -175,6 +175,18 @@
       color: var(--text-main);
     }
 
+    .tool-technical-note ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      line-height: 1.7;
+    }
+
+    .tool-technical-note li + li {
+      margin-top: 8px;
+    }
+
     /* VALIDATION TECHNIQUE */
 
     .tool-validation {
@@ -191,6 +203,7 @@
       color: var(--accent-blue);
       font-size: 1.05rem;
       overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
     }
 
     .tool-validation p {
@@ -290,10 +303,9 @@
 
   <header class="site-header">
 
-    <a
-      href="../index.html"
-      class="brand"
-      aria-label="TAKOUBAKOY LAB — Accueil">
+    <a href="../index.html"
+       class="brand"
+       aria-label="TAKOUBAKOY LAB — Accueil">
 
       <img
         src="../assets/images/takoubakoy-lab-logo.svg"
@@ -355,18 +367,16 @@
 
       <div class="tools-hero-actions">
 
-        <a
-          href="#catalogue-outils"
-          class="primary-link">
+        <a href="#catalogue-outils"
+           class="primary-link">
 
           Accéder aux outils
           <span aria-hidden="true">→</span>
 
         </a>
 
-        <a
-          href="#intelligence-artificielle"
-          class="primary-link">
+        <a href="#intelligence-artificielle"
+           class="primary-link">
 
           Explorer nos domaines
           <span aria-hidden="true">→</span>
@@ -391,7 +401,7 @@
           Des outils développés par TAKOUBAKOY LAB,
           accessibles directement depuis votre navigateur,
           pour explorer les systèmes informatiques,
-          analyser les réseaux et planifier
+          analyser les réseaux, planifier et visualiser
           les espaces d'adressage.
         </p>
 
@@ -457,18 +467,16 @@
 
           <div class="tool-catalog-actions">
 
-            <a
-              href="../diagnostic/"
-              class="primary-link">
+            <a href="../diagnostic/"
+               class="primary-link">
 
               Ouvrir System Diagnostic
               <span aria-hidden="true">→</span>
 
             </a>
 
-            <a
-              href="../laboratoire/experimentations/diagnostic-systeme.html"
-              class="tool-documentation-link">
+            <a href="../laboratoire/experimentations/diagnostic-systeme.html"
+               class="tool-documentation-link">
 
               Documentation technique
               <span aria-hidden="true">→</span>
@@ -488,14 +496,14 @@
           </h3>
 
           <p class="tool-version">
-            Version 0.6.0 — 11 modules fonctionnels
+            Version 0.7.0 — 12 modules fonctionnels
           </p>
 
           <p>
             Analysez les adresses web et réseau,
             calculez les sous-réseaux IPv4 et IPv6,
             convertissez les représentations numériques,
-            comparez les blocs CIDR et organisez
+            comparez les blocs CIDR, planifiez et visualisez
             vos espaces d'adressage.
           </p>
 
@@ -551,7 +559,7 @@
             </li>
 
             <li>
-              <strong>CIDR Subdivision :</strong>
+              <strong>Subnet Divider :</strong>
               subdivision de blocs IPv4 et IPv6,
               calcul exact des sous-réseaux,
               accès par indice et pagination.
@@ -573,6 +581,14 @@
             </li>
 
             <li>
+              <strong>Network Visualizer :</strong>
+              représentation proportionnelle
+              des espaces d'adressage IPv4 et IPv6,
+              visualisation des blocs alloués et libres
+              et arborescence interactive des sous-réseaux.
+            </li>
+
+            <li>
               <strong>URL Encoder / Decoder :</strong>
               encodage et décodage
               des composants d'URL.
@@ -580,16 +596,65 @@
 
           </ul>
 
+          <!-- VISUALISATION RÉSEAU -->
+
+          <div class="tool-technical-note">
+
+            <h4>Visualisation des espaces d'adressage</h4>
+
+            <ul>
+
+              <li>
+                Carte proportionnelle des blocs CIDR
+                IPv4 et IPv6.
+              </li>
+
+              <li>
+                Identification des espaces alloués
+                et non alloués.
+              </li>
+
+              <li>
+                Représentation hiérarchique
+                des relations d'inclusion.
+              </li>
+
+              <li>
+                Consultation des capacités
+                numériques exactes de chaque bloc.
+              </li>
+
+              <li>
+                Importation directe des résultats
+                de VLSM Planner.
+              </li>
+
+            </ul>
+
+          </div>
+
+          <!-- ARCHITECTURE TECHNIQUE -->
+
           <div class="tool-technical-note">
 
             <h4>Architecture technique</h4>
 
             <p>
-              L'application intègre deux moteurs
+              L'application intègre quatre moteurs
               JavaScript spécialisés :
-              Subnet Analyzer 1.0.0
-              et Network Planner 1.0.0.
             </p>
+
+            <ul class="tool-catalog-features">
+
+              <li>Subnet Analyzer 1.0.0.</li>
+
+              <li>Network Planner 1.0.0.</li>
+
+              <li>Network Visualizer 1.0.0.</li>
+
+              <li>Network Exporter 1.0.0.</li>
+
+            </ul>
 
             <p>
               L'arithmétique BigInt préserve
@@ -598,57 +663,185 @@
             </p>
 
             <p>
-              La subdivision limite l'affichage
-              à 128 sous-réseaux par page.
-              La planification VLSM accepte
-              jusqu'à 128 besoins en sous-réseaux IPv4.
+              Les moteurs spécialisés sont séparés
+              du contrôleur applicatif
+              et des interfaces utilisateur.
+            </p>
+
+          </div>
+
+          <!-- CAPACITÉS -->
+
+          <div class="tool-technical-note">
+
+            <h4>Capacités de traitement</h4>
+
+            <ul>
+
+              <li>
+                Adressage IPv4 sur 32 bits.
+              </li>
+
+              <li>
+                Adressage IPv6 sur 128 bits.
+              </li>
+
+              <li>
+                Jusqu'à 128 sous-réseaux
+                par page de subdivision.
+              </li>
+
+              <li>
+                Jusqu'à 128 besoins
+                en sous-réseaux VLSM.
+              </li>
+
+              <li>
+                Jusqu'à 256 blocs CIDR
+                pour une agrégation.
+              </li>
+
+              <li>
+                Jusqu'à 128 entrées
+                dans Network Visualizer.
+              </li>
+
+            </ul>
+
+          </div>
+
+          <!-- NETWORK EXPORTER -->
+
+          <div class="tool-technical-note">
+
+            <h4>Network Exporter — TXT, JSON et CSV</h4>
+
+            <p>
+              Exportez les résultats validés
+              de vos analyses, de vos calculs
+              et de vos plans réseau
+              dans trois formats complémentaires.
+            </p>
+
+            <ul class="tool-catalog-features">
+
+              <li>
+                <strong>TXT :</strong>
+                rapport technique lisible,
+                comprenant onze sections.
+              </li>
+
+              <li>
+                <strong>JSON :</strong>
+                données structurées,
+                métadonnées et schéma versionné.
+              </li>
+
+              <li>
+                <strong>CSV :</strong>
+                présentation tabulaire destinée
+                à l'exploitation des résultats
+                dans des outils compatibles.
+              </li>
+
+            </ul>
+
+            <p>
+              Dix catégories de résultats
+              peuvent alimenter les rapports.
+              Les formats JSON et CSV
+              incluent uniquement les catégories
+              de résultats actuellement valides.
+            </p>
+
+            <p>
+              La subdivision exporte uniquement
+              la page actuelle.
+              Les plans VLSM et les résultats d'agrégation
+              peuvent également être intégrés.
+            </p>
+
+            <p>
+              Les grandes valeurs numériques
+              sont conservées sous forme
+              de chaînes décimales exactes
+              dans les exportations structurées.
+            </p>
+
+            <p>
+              Network Exporter utilise
+              le schéma d'exportation 1.0.0.
+              Il constitue un service transversal
+              et non un module d'analyse supplémentaire.
+            </p>
+
+          </div>
+
+          <!-- VALIDATION AUTOMATISÉE -->
+
+          <div class="tool-validation">
+
+            <strong>42 / 42 scénarios automatisés réussis</strong>
+
+            <p>
+              La version 0.7.0 dispose de trois workflows
+              de validation GitHub Actions
+              utilisant Playwright et Chromium.
+              Les trois campagnes ont été confirmées
+              avec succès.
             </p>
 
           </div>
 
           <div class="tool-technical-note">
 
-            <h4>Rapport technique local</h4>
+            <h4>Validation des composants</h4>
+
+            <ul>
+
+              <li>
+                Network Inspector :
+                18 scénarios réussis.
+              </li>
+
+              <li>
+                Network Visualizer :
+                11 scénarios réussis.
+              </li>
+
+              <li>
+                Network Exporter :
+                13 scénarios réussis.
+              </li>
+
+              <li>
+                Déploiement GitHub Pages réussi.
+              </li>
+
+            </ul>
 
             <p>
-              Dix catégories de résultats
-              peuvent être réunies dans un fichier TXT
-              comprenant onze sections.
-            </p>
-
-            <p>
-              La subdivision exporte la page actuelle.
-              Les plans VLSM et les résultats d'agrégation
-              peuvent également être intégrés au rapport.
+              Les résultats correspondent
+              aux programmes de validation automatisée.
+              Ils ne constituent pas une certification
+              de sécurité ni une garantie
+              de fonctionnement sur tous les navigateurs.
             </p>
 
           </div>
 
-          <div class="tool-validation">
-
-            <strong>Validation automatisée</strong>
-
-            <p>
-              Network Inspector dispose d'un workflow
-              GitHub Actions intégrant Playwright
-              et Chromium.
-              Le programme comprend 18 scénarios
-              fonctionnels automatisés.
-              Sa première exécution documentée
-              a réussi en 47 secondes.
-            </p>
-
-          </div>
+          <!-- CONFIDENTIALITÉ -->
 
           <div class="tool-technical-note">
 
             <h4>Confidentialité et limites</h4>
 
             <p>
-              Les analyses, calculs, conversions
-              et opérations de planification
-              sont réalisés côté navigateur,
-              sans requête réseau vers les adresses saisies.
+              Les analyses, calculs, conversions,
+              opérations de planification
+              et visualisations sont réalisés
+              côté navigateur, sans requête réseau
+              vers les adresses saisies.
             </p>
 
             <p>
@@ -659,90 +852,161 @@
             </p>
 
             <p>
-              Les rapports exportés peuvent contenir
+              Les proportions graphiques constituent
+              une représentation approximative
+              des capacités exactes.
+              Les espaces non alloués ne garantissent pas
+              la disponibilité réelle des adresses.
+            </p>
+
+            <p>
+              Les rapports excluent les chemins complets
+              des URL, les noms et valeurs des paramètres,
+              les contenus des fragments et les résultats
+              d'encodage ou de décodage URL.
+            </p>
+
+            <p>
+              Les rapports peuvent néanmoins contenir
               des informations réseau sensibles.
               Vérifiez leur contenu avant de les partager.
             </p>
 
+            <p>
+              Lors de l'importation des fichiers CSV
+              dans un tableur, privilégiez
+              le traitement des valeurs comme du texte
+              pour préserver leur précision.
+            </p>
+
           </div>
+
+          <!-- ACTIONS ET DOCUMENTATION -->
 
           <div class="tool-catalog-actions">
 
-            <a
-              href="../network-inspector/"
-              class="primary-link">
+            <a href="../network-inspector/"
+               class="primary-link">
 
               Ouvrir Network Inspector
               <span aria-hidden="true">→</span>
 
             </a>
 
-            <a
-              href="../network-inspector/#ip-converter"
-              class="tool-documentation-link">
+            <a href="../network-inspector/#network-visualizer"
+               class="tool-documentation-link">
+
+              Ouvrir Network Visualizer
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../network-inspector/#vlsm-planner"
+               class="tool-documentation-link">
+
+              Planifier un réseau avec VLSM
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../network-inspector/#subnet-divider"
+               class="tool-documentation-link">
+
+              Subdiviser un bloc CIDR
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../network-inspector/#cidr-aggregator"
+               class="tool-documentation-link">
+
+              Agréger des blocs CIDR
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../network-inspector/#ip-converter"
+               class="tool-documentation-link">
 
               Accéder au convertisseur IP
               <span aria-hidden="true">→</span>
 
             </a>
 
-            <a
-              href="../network-inspector/#ip-membership"
-              class="tool-documentation-link">
+            <a href="../network-inspector/#ip-membership"
+               class="tool-documentation-link">
 
               Vérifier une appartenance CIDR
               <span aria-hidden="true">→</span>
 
             </a>
 
-            <a
-              href="../network-inspector/#cidr-comparator"
-              class="tool-documentation-link">
+            <a href="../network-inspector/#cidr-comparator"
+               class="tool-documentation-link">
 
               Comparer des blocs CIDR
               <span aria-hidden="true">→</span>
 
             </a>
 
-            <a
-              href="../laboratoire/experimentations/network-inspector.html#subdivision-cidr"
-              class="tool-documentation-link">
+            <a href="../network-inspector/#inspector-report"
+               class="tool-documentation-link">
+
+              Exporter les résultats
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../laboratoire/experimentations/network-inspector.html#subdivision-cidr"
+               class="tool-documentation-link">
 
               Comprendre la subdivision CIDR
               <span aria-hidden="true">→</span>
 
             </a>
 
-            <a
-              href="../laboratoire/experimentations/network-inspector.html#planification-vlsm"
-              class="tool-documentation-link">
+            <a href="../laboratoire/experimentations/network-inspector.html#planification-vlsm"
+               class="tool-documentation-link">
 
               Comprendre la planification VLSM
               <span aria-hidden="true">→</span>
 
             </a>
 
-            <a
-              href="../laboratoire/experimentations/network-inspector.html#agregation-cidr"
-              class="tool-documentation-link">
+            <a href="../laboratoire/experimentations/network-inspector.html#agregation-cidr"
+               class="tool-documentation-link">
 
               Comprendre l'agrégation CIDR
               <span aria-hidden="true">→</span>
 
             </a>
 
-            <a
-              href="../laboratoire/experimentations/network-inspector.html"
-              class="tool-documentation-link">
+            <a href="../laboratoire/experimentations/network-inspector.html#visualisation-reseau"
+               class="tool-documentation-link">
 
-              Documentation technique
+              Documentation de Network Visualizer
               <span aria-hidden="true">→</span>
 
             </a>
 
-            <a
-              href="../laboratoire/experimentations/network-inspector.html#integration-continue"
-              class="tool-documentation-link">
+            <a href="../laboratoire/experimentations/network-inspector.html#exportation-structuree"
+               class="tool-documentation-link">
+
+              Documentation de Network Exporter
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../laboratoire/experimentations/network-inspector.html"
+               class="tool-documentation-link">
+
+              Documentation technique complète
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../laboratoire/experimentations/network-inspector.html#integration-continue"
+               class="tool-documentation-link">
 
               Validation et tests automatisés
               <span aria-hidden="true">→</span>
