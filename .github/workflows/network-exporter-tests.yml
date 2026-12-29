@@ -82,8 +82,56 @@ jobs:
 
           (async () => {
 
+            /* ========================================
+               DÉTECTION AUTOMATIQUE DE LA VERSION
+            ======================================== */
+
+            const source = await fs.readFile(
+
+              "assets/js/modules/network-inspector.js",
+
+              "utf8"
+
+            );
+
+            const versionMatches = Array.from(
+
+              source.matchAll(
+
+                /^\s*const VERSION\s*=\s*"(\d+\.\d+\.\d+)"\s*;/gm
+
+              )
+
+            );
+
+            assert.equal(
+
+              versionMatches.length,
+
+              1,
+
+              "La version du contrôleur doit être déclarée exactement une fois."
+
+            );
+
+            const expectedVersion = versionMatches[0][1];
+
+            console.log(
+
+              "Network Inspector — Version détectée : " +
+
+              expectedVersion
+
+            );
+
+            /* ========================================
+               INITIALISATION DU NAVIGATEUR
+            ======================================== */
+
             const browser = await chromium.launch({
+
               headless: true
+
             });
 
             let passed = 0;
@@ -93,8 +141,11 @@ jobs:
               const page = await browser.newPage({
 
                 viewport: {
+
                   width: 390,
+
                   height: 844
+
                 },
 
                 isMobile: true,
@@ -108,6 +159,7 @@ jobs:
               page.setDefaultTimeout(7000);
 
               const origin =
+
                 "http://127.0.0.1:8765";
 
               const errors = [];
@@ -125,7 +177,9 @@ jobs:
               await page.route("**/*", route => {
 
                 const url = new URL(
+
                   route.request().url()
+
                 );
 
                 if (
@@ -151,16 +205,21 @@ jobs:
               });
 
               await page.goto(
+
                 origin + "/network-inspector/"
+
               );
 
               await page.waitForLoadState("networkidle");
 
               auditing = true;
 
-              /* UTILITAIRES */
+              /* ========================================
+                 UTILITAIRES
+              ======================================== */
 
               const field = id =>
+
                 page.locator("#ni-" + id);
 
               const fill = async (id, value) => {
@@ -194,7 +253,9 @@ jobs:
               const download = async format => {
 
                 const pending = page.waitForEvent(
+
                   "download"
+
                 );
 
                 await field("export-" + format).click();
@@ -230,12 +291,17 @@ jobs:
               const section = (report, id) => {
 
                 const result = report.sections.find(
+
                   item => item.id === id
+
                 );
 
                 assert.ok(
+
                   result,
+
                   "Section absente : " + id
+
                 );
 
                 return result;
@@ -269,6 +335,7 @@ jobs:
                   const engine = await page.evaluate(() => {
 
                     const module =
+
                       window.TAKOUBAKOY_NETWORK_EXPORTER;
 
                     if (!module) return null;
@@ -304,28 +371,51 @@ jobs:
                   });
 
                   assert.equal(
+
+                    (await field("version").innerText()).trim(),
+
+                    expectedVersion
+
+                  );
+
+                  assert.equal(
+
                     await field("export-json").count(),
+
                     1
+
                   );
 
                   assert.equal(
+
                     await field("export-csv").count(),
+
                     1
+
                   );
 
                   assert.equal(
+
                     await field("export").isDisabled(),
+
                     true
+
                   );
 
                   assert.equal(
+
                     await field("export-json").isDisabled(),
+
                     true
+
                   );
 
                   assert.equal(
+
                     await field("export-csv").isDisabled(),
+
                     true
+
                   );
 
                 }
@@ -342,54 +432,17 @@ jobs:
 
                 async () => {
 
-                  const result = await page.evaluate(() => {
+                  const result = await page.evaluate(
 
-                    const engine =
-                      window.TAKOUBAKOY_NETWORK_EXPORTER;
+                    inspectorVersion => {
 
-                    const input = {
+                      const engine =
 
-                      inspectorVersion: "0.6.0",
+                        window.TAKOUBAKOY_NETWORK_EXPORTER;
 
-                      sections: [
+                      const input = {
 
-                        {
-
-                          id: "test",
-
-                          title: "Test IPv6",
-
-                          records: [
-
-                            {
-
-                              capacity: 2n ** 128n,
-
-                              enabled: true,
-
-                              offset: null
-
-                            }
-
-                          ]
-
-                        }
-
-                      ]
-
-                    };
-
-                    const report = JSON.parse(
-                      engine.toJSON(input)
-                    );
-
-                    let rejected = false;
-
-                    try {
-
-                      engine.createReport({
-
-                        inspectorVersion: "0.6.0",
+                        inspectorVersion,
 
                         sections: [
 
@@ -397,37 +450,94 @@ jobs:
 
                             id: "test",
 
-                            title: "Valeur imprécise",
+                            title: "Test IPv6",
 
                             records: [
-                              { value: 2 ** 53 }
+
+                              {
+
+                                capacity: 2n ** 128n,
+
+                                enabled: true,
+
+                                offset: null
+
+                              }
+
                             ]
 
                           }
 
                         ]
 
-                      });
+                      };
 
-                    } catch {
+                      const report = JSON.parse(
 
-                      rejected = true;
+                        engine.toJSON(input)
 
-                    }
+                      );
 
-                    return {
+                      let rejected = false;
 
-                      report,
+                      try {
 
-                      rejected
+                        engine.createReport({
 
-                    };
+                          inspectorVersion,
 
-                  });
+                          sections: [
+
+                            {
+
+                              id: "test",
+
+                              title: "Valeur imprécise",
+
+                              records: [
+
+                                { value: 2 ** 53 }
+
+                              ]
+
+                            }
+
+                          ]
+
+                        });
+
+                      } catch {
+
+                        rejected = true;
+
+                      }
+
+                      return {
+
+                        report,
+
+                        rejected
+
+                      };
+
+                    },
+
+                    expectedVersion
+
+                  );
+
+                  assert.equal(
+
+                    result.report.inspectorVersion,
+
+                    expectedVersion
+
+                  );
 
                   assert.equal(
 
                     result.report.sections[0]
+
                       .records[0].capacity,
 
                     maximumIPv6
@@ -437,6 +547,7 @@ jobs:
                   assert.equal(
 
                     result.report.sections[0]
+
                       .records[0].enabled,
 
                     true
@@ -446,6 +557,7 @@ jobs:
                   assert.equal(
 
                     result.report.sections[0]
+
                       .records[0].offset,
 
                     null
@@ -453,8 +565,11 @@ jobs:
                   );
 
                   assert.equal(
+
                     result.rejected,
+
                     true
+
                   );
 
                 }
@@ -471,63 +586,72 @@ jobs:
 
                 async () => {
 
-                  const result = await page.evaluate(() => {
+                  const result = await page.evaluate(
 
-                    const engine =
-                      window.TAKOUBAKOY_NETWORK_EXPORTER;
+                    inspectorVersion => {
 
-                    const input = {
+                      const engine =
 
-                      inspectorVersion: "0.6.0",
+                        window.TAKOUBAKOY_NETWORK_EXPORTER;
 
-                      sections: [
+                      const input = {
 
-                        {
+                        inspectorVersion,
 
-                          id: "test",
+                        sections: [
 
-                          title: "Protection CSV",
+                          {
 
-                          records: [
+                            id: "test",
 
-                            {
+                            title: "Protection CSV",
 
-                              formula: "=2+2",
+                            records: [
 
-                              plus: "+2+2",
+                              {
 
-                              minus: "-2+2",
+                                formula: "=2+2",
 
-                              at: "@TEST",
+                                plus: "+2+2",
 
-                              spaces: "  =2+2",
+                                minus: "-2+2",
 
-                              quoted: 'Texte "avec", virgule',
+                                at: "@TEST",
 
-                              capacity: 2n ** 128n
+                                spaces: "  =2+2",
 
-                            }
+                                quoted: 'Texte "avec", virgule',
 
-                          ]
+                                capacity: 2n ** 128n
 
-                        }
+                              }
 
-                      ]
+                            ]
 
-                    };
+                          }
 
-                    return {
+                        ]
 
-                      json: engine.toJSON(input),
+                      };
 
-                      csv: engine.toCSV(input)
+                      return {
 
-                    };
+                        json: engine.toJSON(input),
 
-                  });
+                        csv: engine.toCSV(input)
+
+                      };
+
+                    },
+
+                    expectedVersion
+
+                  );
 
                   const data = JSON.parse(
+
                     result.json
+
                   );
 
                   assert.equal(
@@ -557,14 +681,19 @@ jobs:
                   ]) {
 
                     assert.ok(
+
                       result.csv.includes(value),
+
                       value
+
                     );
 
                   }
 
                   assert.ok(
+
                     result.csv.startsWith("\uFEFF")
+
                   );
 
                 }
@@ -640,8 +769,11 @@ jobs:
                   // IP Inspector
 
                   await fill(
+
                     "ip-input",
+
                     "2001:db8::1"
+
                   );
 
                   await submit("ip");
@@ -649,8 +781,11 @@ jobs:
                   // IPv4 Subnet Calculator
 
                   await fill(
+
                     "subnet-input",
+
                     "192.168.1.130/26"
+
                   );
 
                   await submit("subnet");
@@ -658,8 +793,11 @@ jobs:
                   // IPv6 Subnet Calculator
 
                   await fill(
+
                     "ipv6-subnet-input",
+
                     "::/0"
+
                   );
 
                   await submit("ipv6-subnet");
@@ -667,9 +805,11 @@ jobs:
                   // IP Address Converter
 
                   await field("converter-family")
+
                     .selectOption("ipv6");
 
                   await field("converter-format")
+
                     .selectOption("decimal");
 
                   await fill(
@@ -725,18 +865,27 @@ jobs:
                   // Subnet Divider
 
                   await fill(
+
                     "divider-cidr-input",
+
                     "::/0"
+
                   );
 
                   await fill(
+
                     "divider-prefix-input",
+
                     "128"
+
                   );
 
                   await fill(
+
                     "divider-index-input",
+
                     lastIPv6Index
+
                   );
 
                   await submit("divider");
@@ -846,11 +995,15 @@ jobs:
                 async () => {
 
                   jsonContent = await download(
+
                     "json"
+
                   );
 
                   report = JSON.parse(
+
                     jsonContent
+
                   );
 
                   assert.equal(
@@ -865,7 +1018,7 @@ jobs:
 
                     report.inspectorVersion,
 
-                    "0.6.0"
+                    expectedVersion
 
                   );
 
@@ -888,14 +1041,19 @@ jobs:
                   assert.ok(
 
                     Number.isFinite(
+
                       Date.parse(report.generatedAt)
+
                     )
 
                   );
 
                   assert.equal(
+
                     report.sections.length,
+
                     10
+
                   );
 
                 }
@@ -913,18 +1071,27 @@ jobs:
                 async () => {
 
                   const ip = section(
+
                     report,
+
                     "ip"
+
                   ).records[0];
 
                   assert.equal(
+
                     ip.address,
+
                     "2001:db8::1"
+
                   );
 
                   const ipv4 = section(
+
                     report,
+
                     "subnet"
+
                   ).records[0];
 
                   assert.equal(
@@ -936,18 +1103,27 @@ jobs:
                   );
 
                   assert.equal(
+
                     ipv4.total,
+
                     "64"
+
                   );
 
                   assert.equal(
+
                     ipv4.hosts,
+
                     "62"
+
                   );
 
                   const ipv6 = section(
+
                     report,
+
                     "ipv6-subnet"
+
                   ).records[0];
 
                   assert.equal(
@@ -959,8 +1135,11 @@ jobs:
                   );
 
                   const converter = section(
+
                     report,
+
                     "converter"
+
                   ).records[0];
 
                   assert.equal(
@@ -980,23 +1159,35 @@ jobs:
                   );
 
                   const membership = section(
+
                     report,
+
                     "membership"
+
                   ).records[0];
 
                   assert.equal(
+
                     membership.member,
+
                     true
+
                   );
 
                   assert.equal(
+
                     membership.offset,
+
                     "2"
+
                   );
 
                   const comparison = section(
+
                     report,
+
                     "comparison"
+
                   ).records[0];
 
                   assert.equal(
@@ -1030,33 +1221,51 @@ jobs:
                 async () => {
 
                   const divider = section(
+
                     report,
+
                     "divider"
+
                   ).records;
 
                   assert.equal(
+
                     divider.length,
+
                     2
+
                   );
 
                   assert.equal(
+
                     divider[0].count,
+
                     maximumIPv6
+
                   );
 
                   assert.equal(
+
                     divider[0].displayed,
+
                     "1"
+
                   );
 
                   assert.equal(
+
                     divider[0].next_index,
+
                     null
+
                   );
 
                   assert.equal(
+
                     divider[1].index,
+
                     lastIPv6Index
+
                   );
 
                   assert.equal(
@@ -1068,23 +1277,35 @@ jobs:
                   );
 
                   const vlsm = section(
+
                     report,
+
                     "vlsm"
+
                   ).records;
 
                   assert.equal(
+
                     vlsm.length,
+
                     5
+
                   );
 
                   assert.equal(
+
                     vlsm[0].allocated,
+
                     "240"
+
                   );
 
                   assert.equal(
+
                     vlsm[0].unallocated,
+
                     "16"
+
                   );
 
                   assert.ok(
@@ -1094,9 +1315,11 @@ jobs:
                       record =>
 
                         record.cidr ===
+
                           "192.168.1.0/25" &&
 
                         record.name ===
+
                           "Administration"
 
                     )
@@ -1104,23 +1327,35 @@ jobs:
                   );
 
                   const aggregator = section(
+
                     report,
+
                     "aggregator"
+
                   ).records;
 
                   assert.equal(
+
                     aggregator.length,
+
                     2
+
                   );
 
                   assert.equal(
+
                     aggregator[0].total,
+
                     maximumIPv6
+
                   );
 
                   assert.equal(
+
                     aggregator[1].cidr,
+
                     "::/0"
+
                   );
 
                 }
@@ -1138,11 +1373,15 @@ jobs:
                 async () => {
 
                   csvContent = await download(
+
                     "csv"
+
                   );
 
                   assert.ok(
+
                     csvContent.startsWith("\uFEFF")
+
                   );
 
                   assert.ok(
@@ -1155,20 +1394,60 @@ jobs:
 
                   );
 
+                  /* Vérification de la version dynamique */
+
+                  const expectedVersionRow = [
+
+                    "metadata",
+
+                    "Informations",
+
+                    "0",
+
+                    "inspectorVersion",
+
+                    expectedVersion,
+
+                    "string"
+
+                  ].map(value =>
+
+                    '"' + value + '"'
+
+                  ).join(",");
+
                   assert.ok(
+
+                    csvContent.split(/\r?\n/)
+
+                      .includes(expectedVersionRow),
+
+                    "Version incorrecte dans le rapport CSV."
+
+                  );
+
+                  assert.ok(
+
                     csvContent.includes(maximumIPv6)
+
                   );
 
                   assert.ok(
+
                     csvContent.includes(lastIPv6Index)
+
                   );
 
                   assert.ok(
+
                     csvContent.includes("192.168.1.0/25")
+
                   );
 
                   assert.ok(
+
                     csvContent.includes("2001:db8:abcd::/48")
+
                   );
 
                   for (const id of [
@@ -1198,7 +1477,9 @@ jobs:
                     assert.ok(
 
                       csvContent.includes(
+
                         '"' + id + '",'
+
                       ),
 
                       id
@@ -1222,18 +1503,27 @@ jobs:
                 async () => {
 
                   const url = section(
+
                     report,
+
                     "url"
+
                   ).records[0];
 
                   assert.equal(
+
                     url.hostname,
+
                     "example.com"
+
                   );
 
                   assert.equal(
+
                     url.port,
+
                     "8443"
+
                   );
 
                   assert.equal(
@@ -1245,13 +1535,19 @@ jobs:
                   );
 
                   assert.equal(
+
                     url.parameter_count,
+
                     "1"
+
                   );
 
                   assert.equal(
+
                     url.has_fragment,
+
                     true
+
                   );
 
                   for (const secret of [
@@ -1324,6 +1620,14 @@ jobs:
 
                   assert.equal(
 
+                    updated.inspectorVersion,
+
+                    expectedVersion
+
+                  );
+
+                  assert.equal(
+
                     updated.sections.length,
 
                     9
@@ -1333,7 +1637,9 @@ jobs:
                   assert.equal(
 
                     updated.sections.some(
+
                       item => item.id === "url"
+
                     ),
 
                     false
@@ -1343,7 +1649,9 @@ jobs:
                   assert.ok(
 
                     updated.sections.some(
+
                       item => item.id === "vlsm"
+
                     )
 
                   );
@@ -1389,6 +1697,7 @@ jobs:
                   );
 
                   // Une visualisation seule ne doit pas
+
                   // activer les rapports historiques.
 
                   await field("visualizer-example").click();
@@ -1419,6 +1728,14 @@ jobs:
 
                   await field("reset").click();
 
+                  assert.equal(
+
+                    (await field("version").innerText()).trim(),
+
+                    expectedVersion
+
+                  );
+
                 }
 
               );
@@ -1434,24 +1751,42 @@ jobs:
                 async () => {
 
                   assert.deepEqual(
+
                     errors,
+
                     []
+
                   );
 
                   assert.deepEqual(
+
                     remoteRequests,
+
                     []
+
                   );
 
                 }
 
               );
 
+              /* ========================================
+                 BILAN FINAL
+              ======================================== */
+
               console.log("\n================================");
+
+              console.log("TAKOUBAKOY LAB");
 
               console.log("NETWORK EXPORTER");
 
-              console.log("Version : 1.0.0");
+              console.log(
+
+                "Network Inspector : " + expectedVersion
+
+              );
+
+              console.log("Network Exporter : 1.0.0");
 
               console.log("Schéma : 1.0.0");
 
@@ -1464,8 +1799,11 @@ jobs:
               console.log("================================");
 
               assert.equal(
+
                 passed,
+
                 13
+
               );
 
             } finally {
