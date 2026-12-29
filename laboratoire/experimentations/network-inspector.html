@@ -8,7 +8,7 @@
 
   <title>Expérimentation 06 — Network Inspector | TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Documentation technique de Network Inspector v0.6.0 : analyse réseau IPv4 et IPv6, conversion numérique, comparaison CIDR, subdivision, planification VLSM, agrégation de préfixes et validation automatisée.">
+  <meta name="description" content="Documentation technique de Network Inspector v0.7.0 : analyse IPv4 et IPv6, conversion numérique, comparaison CIDR, planification VLSM, agrégation, visualisation réseau, exportation TXT, JSON et CSV et validation automatisée.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -18,8 +18,8 @@
   <!-- OPEN GRAPH -->
 
   <meta property="og:type" content="article">
-  <meta property="og:title" content="Expérimentation 06 — Network Inspector">
-  <meta property="og:description" content="Suite locale d'analyse, de calcul et de planification réseau IPv4 et IPv6 avec validation expérimentale et tests automatisés.">
+  <meta property="og:title" content="Expérimentation 06 — Network Inspector v0.7.0">
+  <meta property="og:description" content="Suite locale d'analyse, de calcul, de planification et de visualisation réseau IPv4 et IPv6 avec exportation structurée et validation automatisée.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/experimentations/network-inspector.html">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:locale" content="fr_FR">
@@ -179,10 +179,9 @@
 
   <header class="site-header">
 
-    <a
-      href="../../index.html"
-      class="brand"
-      aria-label="TAKOUBAKOY LAB — Accueil">
+    <a href="../../index.html"
+       class="brand"
+       aria-label="TAKOUBAKOY LAB — Accueil">
 
       <img
         src="../../assets/images/takoubakoy-lab-logo.svg"
@@ -231,35 +230,38 @@
 
       <h1>
         Network Inspector<br>
-        <span>Analyse et planification réseau</span>
+        <span>Analyse, planification et visualisation réseau</span>
       </h1>
 
       <p class="hero-description">
-        Développement d'une suite d'outils web
-        consacrée à l'analyse des adresses réseau,
+        Développement d'une suite indépendante d'ingénierie
+        réseau consacrée à l'analyse des adresses IP,
         au calcul des sous-réseaux IPv4 et IPv6,
-        aux conversions numériques,
-        aux relations CIDR et à la planification
-        des espaces d'adressage.
+        aux conversions numériques, aux relations CIDR,
+        à la planification des espaces d'adressage,
+        à leur visualisation et à l'exportation structurée
+        des résultats.
       </p>
 
       <p>
-        Version du module : 0.6.0<br>
-        Moteur Subnet Analyzer : 1.0.0<br>
-        Moteur Network Planner : 1.0.0<br>
-        Documentation actualisée le 28 décembre 2026.
+        Version du module : 0.7.0<br>
+        Subnet Analyzer : 1.0.0<br>
+        Network Planner : 1.0.0<br>
+        Network Visualizer : 1.0.0<br>
+        Network Exporter : 1.0.0<br>
+        Documentation actualisée le 29 décembre 2026.
       </p>
 
       <div class="experiment-summary">
 
         <div class="experiment-metric">
           <p>Version actuelle</p>
-          <strong>0.6.0</strong>
+          <strong>0.7.0</strong>
         </div>
 
         <div class="experiment-metric">
           <p>Modules fonctionnels</p>
-          <strong>11</strong>
+          <strong>12</strong>
         </div>
 
         <div class="experiment-metric">
@@ -268,8 +270,18 @@
         </div>
 
         <div class="experiment-metric">
-          <p>Première exécution automatisée</p>
-          <strong>Réussie — 47 secondes</strong>
+          <p>Formats d'exportation</p>
+          <strong>TXT / JSON / CSV</strong>
+        </div>
+
+        <div class="experiment-metric">
+          <p>Workflows de validation</p>
+          <strong>3 / 3 réussis</strong>
+        </div>
+
+        <div class="experiment-metric">
+          <p>Scénarios automatisés v0.7.0</p>
+          <strong>42 / 42</strong>
         </div>
 
       </div>
@@ -282,14 +294,18 @@
 
       </a>
 
-      <nav
-        class="experiment-navigation"
-        aria-label="Navigation dans la documentation">
+      <nav class="experiment-navigation"
+           aria-label="Navigation dans la documentation">
 
+        <a href="#objectif">Objectif</a>
         <a href="#architecture">Architecture</a>
+        <a href="#calcul-ipv4">IPv4</a>
+        <a href="#calcul-ipv6">IPv6</a>
         <a href="#subdivision-cidr">Subdivision CIDR</a>
         <a href="#planification-vlsm">Planification VLSM</a>
         <a href="#agregation-cidr">Agrégation CIDR</a>
+        <a href="#visualisation-reseau">Visualisation</a>
+        <a href="#exportation-structuree">Exportation</a>
         <a href="#validation">Validation</a>
         <a href="#integration-continue">Intégration continue</a>
         <a href="#historique">Historique</a>
@@ -309,10 +325,10 @@
       </div>
 
       <p>
-        Cette expérimentation vise à concevoir
-        une suite indépendante d'analyse,
-        de calcul et de planification réseau,
-        accessible directement depuis un navigateur.
+        Cette expérimentation vise à concevoir une suite
+        indépendante d'analyse, de calcul, de planification
+        et de visualisation réseau, accessible directement
+        depuis un navigateur.
       </p>
 
       <p>
@@ -330,10 +346,12 @@
         <li>Comparer les blocs et déterminer leurs intersections.</li>
         <li>Subdiviser les espaces d'adressage IPv4 et IPv6.</li>
         <li>Planifier des sous-réseaux IPv4 selon les besoins en hôtes.</li>
-        <li>Agréger plusieurs préfixes CIDR sans ajouter d'adresses.</li>
+        <li>Agréger plusieurs préfixes sans ajouter d'adresses.</li>
+        <li>Visualiser graphiquement les espaces d'adressage.</li>
+        <li>Représenter les relations hiérarchiques entre sous-réseaux.</li>
         <li>Préserver la précision des grandes valeurs numériques.</li>
         <li>Encoder et décoder des composants d'URL.</li>
-        <li>Générer des rapports techniques locaux.</li>
+        <li>Exporter les résultats aux formats TXT, JSON et CSV.</li>
         <li>Automatiser les vérifications fonctionnelles et de non-régression.</li>
 
       </ul>
@@ -357,11 +375,14 @@
         <li>Calcul IPv4 : arithmétique numérique sur 32 bits.</li>
         <li>Calcul IPv6 : arithmétique entière BigInt.</li>
         <li>Conversion numérique : bases 2, 10 et 16.</li>
-        <li>Analyse des relations CIDR : Subnet Analyzer 1.0.0.</li>
-        <li>Planification réseau : Network Planner 1.0.0.</li>
+        <li>Relations CIDR : Subnet Analyzer 1.0.0.</li>
+        <li>Planification : Network Planner 1.0.0.</li>
+        <li>Visualisation : Network Visualizer 1.0.0.</li>
+        <li>Exportation structurée : Network Exporter 1.0.0.</li>
+        <li>Schéma d'exportation : 1.0.0.</li>
         <li>Encodage : encodeURIComponent.</li>
         <li>Décodage : decodeURIComponent.</li>
-        <li>Exportation : Blob et URL.createObjectURL.</li>
+        <li>Téléchargements : Blob et URL.createObjectURL.</li>
         <li>Design : système visuel TAKOUBAKOY LAB.</li>
         <li>Hébergement : GitHub Pages.</li>
         <li>Gestion des versions : Git et GitHub.</li>
@@ -382,9 +403,10 @@
       </ul>
 
       <p>
-        Les caractéristiques matérielles proviennent
-        des diagnostics précédemment réalisés.
-        Elles constituent des informations indicatives.
+        Ces caractéristiques proviennent de diagnostics
+        précédemment réalisés et constituent des informations
+        indicatives. Les validations mobiles historiques
+        sont distinctes des nouveaux tests automatisés.
       </p>
 
       <h3>2.2 — Environnement de validation automatisée</h3>
@@ -392,12 +414,12 @@
       <ul>
 
         <li>Infrastructure : GitHub Actions.</li>
-        <li>Branche de développement : lab-dev.</li>
-        <li>Environnement d'exécution : ubuntu-latest.</li>
+        <li>Branche : lab-dev.</li>
+        <li>Environnement : ubuntu-latest.</li>
         <li>JavaScript : Node.js 24.</li>
         <li>Automatisation : Playwright 1.66.1.</li>
-        <li>Navigateur de test : Chromium.</li>
-        <li>Dimensions simulées : 390 × 844 pixels.</li>
+        <li>Navigateur : Chromium.</li>
+        <li>Dimensions mobiles simulées : 390 × 844 pixels.</li>
         <li>Serveur HTTP temporaire : Python.</li>
         <li>Adresse du serveur : 127.0.0.1:8765.</li>
 
@@ -406,15 +428,13 @@
       <div class="technical-note">
 
         <p>
-          Playwright et Node.js sont utilisés
-          dans l'environnement de validation.
-          Ils ne constituent pas des dépendances
-          nécessaires au fonctionnement public
-          de Network Inspector.
+          Playwright et Node.js sont utilisés pour les tests.
+          Ils ne constituent pas des dépendances nécessaires
+          au fonctionnement public de Network Inspector.
         </p>
 
         <p>
-          L'application reste exécutée côté navigateur,
+          L'application est exécutée côté navigateur,
           sans serveur applicatif supplémentaire.
         </p>
 
@@ -431,7 +451,7 @@
         <h2>3. Architecture applicative</h2>
       </div>
 
-      <pre><code>NETWORK INSPECTOR 0.6.0
+      <pre><code>NETWORK INSPECTOR 0.7.0
     |
     +-- Interface utilisateur
     |     network-inspector/index.html
@@ -443,7 +463,7 @@
     |     assets/js/main.js
     |
     +-- Contrôleur applicatif
-    |     assets/js/modules/network-inspector.js
+    |     network-inspector.js
     |     |
     |     +-- URL Inspector
     |     +-- IP Inspector
@@ -452,7 +472,7 @@
     |     +-- IP Address Converter
     |     +-- IP Membership Checker
     |     +-- CIDR Comparator
-    |     +-- CIDR Subdivision
+    |     +-- Subnet Divider
     |     +-- VLSM Planner
     |     +-- CIDR Aggregator
     |     +-- URL Encoder / Decoder
@@ -460,111 +480,180 @@
     |     +-- Réinitialisation générale
     |
     +-- Subnet Analyzer 1.0.0
-    |     assets/js/modules/subnet-analyzer.js
-    |     |
-    |     +-- Validation IP
-    |     +-- Normalisation CIDR
-    |     +-- Appartenance
-    |     +-- Comparaison
-    |     +-- Intersection
+    |     subnet-analyzer.js
     |
     +-- Network Planner 1.0.0
-    |     assets/js/modules/network-planner.js
+    |     network-planner.js
+    |
+    +-- Network Visualizer 1.0.0
+    |     network-visualizer.js
+    |     network-visualizer-ui.js
     |     |
-    |     +-- Subdivision CIDR
-    |     +-- Pagination
-    |     +-- Planification VLSM
-    |     +-- Agrégation CIDR
+    |     +-- Représentation proportionnelle
+    |     +-- Espaces alloués et libres
+    |     +-- Arborescence CIDR
+    |     +-- Importation des plans VLSM
+    |
+    +-- Network Exporter 1.0.0
+    |     network-exporter.js
+    |     network-exporter-ui.js
+    |     |
+    |     +-- Rapport structuré
+    |     +-- Exportation JSON
+    |     +-- Exportation CSV
+    |     +-- Schéma versionné
+    |     +-- Contrôle des données exportées
     |
     +-- Infrastructure de validation
           .github/workflows/
-            network-inspector-tests.yml
           |
-          +-- Contrôle syntaxique
-          +-- Chromium / Playwright
-          +-- Validation fonctionnelle
-          +-- Rapport et confidentialité
-          +-- Tests de non-régression</code></pre>
+          +-- network-inspector-tests.yml
+          +-- network-visualizer-tests.yml
+          +-- network-exporter-tests.yml</code></pre>
 
       <p>
-        Les onze modules fonctionnels partagent
-        une interface unique.
-        Dix catégories de résultats peuvent
-        alimenter le rapport technique combiné.
+        Les douze modules fonctionnels partagent une
+        interface unique. Network Exporter constitue
+        un service transversal d'exportation et non
+        un treizième module d'analyse.
       </p>
 
       <p>
-        Le module d'encodage URL fonctionne
-        indépendamment de l'exportation.
+        Dix catégories de résultats peuvent alimenter
+        les rapports techniques. L'encodage URL et la
+        visualisation indépendante ne sont pas exportés
+        comme catégories supplémentaires.
       </p>
 
-      <h3>3.1 — Moteur Subnet Analyzer</h3>
+      <h3>3.1 — Subnet Analyzer</h3>
 
       <pre><code>window.TAKOUBAKOY_SUBNET_ANALYZER
 
-Interface exposée :
+Interface publique :
 
 version
 analyzeMembership(addressInput, cidrInput)
 compareSubnets(firstInput, secondInput)</code></pre>
 
       <p>
-        Introduit en version 0.5.0,
-        ce moteur sépare les fonctions d'analyse
-        des relations CIDR du contrôleur applicatif.
+        Introduit en version 0.5.0, ce moteur sépare
+        les fonctions d'analyse des relations CIDR
+        du contrôleur applicatif.
       </p>
 
-      <h3>3.2 — Moteur Network Planner</h3>
+      <h3>3.2 — Network Planner</h3>
 
       <pre><code>window.TAKOUBAKOY_NETWORK_PLANNER
 
-Interface exposée :
+Interface publique :
 
 version
-divideSubnet
-planVLSM
-aggregateCIDR</code></pre>
+
+divideSubnet(cidr, prefix, startIndex, limit)
+
+planVLSM(cidr, requests)
+
+aggregateCIDR(blocks)</code></pre>
 
       <p>
-        Introduit en version 0.6.0,
-        Network Planner rassemble les fonctions
-        consacrées à la subdivision,
-        à la planification et à l'agrégation
-        des espaces d'adressage.
+        Introduit en version 0.6.0, il rassemble les
+        fonctions de subdivision, de pagination,
+        de planification et d'agrégation.
       </p>
+
+      <h3>3.3 — Network Visualizer</h3>
+
+      <pre><code>window.TAKOUBAKOY_NETWORK_VISUALIZER
+
+Interface publique :
+
+version
+
+buildLayout(parentCidr, entries)
+
+buildTree(parentCidr, entries)</code></pre>
 
       <p>
-        Les interfaces publiques des moteurs
-        sont figées avec Object.freeze.
-        Les résultats structurés sont transmis
-        au contrôleur chargé de l'affichage
-        et de l'exportation.
+        Introduit en version 0.7.0, il sépare
+        les calculs de représentation des espaces
+        d'adressage de leur affichage dans le navigateur.
       </p>
 
-      <h3>3.3 — Chargement des modules</h3>
+      <h3>3.4 — Network Exporter</h3>
 
-      <pre><code>&lt;script
-  src="../assets/js/modules/subnet-analyzer.js?v=1.0.0"
-  defer&gt;
-&lt;/script&gt;
+      <pre><code>window.TAKOUBAKOY_NETWORK_EXPORTER
 
-&lt;script
-  src="../assets/js/modules/network-planner.js?v=1.0.0"
-  defer&gt;
-&lt;/script&gt;
+Interface publique :
 
-&lt;script
-  src="../assets/js/modules/network-inspector.js?v=0.6.0"
-  defer&gt;
-&lt;/script&gt;</code></pre>
+version
+
+schemaVersion
+
+createReport
+
+toJSON
+
+toCSV</code></pre>
 
       <p>
-        Les moteurs sont chargés avant
-        le contrôleur principal.
-        Les références versionnées facilitent
-        le renouvellement des ressources
-        mises en cache par le navigateur.
+        Ce moteur produit une représentation structurée
+        et versionnée des résultats exportables.
+        Les interfaces publiques des moteurs sont
+        figées avec Object.freeze.
       </p>
+
+      <h3>3.5 — Organisation des fichiers JavaScript</h3>
+
+      <pre><code>assets/js/modules/
+
+  subnet-analyzer.js
+
+  network-planner.js
+
+  network-visualizer.js
+
+  network-inspector.js
+
+  network-visualizer-ui.js
+
+  network-exporter.js
+
+  network-exporter-ui.js</code></pre>
+
+      <h3>3.6 — Chargement des modules</h3>
+
+      <pre><code>&lt;script src="../assets/js/modules/subnet-analyzer.js?v=1.0.0" defer&gt;&lt;/script&gt;
+
+&lt;script src="../assets/js/modules/network-planner.js?v=1.0.0" defer&gt;&lt;/script&gt;
+
+&lt;script src="../assets/js/modules/network-visualizer.js?v=1.0.0" defer&gt;&lt;/script&gt;
+
+&lt;script src="../assets/js/modules/network-inspector.js?v=0.7.0" defer&gt;&lt;/script&gt;
+
+&lt;script src="../assets/js/modules/network-visualizer-ui.js?v=1.0.0" defer&gt;&lt;/script&gt;
+
+&lt;script src="../assets/js/modules/network-exporter.js?v=1.0.0" defer&gt;&lt;/script&gt;
+
+&lt;script src="../assets/js/modules/network-exporter-ui.js?v=1.0.0" defer&gt;&lt;/script&gt;
+
+&lt;script src="../assets/js/main.js" defer&gt;&lt;/script&gt;</code></pre>
+
+      <p>
+        Les modules sont chargés dans un ordre défini.
+        Les références versionnées facilitent le
+        renouvellement des ressources mises en cache.
+      </p>
+
+      <div class="technical-note">
+
+        <p>
+          La séparation des moteurs, du contrôleur
+          et des interfaces spécialisées facilite
+          les vérifications isolées et l'évolution
+          indépendante des composants.
+        </p>
+
+      </div>
 
     </section>
 
@@ -597,15 +686,14 @@ lang = fr
 Fragment : Présent</code></pre>
 
       <p>
-        Les ports standards sont affichés sous
-        les valeurs 80 pour HTTP et 443 pour HTTPS.
+        Les ports standards sont affichés sous les
+        valeurs 80 pour HTTP et 443 pour HTTPS.
       </p>
 
       <p>
-        L'analyse n'effectue aucune connexion
-        vers l'adresse saisie.
-        Elle ne vérifie ni la disponibilité
-        du serveur ni la validité de son certificat.
+        L'analyse n'effectue aucune connexion vers
+        l'adresse saisie. Elle ne vérifie ni la
+        disponibilité du serveur ni son certificat.
       </p>
 
     </section>
@@ -622,11 +710,10 @@ Fragment : Présent</code></pre>
       <h3>5.1 — IPv4</h3>
 
       <p>
-        Une adresse IPv4 doit contenir quatre
-        composantes numériques comprises
-        entre 0 et 255.
-        Les représentations ambiguës comportant
-        des zéros initiaux sont refusées.
+        Une adresse IPv4 doit contenir quatre composantes
+        numériques comprises entre 0 et 255.
+        Les représentations ambiguës comportant des
+        zéros initiaux sont refusées.
       </p>
 
       <pre><code>192.168.1.1
@@ -661,10 +748,9 @@ Adresse normalisée :
       </ul>
 
       <p>
-        Cette classification est indicative
-        et non exhaustive.
-        Elle ne confirme pas l'accessibilité
-        ou le routage d'une adresse réelle.
+        Cette classification est indicative et non exhaustive.
+        Elle ne confirme pas l'accessibilité ou le routage
+        d'une adresse réelle.
       </p>
 
     </section>
@@ -679,9 +765,8 @@ Adresse normalisée :
       </div>
 
       <p>
-        Introduit dans la version 0.2.0,
-        ce module calcule les caractéristiques
-        des blocs IPv4 de /0 à /32.
+        Introduit en version 0.2.0, ce module calcule
+        les caractéristiques des blocs IPv4 de /0 à /32.
       </p>
 
       <ul>
@@ -713,8 +798,7 @@ M = 2^32 - N
 W = N - 1</code></pre>
 
       <p>
-        A représente l'adresse numérique,
-        N la capacité du bloc,
+        A représente l'adresse numérique, N la capacité,
         R le réseau, F la dernière adresse,
         M le masque et W le masque inverse.
       </p>
@@ -735,26 +819,15 @@ Nombre théorique d'hôtes : 62</code></pre>
 
       <ul>
 
-        <li>
-          /31 : deux adresses sur une liaison
-          point à point selon la RFC 3021.
-        </li>
-
-        <li>
-          /32 : une seule adresse IPv4.
-        </li>
-
-        <li>
-          /0 : totalité de l'espace IPv4,
-          soit 4 294 967 296 adresses.
-        </li>
+        <li>/31 : deux adresses sur une liaison point à point selon la RFC 3021.</li>
+        <li>/32 : une seule adresse IPv4.</li>
+        <li>/0 : totalité de l'espace IPv4, soit 4 294 967 296 adresses.</li>
 
       </ul>
 
       <p>
-        Les capacités représentent des valeurs
-        mathématiques et non des adresses
-        réellement disponibles à l'attribution.
+        Les capacités représentent des valeurs mathématiques
+        et non des adresses réellement disponibles à l'attribution.
       </p>
 
     </section>
@@ -769,9 +842,8 @@ Nombre théorique d'hôtes : 62</code></pre>
       </div>
 
       <p>
-        Introduit dans la version 0.3.0,
-        ce module calcule les caractéristiques
-        des blocs IPv6 de /0 à /128.
+        Introduit en version 0.3.0, ce module calcule
+        les caractéristiques des blocs IPv6 de /0 à /128.
       </p>
 
       <ul>
@@ -796,8 +868,8 @@ Nombre théorique d'hôtes : 62</code></pre>
       <p>
         Cette limite du type Number est insuffisante
         pour représenter l'ensemble des adresses IPv6.
-        Le moteur utilise BigInt pour conserver
-        les grandes valeurs sous forme d'entiers exacts.
+        BigInt permet de conserver les grandes valeurs
+        sous forme d'entiers exacts.
       </p>
 
       <h3>7.2 — Méthode mathématique</h3>
@@ -868,8 +940,8 @@ ffff:ffff:ffff:ffff:ff80:0000:0000:0000</code></pre>
 
         <p>
           IPv6 ne possède pas d'adresse de broadcast.
-          Les limites calculées représentent
-          les extrémités mathématiques du bloc.
+          Les limites calculées représentent les
+          extrémités mathématiques du bloc.
         </p>
 
       </div>
@@ -886,10 +958,9 @@ ffff:ffff:ffff:ffff:ff80:0000:0000:0000</code></pre>
       </div>
 
       <p>
-        Introduit dans la version 0.4.0,
-        ce module réalise des conversions
-        bidirectionnelles entre les adresses IP
-        et leurs représentations numériques.
+        Introduit en version 0.4.0, ce module réalise
+        des conversions bidirectionnelles entre les
+        adresses IP et leurs représentations numériques.
       </p>
 
       <h3>8.1 — Formats acceptés</h3>
@@ -954,19 +1025,18 @@ Maximum :
       </p>
 
       <p>
-        Les formats binaires et hexadécimaux
-        peuvent utiliser les préfixes 0b et 0x.
-        Les représentations binaires groupées
-        sont également prises en charge.
+        Les formats binaires et hexadécimaux peuvent
+        utiliser les préfixes 0b et 0x.
+        Les représentations binaires groupées sont
+        également prises en charge.
       </p>
 
       <div class="technical-note">
 
         <p>
           Le convertisseur change la représentation
-          numérique d'une adresse.
-          Il ne réalise pas de traduction
-          entre les protocoles IPv4 et IPv6.
+          numérique d'une adresse. Il ne réalise pas
+          de traduction entre IPv4 et IPv6.
         </p>
 
       </div>
@@ -991,9 +1061,9 @@ Maximum :
       </div>
 
       <p>
-        Introduit dans la version 0.5.0,
-        ce module vérifie l'appartenance d'une adresse
-        IPv4 ou IPv6 à un bloc CIDR.
+        Introduit en version 0.5.0, ce module vérifie
+        l'appartenance d'une adresse IPv4 ou IPv6
+        à un bloc CIDR.
       </p>
 
       <h3>9.1 — Méthode mathématique</h3>
@@ -1013,8 +1083,8 @@ Décalage :
 I - R</code></pre>
 
       <p>
-        Le décalage est calculé uniquement
-        lorsque l'adresse appartient au bloc.
+        Le décalage est calculé uniquement lorsque
+        l'adresse appartient au bloc.
         La première adresse possède un indice zéro.
       </p>
 
@@ -1045,18 +1115,17 @@ Capacité : 18446744073709551616</code></pre>
       </p>
 
       <p>
-        Les positions reconnues sont :
-        adresse unique, première adresse,
-        dernière adresse, adresse intérieure
-        ou adresse extérieure au bloc.
+        Les positions reconnues sont : adresse unique,
+        première adresse, dernière adresse,
+        adresse intérieure ou extérieure au bloc.
       </p>
 
       <div class="technical-note">
 
         <p>
-          L'appartenance mathématique à un bloc
-          ne garantit ni l'attribution possible
-          ni l'accessibilité réelle de l'adresse.
+          L'appartenance mathématique à un bloc ne garantit
+          ni l'attribution possible ni l'accessibilité
+          réelle de l'adresse.
         </p>
 
       </div>
@@ -1081,9 +1150,8 @@ Capacité : 18446744073709551616</code></pre>
       </div>
 
       <p>
-        Introduit dans la version 0.5.0,
-        ce module compare deux blocs CIDR
-        de même famille IP.
+        Introduit en version 0.5.0, ce module compare
+        deux blocs CIDR de même famille IP.
       </p>
 
       <ul>
@@ -1105,25 +1173,22 @@ F = minimum(FA, FB)
 Si D &lt;= F :
 
 Chevauchement = Oui
-
 Nombre commun = F - D + 1
 
 Sinon :
 
 Chevauchement = Non
-
 Nombre commun = 0</code></pre>
 
       <p>
         RA et RB représentent les premières adresses
-        des blocs A et B.
-        FA et FB représentent leurs dernières adresses.
+        des blocs A et B. FA et FB représentent
+        leurs dernières adresses.
       </p>
 
       <p>
-        Deux blocs CIDR alignés appartenant
-        à la même famille IP sont identiques,
-        disjoints ou inclus l'un dans l'autre.
+        Deux blocs CIDR alignés de même famille sont
+        identiques, disjoints ou inclus l'un dans l'autre.
         Leur intersection éventuelle correspond
         au bloc le plus spécifique.
       </p>
@@ -1179,15 +1244,9 @@ Nombre commun :
       </div>
 
       <p>
-        Introduit dans la version 0.6.0,
-        ce module subdivise un bloc parent IPv4
-        ou IPv6 en sous-réseaux de taille uniforme.
-      </p>
-
-      <p>
-        Le calcul utilise un nouveau préfixe
-        égal ou supérieur au préfixe parent,
-        dans les limites de la famille IP.
+        Introduit en version 0.6.0, ce module subdivise
+        un bloc parent IPv4 ou IPv6 en sous-réseaux
+        de taille uniforme.
       </p>
 
       <h3>11.1 — Fonctionnalités</h3>
@@ -1242,12 +1301,10 @@ Indices autorisés :
       <pre><code>Bloc parent :
 192.168.1.0/24
 
-Nouveau préfixe :
-/26
+Nouveau préfixe : /26
 
 Nombre de sous-réseaux : 4
 Adresses par sous-réseau : 64
-
 
 Indice 0 :
 192.168.1.0/26
@@ -1262,25 +1319,23 @@ Indice 3 :
 192.168.1.192/26</code></pre>
 
       <p>
-        La subdivision produit quatre blocs
-        distincts couvrant exactement
+        Les quatre blocs distincts couvrent exactement
         l'ensemble du bloc parent.
       </p>
 
       <h3>11.4 — Pagination</h3>
 
       <p>
-        Une subdivision peut théoriquement produire
-        un nombre extrêmement élevé de sous-réseaux.
-        Leur génération intégrale ne serait pas adaptée
-        aux capacités d'un navigateur.
+        Une subdivision peut produire un nombre
+        extrêmement élevé de sous-réseaux.
+        Leur génération intégrale ne serait pas
+        adaptée aux capacités d'un navigateur.
       </p>
 
       <p>
         Le moteur utilise des indices numériques
         et limite les résultats à 128 sous-réseaux
-        par page.
-        Il calcule uniquement les blocs demandés.
+        par page. Il calcule uniquement les blocs demandés.
       </p>
 
       <p>
@@ -1317,6 +1372,14 @@ ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff/128</code></pre>
 
       </div>
 
+      <a href="../../network-inspector/#subnet-divider"
+         class="primary-link">
+
+        Ouvrir Subnet Divider
+        <span aria-hidden="true">→</span>
+
+      </a>
+
     </section>
 
     <!-- VLSM -->
@@ -1330,15 +1393,13 @@ ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff/128</code></pre>
 
       <p>
         VLSM signifie Variable Length Subnet Mask.
-        Cette méthode permet de créer
-        des sous-réseaux de tailles différentes
-        à partir d'un même bloc parent.
+        Cette méthode permet de créer des sous-réseaux
+        de tailles différentes à partir d'un même bloc parent.
       </p>
 
       <p>
-        Le module Network Planner répartit
-        l'espace IPv4 en fonction des besoins
-        déclarés pour chaque sous-réseau.
+        Network Planner répartit l'espace IPv4
+        en fonction des besoins déclarés.
       </p>
 
       <h3>12.1 — Format des besoins</h3>
@@ -1359,9 +1420,8 @@ Maintenance;10</code></pre>
 
       <p>
         Les besoins sont triés du plus grand
-        au plus petit.
-        Chaque sous-réseau réserve une adresse réseau
-        et une adresse de broadcast.
+        au plus petit. Chaque sous-réseau réserve
+        une adresse réseau et une adresse de broadcast.
       </p>
 
       <pre><code>H = nombre d'hôtes demandés
@@ -1376,9 +1436,8 @@ Capacité théorique en hôtes :
 S - 2</code></pre>
 
       <p>
-        Le moteur positionne les blocs
-        sur des limites CIDR compatibles,
-        sans chevauchement et à l'intérieur
+        Les blocs sont positionnés sur des limites CIDR
+        compatibles, sans chevauchement et à l'intérieur
         du réseau parent.
       </p>
 
@@ -1389,33 +1448,25 @@ S - 2</code></pre>
 
 Capacité totale : 256
 
-
 Administration
-
 Besoin : 100 hôtes
 Bloc : 192.168.1.0/25
 Capacité totale : 128
 Hôtes théoriques : 126
 
-
 Dev
-
 Besoin : 50 hôtes
 Bloc : 192.168.1.128/26
 Capacité totale : 64
 Hôtes théoriques : 62
 
-
 Invites
-
 Besoin : 20 hôtes
 Bloc : 192.168.1.192/27
 Capacité totale : 32
 Hôtes théoriques : 30
 
-
 Maintenance
-
 Besoin : 10 hôtes
 Bloc : 192.168.1.224/28
 Capacité totale : 16
@@ -1451,29 +1502,46 @@ Hôtes théoriques : 14</code></pre>
 
         <li>Planification limitée à IPv4.</li>
         <li>Besoins exprimés en entiers positifs.</li>
+        <li>Modèle conventionnel avec préfixes jusqu'à /30.</li>
+        <li>Exclusion de /31 et /32 pour les allocations VLSM.</li>
         <li>Contrôle de la capacité du bloc parent.</li>
         <li>Rejet des demandes incompatibles.</li>
         <li>Absence de configuration automatique des équipements.</li>
 
       </ul>
 
+      <h3>12.5 — Intégration à Network Visualizer</h3>
+
+      <p>
+        Depuis la version 0.7.0, un plan VLSM calculé
+        peut être transmis directement à Network Visualizer
+        afin de représenter les allocations
+        et l'espace restant.
+      </p>
+
       <div class="technical-note">
 
         <p>
-          Le plan produit décrit une allocation
-          mathématique d'adresses.
-          Il ne configure aucun routeur
-          et ne réserve aucune adresse
-          sur un réseau réel.
+          Le plan produit décrit une allocation mathématique.
+          Il ne configure aucun routeur et ne réserve
+          aucune adresse sur un réseau réel.
         </p>
 
         <p>
-          Les adresses non allouées aux blocs
-          ne représentent pas nécessairement
-          des adresses hôtes immédiatement utilisables.
+          Les adresses non allouées aux blocs ne sont
+          pas nécessairement des adresses hôtes
+          immédiatement utilisables.
         </p>
 
       </div>
+
+      <a href="../../network-inspector/#vlsm-planner"
+         class="primary-link">
+
+        Ouvrir VLSM Planner
+        <span aria-hidden="true">→</span>
+
+      </a>
 
     </section>
 
@@ -1487,10 +1555,9 @@ Hôtes théoriques : 14</code></pre>
       </div>
 
       <p>
-        Introduit dans la version 0.6.0,
-        ce module regroupe plusieurs blocs CIDR
-        IPv4 ou IPv6 en une représentation
-        plus compacte de leur union.
+        Introduit en version 0.6.0, ce module regroupe
+        plusieurs blocs CIDR IPv4 ou IPv6 en une
+        représentation plus compacte de leur union.
       </p>
 
       <h3>13.1 — Fonctionnalités</h3>
@@ -1503,15 +1570,16 @@ Hôtes théoriques : 14</code></pre>
         <li>Fusion des blocs adjacents compatibles.</li>
         <li>Conservation exacte de l'espace d'adressage.</li>
         <li>Calcul de la capacité totale sans double comptage.</li>
+        <li>Prise en charge de 256 blocs de même famille IP.</li>
 
       </ul>
 
       <h3>13.2 — Principe de fusion</h3>
 
       <p>
-        Deux blocs de même taille,
-        adjacents et correctement alignés,
-        peuvent être remplacés par leur bloc parent.
+        Deux blocs de même taille, adjacents et
+        correctement alignés, peuvent être remplacés
+        par leur bloc parent.
       </p>
 
       <pre><code>192.168.0.0/24
@@ -1525,8 +1593,8 @@ Résultat :
       <p>
         Une agrégation exacte ne doit pas introduire
         d'adresses absentes de l'ensemble initial.
-        Deux blocs simplement adjacents
-        ne sont donc pas toujours fusionnables.
+        Deux blocs simplement adjacents ne sont donc
+        pas toujours fusionnables.
       </p>
 
       <h3>13.3 — Suppression des inclusions</h3>
@@ -1547,9 +1615,9 @@ Blocs agrégés : 1
 Nombre exact d'adresses : 512</code></pre>
 
       <p>
-        Le bloc /25 est déjà inclus dans
-        le premier bloc /24.
-        Sa capacité ne doit pas être comptée deux fois.
+        Le bloc /25 est déjà inclus dans le premier
+        bloc /24. Sa capacité ne doit pas être
+        comptée deux fois.
       </p>
 
       <h3>13.4 — Agrégation IPv6 maximale</h3>
@@ -1570,14 +1638,240 @@ Nombre total exact :
       <div class="technical-note">
 
         <p>
-          L'agrégation représente uniquement
-          une transformation mathématique
-          des ensembles d'adresses.
-          Elle n'annonce aucune route
+          L'agrégation représente uniquement une
+          transformation mathématique des ensembles
+          d'adresses. Elle n'annonce aucune route
           et ne modifie aucun équipement réseau.
         </p>
 
       </div>
+
+      <a href="../../network-inspector/#cidr-aggregator"
+         class="primary-link">
+
+        Ouvrir CIDR Aggregator
+        <span aria-hidden="true">→</span>
+
+      </a>
+
+    </section>
+
+    <!-- NETWORK VISUALIZER -->
+
+    <section class="content-section" id="visualisation-reseau">
+
+      <div class="section-heading">
+        <p class="eyebrow">VISUALISATION RÉSEAU</p>
+        <h2>14. Network Visualizer</h2>
+      </div>
+
+      <p>
+        Introduit en version 0.7.0, Network Visualizer
+        représente les espaces d'adressage IPv4 et IPv6
+        sous forme de carte proportionnelle
+        ou d'arborescence hiérarchique.
+      </p>
+
+      <h3>14.1 — Fonctionnalités</h3>
+
+      <ul>
+
+        <li>Visualisation d'un bloc parent IPv4 ou IPv6.</li>
+        <li>Normalisation des blocs à représenter.</li>
+        <li>Identification des espaces alloués et libres.</li>
+        <li>Calcul exact des capacités avec BigInt.</li>
+        <li>Représentation proportionnelle des blocs.</li>
+        <li>Affichage détaillé des segments.</li>
+        <li>Arborescence interactive des inclusions CIDR.</li>
+        <li>Importation directe des résultats VLSM.</li>
+        <li>Contrôle des blocs incompatibles.</li>
+        <li>Réinitialisation intégrée à Network Inspector.</li>
+
+      </ul>
+
+      <h3>14.2 — Format des données</h3>
+
+      <pre><code>Bloc parent :
+
+192.168.1.0/24
+
+Sous-réseaux :
+
+Administration;192.168.1.0/25
+Dev;192.168.1.128/26
+Invites;192.168.1.192/27
+Maintenance;192.168.1.224/28</code></pre>
+
+      <p>
+        Un préfixe CIDR seul est également accepté.
+        Le moteur accepte jusqu'à 128 entrées.
+        Les noms sont limités à 128 caractères.
+      </p>
+
+      <h3>14.3 — Carte proportionnelle</h3>
+
+      <p>
+        Le moteur buildLayout calcule les segments
+        alloués et les intervalles non alloués.
+        Les blocs doivent appartenir au réseau parent
+        et ne pas se chevaucher.
+      </p>
+
+      <pre><code>Bloc parent :
+
+192.168.1.0/24
+
+Capacité : 256
+
+Administration : 128 adresses
+Dev : 64 adresses
+Invites : 32 adresses
+Maintenance : 16 adresses
+
+Total alloué : 240
+
+Total libre : 16
+
+Espace libre :
+
+192.168.1.240 — 192.168.1.255</code></pre>
+
+      <div class="experiment-summary">
+
+        <div class="experiment-metric">
+          <p>Capacité totale</p>
+          <strong>256</strong>
+        </div>
+
+        <div class="experiment-metric">
+          <p>Segments représentés</p>
+          <strong>5</strong>
+        </div>
+
+        <div class="experiment-metric">
+          <p>Espace alloué</p>
+          <strong>93,75 %</strong>
+        </div>
+
+        <div class="experiment-metric">
+          <p>Espace libre</p>
+          <strong>6,25 %</strong>
+        </div>
+
+      </div>
+
+      <h3>14.4 — Principe mathématique</h3>
+
+      <pre><code>T = capacité du bloc parent
+
+R = première adresse du bloc parent
+
+D = première adresse du segment
+
+C = capacité du segment
+
+Décalage :
+
+O = D - R
+
+Position de début :
+
+100 × O / T
+
+Position de fin :
+
+100 × (O + C) / T</code></pre>
+
+      <p>
+        Les positions graphiques sont calculées
+        avec une précision limitée à quatre décimales.
+        Les quantités d'adresses et les décalages
+        restent représentés par des valeurs exactes.
+      </p>
+
+      <h3>14.5 — Arborescence CIDR</h3>
+
+      <p>
+        Le moteur buildTree représente chaque bloc
+        comme un nœud rattaché à son parent
+        le plus spécifique parmi les préfixes fournis.
+      </p>
+
+      <pre><code>192.168.0.0/16
+    |
+    +-- 192.168.1.0/24
+    |     |
+    |     +-- 192.168.1.128/25
+    |
+    +-- 192.168.2.0/24</code></pre>
+
+      <p>
+        Contrairement à la carte proportionnelle,
+        l'arborescence accepte les relations d'inclusion.
+        Les doublons sont refusés.
+        Les branches peuvent être développées
+        ou repliées dans l'interface.
+      </p>
+
+      <h3>14.6 — Précision IPv6 maximale</h3>
+
+      <pre><code>Bloc parent :
+
+::/0
+
+Bloc alloué :
+
+ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff/128
+
+Capacité totale :
+
+340282366920938463463374607431768211456
+
+Adresses allouées :
+
+1
+
+Adresses libres :
+
+340282366920938463463374607431768211455</code></pre>
+
+      <div class="technical-note">
+
+        <p>
+          Les proportions graphiques constituent
+          une approximation d'affichage.
+          Un bloc extrêmement petit peut ne pas être
+          perceptible dans la représentation visuelle.
+        </p>
+
+        <p>
+          Les informations textuelles conservent
+          les capacités et les limites exactes.
+        </p>
+
+      </div>
+
+      <h3>14.7 — Intégration VLSM</h3>
+
+      <p>
+        L'interface de visualisation peut récupérer
+        les résultats validés et affichés par VLSM Planner,
+        sans imposer une nouvelle saisie manuelle
+        des sous-réseaux calculés.
+      </p>
+
+      <p>
+        Une nouvelle visualisation est alors produite
+        à partir du bloc parent et des allocations.
+      </p>
+
+      <a href="../../network-inspector/#network-visualizer"
+         class="primary-link">
+
+        Ouvrir Network Visualizer
+        <span aria-hidden="true">→</span>
+
+      </a>
 
     </section>
 
@@ -1587,7 +1881,7 @@ Nombre total exact :
 
       <div class="section-heading">
         <p class="eyebrow">ENCODAGE</p>
-        <h2>14. URL Encoder / Decoder</h2>
+        <h2>15. URL Encoder / Decoder</h2>
       </div>
 
       <pre><code>Texte initial :
@@ -1603,9 +1897,9 @@ Résultat décodé :
 TAKOUBAKOY LAB &amp; Sécurité</code></pre>
 
       <p>
-        L'encodage concerne un composant d'URL,
-        et non la préservation de la structure
-        complète d'une adresse web.
+        L'encodage concerne un composant d'URL
+        et non la préservation de la structure complète
+        d'une adresse web.
       </p>
 
       <p>
@@ -1622,7 +1916,7 @@ TAKOUBAKOY LAB &amp; Sécurité</code></pre>
 
       <div class="section-heading">
         <p class="eyebrow">CONTRÔLES INTÉGRÉS</p>
-        <h2>15. Validation et protections</h2>
+        <h2>16. Validation et protections</h2>
       </div>
 
       <ul>
@@ -1640,10 +1934,18 @@ TAKOUBAKOY LAB &amp; Sécurité</code></pre>
         <li>Contrôle des indices de pagination.</li>
         <li>Limitation à 128 sous-réseaux par page.</li>
         <li>Limitation à 128 besoins VLSM.</li>
+        <li>Limitation à 256 blocs d'agrégation.</li>
         <li>Contrôle de capacité des plans d'adressage.</li>
+        <li>Limitation à 128 entrées de visualisation.</li>
+        <li>Rejet des blocs extérieurs au réseau parent.</li>
+        <li>Contrôle des chevauchements en mode carte.</li>
+        <li>Rejet des doublons en mode arborescence.</li>
         <li>Affichage textuel des résultats.</li>
         <li>Invalidation des résultats après modification de la saisie.</li>
         <li>Effacement des résultats après une erreur.</li>
+        <li>Validation des données exportables.</li>
+        <li>Rejet des nombres non entiers ou non représentables exactement par Number.</li>
+        <li>Atténuation des risques d'interprétation de formules CSV.</li>
         <li>Réinitialisation générale des modules.</li>
 
       </ul>
@@ -1657,13 +1959,13 @@ TAKOUBAKOY LAB &amp; Sécurité</code></pre>
 
     </section>
 
-    <!-- CONFIDENTIALITÉ -->
+    <!-- CONFIDENTIALITÉ ET EXPORTATION -->
 
     <section class="content-section" id="confidentialite">
 
       <div class="section-heading">
         <p class="eyebrow">CONFIDENTIALITÉ</p>
-        <h2>16. Traitement et exportation des données</h2>
+        <h2>17. Traitement et exportation des données</h2>
       </div>
 
       <p>
@@ -1673,9 +1975,15 @@ TAKOUBAKOY LAB &amp; Sécurité</code></pre>
       </p>
 
       <p>
-        La version 0.6.0 permet d'exporter
-        dix catégories de résultats
-        dans un rapport comprenant onze sections.
+        La version 0.7.0 conserve le rapport TXT
+        et introduit les formats structurés JSON et CSV.
+      </p>
+
+      <h3>17.1 — Rapport technique TXT</h3>
+
+      <p>
+        Dix catégories de résultats sont réparties
+        dans onze sections de documentation.
       </p>
 
       <pre><code>RAPPORT NETWORK INSPECTOR
@@ -1702,7 +2010,160 @@ TAKOUBAKOY LAB &amp; Sécurité</code></pre>
 
 11. INFORMATIONS ET LIMITES</code></pre>
 
-      <h3>16.1 — Données exclues</h3>
+      <h3 id="exportation-structuree">17.2 — Network Exporter</h3>
+
+      <p>
+        Network Exporter 1.0.0 ajoute un mécanisme
+        de production de rapports structurés,
+        indépendamment du rapport historique TXT.
+      </p>
+
+      <p>
+        L'interface d'exportation récupère uniquement
+        les résultats validés, affichés et explicitement
+        autorisés à l'exportation.
+        Elle n'accède pas directement aux données
+        brutes des formulaires.
+      </p>
+
+      <p>
+        Les documents JSON et CSV contiennent uniquement
+        les catégories de résultats actuellement valides.
+      </p>
+
+      <h3>17.3 — Schéma JSON</h3>
+
+      <pre><code>{
+  "application": "Network Inspector",
+  "inspectorVersion": "0.7.0",
+  "exporterVersion": "1.0.0",
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-29T12:00:00.000Z",
+  "sections": [
+    {
+      "id": "subnet",
+      "title": "Calcul IPv4",
+      "records": [
+        {
+          "network": "192.168.1.0/24",
+          "total": "256",
+          "hosts": "254"
+        }
+      ]
+    }
+  ]
+}</code></pre>
+
+      <p>
+        Cet exemple simplifié illustre la structure
+        du document. La date de génération réelle
+        est produite au moment de l'exportation.
+      </p>
+
+      <h3>17.4 — Précision des entiers</h3>
+
+      <p>
+        Les grandes quantités numériques sont conservées
+        sous forme de chaînes décimales afin d'éviter
+        une perte de précision liée au type Number
+        ou à la lecture JSON.
+      </p>
+
+      <pre><code>Exemple de valeur IPv6 :
+
+{
+  "total": "340282366920938463463374607431768211456"
+}</code></pre>
+
+      <p>
+        Les valeurs numériques affichées dans les
+        résultats sont normalisées avant exportation.
+        Les entiers BigInt sont convertis en chaînes
+        décimales exactes.
+      </p>
+
+      <h3>17.5 — Format CSV</h3>
+
+      <p>
+        Le format CSV utilise une représentation tabulaire
+        des sections, enregistrements et champs du rapport.
+      </p>
+
+      <pre><code>section,title,record,field,value,type</code></pre>
+
+      <ul>
+
+        <li>Encodage UTF-8 avec marqueur BOM.</li>
+        <li>Séparateur : virgule.</li>
+        <li>Délimitation des cellules par des guillemets.</li>
+        <li>Échappement des guillemets intégrés.</li>
+        <li>Fins de lignes CRLF.</li>
+        <li>Métadonnées de version et de génération.</li>
+        <li>Identification du type de chaque valeur.</li>
+        <li>Conservation des grandes valeurs décimales.</li>
+
+      </ul>
+
+      <h3>17.6 — Atténuation des formules CSV</h3>
+
+      <p>
+        Certaines chaînes peuvent être interprétées
+        comme des formules lors de leur ouverture
+        dans un tableur.
+      </p>
+
+      <p>
+        Le moteur ajoute une apostrophe aux chaînes
+        identifiées comme potentiellement interprétables
+        en formules, notamment celles commençant
+        par une expression utilisant les caractères
+        égale, plus, moins ou arobase.
+      </p>
+
+      <p>
+        Cette transformation est spécifique au CSV.
+        Le format JSON préserve les valeurs d'origine.
+      </p>
+
+      <div class="technical-note">
+
+        <p>
+          Cette protection réduit le risque
+          d'interprétation de formules sans garantir
+          une compatibilité ou une sécurité universelle
+          avec tous les tableurs.
+        </p>
+
+        <p>
+          Il est recommandé d'importer les valeurs
+          comme du texte pour éviter la conversion
+          automatique des grands entiers,
+          des adresses IP et des préfixes.
+        </p>
+
+      </div>
+
+      <h3>17.7 — Catégories exportables</h3>
+
+      <pre><code>url
+ip
+subnet
+ipv6-subnet
+converter
+membership
+comparison
+divider
+vlsm
+aggregator</code></pre>
+
+      <p>
+        Les résultats de subdivision, de planification
+        VLSM et d'agrégation peuvent contenir plusieurs
+        enregistrements structurés.
+        La subdivision exporte uniquement la page calculée.
+      </p>
+
+      <h3>17.8 — Données exclues</h3>
 
       <ul>
 
@@ -1710,10 +2171,18 @@ TAKOUBAKOY LAB &amp; Sécurité</code></pre>
         <li>Noms et valeurs des paramètres d'URL.</li>
         <li>Contenus des fragments.</li>
         <li>Résultats d'encodage et de décodage URL.</li>
+        <li>Représentations graphiques indépendantes.</li>
+        <li>Arborescences produites par Network Visualizer.</li>
 
       </ul>
 
-      <h3>16.2 — Données susceptibles d'être exportées</h3>
+      <p>
+        Pour les URL, la longueur du chemin,
+        le nombre de paramètres et la présence
+        d'un fragment peuvent être exportés.
+      </p>
+
+      <h3>17.9 — Données susceptibles d'être exportées</h3>
 
       <ul>
 
@@ -1730,37 +2199,47 @@ TAKOUBAKOY LAB &amp; Sécurité</code></pre>
 
       </ul>
 
-      <pre><code>Fichier généré :
+      <h3>17.10 — Fichiers générés</h3>
 
-takoubakoy-network-inspector.txt</code></pre>
+      <pre><code>takoubakoy-network-inspector.txt
+
+takoubakoy-network-inspector.json
+
+takoubakoy-network-inspector.csv</code></pre>
 
       <div class="technical-note">
 
         <p>
-          Le rapport peut contenir des informations
+          Les rapports peuvent contenir des informations
           sensibles sur l'organisation d'un réseau.
-          Son contenu doit être vérifié avant partage.
+          Leur contenu doit être vérifié avant partage.
         </p>
 
         <p>
-          Les calculs ne nécessitent aucune connexion
-          vers les adresses saisies.
-          Le chargement initial de la page
-          peut toutefois nécessiter une connexion
+          Les calculs et les téléchargements sont
+          effectués localement dans le navigateur.
+          Le chargement initial de la page peut
+          toutefois nécessiter une connexion
           au site hébergé.
+        </p>
+
+        <p>
+          La réinitialisation efface les résultats
+          de l'interface, mais ne supprime pas
+          les fichiers déjà téléchargés.
         </p>
 
       </div>
 
     </section>
 
-    <!-- VALIDATION -->
+    <!-- VALIDATION EXPÉRIMENTALE -->
 
     <section class="content-section" id="validation">
 
       <div class="section-heading">
         <p class="eyebrow">VALIDATION EXPÉRIMENTALE</p>
-        <h2>17. Résultats expérimentaux</h2>
+        <h2>18. Résultats expérimentaux</h2>
       </div>
 
       <p>
@@ -1770,7 +2249,7 @@ takoubakoy-network-inspector.txt</code></pre>
         et les tests automatisés dans un navigateur.
       </p>
 
-      <h3>17.1 — Versions initiales</h3>
+      <h3>18.1 — Versions initiales</h3>
 
       <ul class="validation-list">
 
@@ -1792,14 +2271,14 @@ takoubakoy-network-inspector.txt</code></pre>
       </ul>
 
       <p>
-        Les premiers essais concernaient
-        l'analyse syntaxique, les calculs IPv4,
-        les préfixes IPv6 et l'exportation locale.
-        Le scénario mobile IPv4 /24 avait fait
-        l'objet d'une validation partielle.
+        Les premiers essais concernaient l'analyse
+        syntaxique, les calculs IPv4, les préfixes IPv6
+        et l'exportation locale.
+        Le scénario mobile IPv4 /24 avait fait l'objet
+        d'une validation partielle.
       </p>
 
-      <h3>17.2 — Bilan historique v0.4.0</h3>
+      <h3>18.2 — Bilan historique v0.4.0</h3>
 
       <ul class="validation-list">
 
@@ -1827,12 +2306,12 @@ takoubakoy-network-inspector.txt</code></pre>
 
       <p>
         Le programme documenté le 26 décembre 2026
-        totalisait 61 vérifications réussies,
-        comprenant 40 vérifications isolées
-        et 21 scénarios fonctionnels mobiles.
+        totalisait 61 vérifications réussies :
+        40 vérifications isolées et 21 scénarios
+        fonctionnels mobiles.
       </p>
 
-      <h3>17.3 — Bilan historique v0.5.0</h3>
+      <h3>18.3 — Bilan historique v0.5.0</h3>
 
       <ul class="validation-list">
 
@@ -1881,18 +2360,11 @@ takoubakoy-network-inspector.txt</code></pre>
       <p>
         Le programme documenté le 27 décembre 2026
         totalisait 56 vérifications réussies :
-        34 vérifications isolées
-        et 22 scénarios fonctionnels mobiles.
+        34 vérifications isolées et 22 scénarios
+        fonctionnels mobiles.
       </p>
 
-      <h3>17.4 — Vérifications isolées de Network Planner</h3>
-
-      <p>
-        Avant l'intégration du moteur
-        Network Planner 1.0.0,
-        40 vérifications ciblées ont été réalisées
-        pendant son développement.
-      </p>
+      <h3>18.4 — Network Planner 1.0.0</h3>
 
       <ul class="validation-list">
 
@@ -1919,26 +2391,15 @@ takoubakoy-network-inspector.txt</code></pre>
       </ul>
 
       <p>
-        Des vérifications complémentaires
-        ont également porté sur 1 000 cas IPv4
-        générés de manière déterministe,
+        Avant son intégration, le moteur a fait
+        l'objet de 40 vérifications ciblées.
+        Des vérifications complémentaires ont porté
+        sur 1 000 cas IPv4 générés de manière déterministe
         afin de contrôler la conservation
         des ensembles d'adresses.
       </p>
 
-      <p>
-        Ces vérifications arithmétiques isolées
-        sont distinctes des scénarios exécutés
-        ultérieurement par GitHub Actions.
-      </p>
-
-      <h3>17.5 — Validation mobile v0.6.0</h3>
-
-      <p>
-        Une première subdivision IPv4
-        a été examinée directement
-        sur le smartphone de validation.
-      </p>
+      <h3>18.5 — Validation mobile v0.6.0</h3>
 
       <pre><code>Bloc parent : 192.168.1.0/24
 
@@ -1955,21 +2416,75 @@ Indice de fin : 3
 Sous-réseaux affichés : 4</code></pre>
 
       <p>
-        Les résultats transmis ont confirmé
-        les valeurs de subdivision attendues.
-        La campagne manuelle complète
-        a ensuite été remplacée
-        par une validation automatisée.
+        Les résultats transmis depuis le smartphone
+        ont confirmé les valeurs attendues.
+        La campagne manuelle complète a ensuite
+        été remplacée par une validation automatisée.
       </p>
+
+      <h3>18.6 — Vérifications isolées v0.7.0</h3>
+
+      <ul class="validation-list">
+
+        <li>
+          <span>Network Visualizer — vérifications du moteur</span>
+          <strong>24 / 24</strong>
+        </li>
+
+        <li>
+          <span>Network Exporter — vérifications isolées</span>
+          <strong>16 / 16</strong>
+        </li>
+
+      </ul>
+
+      <p>
+        Ces vérifications ont accompagné le développement
+        des nouveaux moteurs avant leur intégration
+        complète. Elles restent distinctes des scénarios
+        d'intégration continue dans Chromium.
+      </p>
+
+      <h3>18.7 — Validation automatisée v0.7.0</h3>
+
+      <ul class="validation-list">
+
+        <li>
+          <span>Network Inspector — tests fonctionnels</span>
+          <strong>18 / 18</strong>
+        </li>
+
+        <li>
+          <span>Network Visualizer — tests fonctionnels</span>
+          <strong>11 / 11</strong>
+        </li>
+
+        <li>
+          <span>Network Exporter — tests fonctionnels</span>
+          <strong>13 / 13</strong>
+        </li>
+
+        <li>
+          <span>Total des scénarios automatisés</span>
+          <strong>42 / 42</strong>
+        </li>
+
+      </ul>
 
       <div class="technical-note">
 
         <p>
           Les résultats historiques sont conservés
-          séparément selon les versions
-          et les méthodes de validation.
-          Ils ne doivent pas être interprétés
-          comme une couverture exhaustive du code.
+          séparément selon les versions et les méthodes
+          de validation. Ils ne constituent pas
+          une mesure cumulative de couverture du code.
+        </p>
+
+        <p>
+          Les résultats v0.7.0 sont établis à partir
+          des programmes de test et des statuts
+          de réussite GitHub Actions confirmés
+          lors de la validation du projet.
         </p>
 
       </div>
@@ -1982,49 +2497,40 @@ Sous-réseaux affichés : 4</code></pre>
 
       <div class="section-heading">
         <p class="eyebrow">AUTOMATISATION</p>
-        <h2>18. Intégration continue — GitHub Actions</h2>
+        <h2>19. Intégration continue — GitHub Actions</h2>
       </div>
 
       <p>
-        La version 0.6.0 marque l'introduction
-        d'une infrastructure de validation automatisée
-        au sein de TAKOUBAKOY LAB.
+        Introduite en version 0.6.0, l'infrastructure
+        de validation automatisée est étendue
+        en version 0.7.0 à trois workflows
+        fonctionnels indépendants.
       </p>
 
-      <p>
-        L'objectif est de réduire les vérifications
-        manuelles répétitives, de rendre les essais
-        reproductibles et de détecter les régressions
-        lors des évolutions du code.
-      </p>
+      <h3>19.1 — Organisation des workflows</h3>
 
-      <h3>18.1 — Workflow de validation</h3>
+      <pre><code>.github/workflows/
 
-      <pre><code>Fichier :
+  network-inspector-tests.yml
 
-.github/workflows/network-inspector-tests.yml
+  network-visualizer-tests.yml
 
-Nom :
+  network-exporter-tests.yml
 
-Network Inspector — Tests automatiques
+Branche : lab-dev
 
-Déclencheur :
-
-Commit sur la branche lab-dev
+Environnement : ubuntu-latest
 
 Permissions :
+contents: read</code></pre>
 
-contents: read
+      <p>
+        Les workflows sont conçus pour vérifier les
+        évolutions du code et détecter les régressions
+        sans imposer une campagne manuelle répétitive.
+      </p>
 
-Environnement :
-
-ubuntu-latest
-
-Job :
-
-browser-tests</code></pre>
-
-      <h3>18.2 — Processus automatisé</h3>
+      <h3>19.2 — Processus automatisé</h3>
 
       <pre><code>Commit Git
     |
@@ -2034,21 +2540,23 @@ browser-tests</code></pre>
     |
     +-- Vérification syntaxique JavaScript
     |
-    +-- Installation de Playwright et Chromium
+    +-- Installation Playwright / Chromium
     |
-    +-- Démarrage d'un serveur HTTP local
+    +-- Serveur HTTP local
     |
     +-- Chargement de Network Inspector
     |
-    +-- Exécution des scénarios fonctionnels
+    +-- Scénarios fonctionnels
     |
-    +-- Vérification du rapport TXT
+    +-- Validation des exportations
     |
     +-- Contrôle des erreurs JavaScript
     |
-    +-- Résultat GitHub Actions</code></pre>
+    +-- Contrôle des requêtes externes
+    |
+    +-- Résultats GitHub Actions</code></pre>
 
-      <h3>18.3 — Scénarios automatisés</h3>
+      <h3>19.3 — Network Inspector : 18 scénarios</h3>
 
       <ol>
 
@@ -2066,40 +2574,56 @@ browser-tests</code></pre>
         <li>Agrégation IPv4.</li>
         <li>Agrégation IPv6.</li>
         <li>Encodage, décodage et erreur de syntaxe.</li>
-        <li>Rapport technique et exclusion des données URL prévues.</li>
+        <li>Rapport TXT et exclusion des données URL prévues.</li>
         <li>Rejet des saisies invalides.</li>
         <li>Réinitialisation générale.</li>
-        <li>Erreurs JavaScript et requêtes externes pendant les essais.</li>
+        <li>Erreurs JavaScript et requêtes externes.</li>
 
       </ol>
 
-      <h3>18.4 — Première exécution confirmée</h3>
+      <h3>19.4 — Network Visualizer : 11 scénarios</h3>
 
-      <div class="experiment-summary">
+      <ol>
 
-        <div class="experiment-metric">
-          <p>Exécution GitHub Actions</p>
-          <strong>Nº 1</strong>
-        </div>
+        <li>Chargement et version du moteur.</li>
+        <li>Carte proportionnelle IPv4.</li>
+        <li>Calcul IPv6 aux limites de 128 bits.</li>
+        <li>Construction d'une arborescence CIDR.</li>
+        <li>Rejet des données incompatibles.</li>
+        <li>Affichage graphique d'un espace d'adressage.</li>
+        <li>Arborescence interactive.</li>
+        <li>Importation d'un plan VLSM.</li>
+        <li>Affichage textuel et invalidation des résultats.</li>
+        <li>Réinitialisation et indépendance de l'exportation.</li>
+        <li>Erreurs JavaScript et requêtes externes.</li>
 
-        <div class="experiment-metric">
-          <p>Résultat du workflow</p>
-          <strong>Success</strong>
-        </div>
+      </ol>
 
-        <div class="experiment-metric">
-          <p>Durée totale observée</p>
-          <strong>47 secondes</strong>
-        </div>
+      <h3>19.5 — Network Exporter : 13 scénarios</h3>
 
-        <div class="experiment-metric">
-          <p>Durée du job browser-tests</p>
-          <strong>41 secondes</strong>
-        </div>
+      <ol>
 
-      </div>
+        <li>Chargement et versions du moteur.</li>
+        <li>Validation JSON et conservation des entiers exacts.</li>
+        <li>Contrôle du format CSV et atténuation des formules.</li>
+        <li>Activation conditionnelle de l'exportation.</li>
+        <li>Production des dix catégories de résultats.</li>
+        <li>Téléchargement JSON.</li>
+        <li>Vérification de la précision numérique.</li>
+        <li>Exportation des résultats de planification.</li>
+        <li>Téléchargement CSV et cohérence de version.</li>
+        <li>Contrôle des exclusions de confidentialité.</li>
+        <li>Exclusion des résultats invalidés.</li>
+        <li>Réinitialisation et indépendance de la visualisation.</li>
+        <li>Erreurs JavaScript et requêtes externes.</li>
 
-      <pre><code>Workflow :
+      </ol>
+
+      <h3>19.6 — Première exécution historique</h3>
+
+      <pre><code>Version : 0.6.0
+
+Workflow :
 Network Inspector — Tests automatiques
 
 Exécution : #1
@@ -2110,8 +2634,6 @@ Commit : 093a3ca
 
 Statut : Success
 
-Jobs réussis : 1
-
 Job : browser-tests
 
 Durée du workflow : 47 secondes
@@ -2119,40 +2641,133 @@ Durée du workflow : 47 secondes
 Durée du job : 41 secondes</code></pre>
 
       <p>
-        Le résultat provient de l'interface
-        GitHub Actions consultée sur smartphone.
-        Le statut global confirme la réussite
-        de la première exécution automatisée.
+        Cette première exécution avait été confirmée
+        depuis l'interface GitHub Actions sur smartphone.
+        Elle constitue le premier jalon de validation
+        automatisée de Network Inspector.
+      </p>
+
+      <h3>19.7 — Validation de la version 0.7.0</h3>
+
+      <pre><code>Version : 0.7.0
+
+Branche : lab-dev
+
+Commit de référence : d7394dd
+
+Network Inspector :
+
+Exécution : #17
+Statut confirmé : Success
+Scénarios : 18
+
+Network Visualizer :
+
+Exécution : #9
+Statut confirmé : Success
+Scénarios : 11
+
+Network Exporter :
+
+Exécution : #5
+Statut : Success
+Scénarios : 13
+Durée totale observée : 42 secondes
+Durée du job : 36 secondes
+
+TOTAL :
+
+3 workflows réussis
+
+42 scénarios automatisés réussis</code></pre>
+
+      <div class="experiment-summary">
+
+        <div class="experiment-metric">
+          <p>Network Inspector</p>
+          <strong>18 / 18</strong>
+        </div>
+
+        <div class="experiment-metric">
+          <p>Network Visualizer</p>
+          <strong>11 / 11</strong>
+        </div>
+
+        <div class="experiment-metric">
+          <p>Network Exporter</p>
+          <strong>13 / 13</strong>
+        </div>
+
+        <div class="experiment-metric">
+          <p>Total de la campagne</p>
+          <strong>42 / 42</strong>
+        </div>
+
+      </div>
+
+      <h3>19.8 — Synchronisation des versions</h3>
+
+      <p>
+        Les programmes de validation de Network Inspector
+        et Network Exporter récupèrent dynamiquement
+        la version du contrôleur applicatif.
       </p>
 
       <p>
-        Le workflow a été conçu pour exécuter
-        18 scénarios fonctionnels.
-        Le détail des assertions individuelles
-        peut être consulté dans le journal du job.
+        Cette valeur sert de référence pour vérifier
+        la cohérence entre la version affichée
+        dans l'interface et les versions présentes
+        dans les rapports TXT, JSON et CSV.
       </p>
 
-      <h3>18.5 — Isolation des vérifications</h3>
+      <h3>19.9 — Isolation des vérifications</h3>
 
       <ul>
 
         <li>Serveur HTTP temporaire accessible localement.</li>
         <li>Permissions GitHub limitées à la lecture du contenu.</li>
-        <li>Installation des outils dans un environnement temporaire.</li>
+        <li>Installation temporaire des outils de validation.</li>
         <li>Blocage des requêtes HTTP externes du navigateur de test.</li>
         <li>Utilisation de données synthétiques.</li>
-        <li>Aucune modification du code par le workflow.</li>
-        <li>Aucune publication directe du site par ce workflow.</li>
+        <li>Aucune modification du code par les workflows de test.</li>
+        <li>Aucune publication directe du site par les workflows de test.</li>
 
       </ul>
 
+      <h3>19.10 — Validation du déploiement</h3>
+
+      <pre><code>Workflow :
+
+pages-build-deployment
+
+Exécution : #194
+
+Branche : lab-dev
+
+Commit : d7394dd
+
+Statut : Success
+
+Jobs réussis : 3
+
+build : Success
+
+report-build-status : Success
+
+deploy : Success
+
+Durée totale observée :
+
+1 minute et 1 seconde</code></pre>
+
       <p>
-        Le workflow historique de publication
-        GitHub Pages reste indépendant
-        du workflow de validation.
+        Le déploiement GitHub Pages est distinct
+        des trois workflows de validation fonctionnelle.
+        La réussite du déploiement confirme
+        l'achèvement du processus de publication.
       </p>
 
-      <h3>18.6 — Portée de la validation</h3>
+      <h3>19.11 — Portée de la validation</h3>
 
       <div class="technical-note">
 
@@ -2165,24 +2780,22 @@ Durée du job : 41 secondes</code></pre>
         </p>
 
         <p>
-          Le navigateur Chromium configuré
-          avec des dimensions mobiles
+          Chromium configuré avec des dimensions mobiles
           ne remplace pas une validation complète
           sur des smartphones et navigateurs réels.
         </p>
 
         <p>
-          Le contrôle des requêtes porte
-          sur l'environnement et la période de test.
+          Le contrôle des requêtes porte sur
+          l'environnement et la période de test.
           Il ne constitue pas un audit indépendant
           de tous les échanges réseau possibles.
         </p>
 
       </div>
 
-      <a
-        href="https://github.com/TAKOUBAKOY90/takoubakoy-lab/actions"
-        class="primary-link">
+      <a href="https://github.com/TAKOUBAKOY90/takoubakoy-lab/actions"
+         class="primary-link">
 
         Consulter les exécutions GitHub Actions
         <span aria-hidden="true">→</span>
@@ -2197,7 +2810,7 @@ Durée du job : 41 secondes</code></pre>
 
       <div class="section-heading">
         <p class="eyebrow">DÉVELOPPEMENT</p>
-        <h2>19. Historique des versions</h2>
+        <h2>20. Historique des versions</h2>
       </div>
 
       <h3>Version 0.1.0</h3>
@@ -2266,14 +2879,14 @@ Durée du job : 41 secondes</code></pre>
 
       </ul>
 
-      <h3>Version 0.6.0 — décembre 2026</h3>
+      <h3>Version 0.6.0 — 28 décembre 2026</h3>
 
       <ul>
 
         <li>Introduction de Network Planner 1.0.0.</li>
-        <li>Subdivision automatisée des blocs IPv4 et IPv6.</li>
+        <li>Subdivision automatisée IPv4 et IPv6.</li>
         <li>Pagination et accès par indice.</li>
-        <li>Planification d'adressage VLSM IPv4.</li>
+        <li>Planification VLSM IPv4.</li>
         <li>Agrégation exacte des blocs CIDR.</li>
         <li>Navigation et affichage des nouveaux modules.</li>
         <li>Extension du rapport à onze sections.</li>
@@ -2281,8 +2894,32 @@ Durée du job : 41 secondes</code></pre>
         <li>40 vérifications isolées ciblées du moteur.</li>
         <li>Introduction de GitHub Actions.</li>
         <li>Automatisation des tests avec Playwright.</li>
-        <li>Programme de 18 scénarios fonctionnels automatisés.</li>
+        <li>18 scénarios fonctionnels automatisés.</li>
         <li>Première exécution réussie en 47 secondes.</li>
+
+      </ul>
+
+      <h3>Version 0.7.0 — 29 décembre 2026</h3>
+
+      <ul>
+
+        <li>Introduction de Network Visualizer 1.0.0.</li>
+        <li>Cartographie proportionnelle IPv4 et IPv6.</li>
+        <li>Représentation des espaces alloués et libres.</li>
+        <li>Arborescence interactive des inclusions CIDR.</li>
+        <li>Importation directe des plans VLSM.</li>
+        <li>Introduction de Network Exporter 1.0.0.</li>
+        <li>Exportation structurée JSON.</li>
+        <li>Exportation tabulaire CSV.</li>
+        <li>Introduction du schéma d'exportation 1.0.0.</li>
+        <li>Conservation des grandes valeurs numériques.</li>
+        <li>Atténuation des risques liés aux formules CSV.</li>
+        <li>Contrôle des catégories de résultats exportables.</li>
+        <li>Synchronisation des versions applicatives.</li>
+        <li>Extension à trois workflows automatisés.</li>
+        <li>42 scénarios automatisés réussis.</li>
+        <li>Déploiement GitHub Pages réussi.</li>
+        <li>Douze modules fonctionnels intégrés.</li>
 
       </ul>
 
@@ -2294,17 +2931,17 @@ Durée du job : 41 secondes</code></pre>
 
       <div class="section-heading">
         <p class="eyebrow">ANALYSE</p>
-        <h2>20. Limites et perspectives</h2>
+        <h2>21. Limites et perspectives</h2>
       </div>
 
       <p>
         Network Inspector constitue un environnement
-        d'analyse syntaxique, de calcul
-        et de planification mathématique.
+        d'analyse syntaxique, de calcul, de planification
+        mathématique et de visualisation.
         Il ne réalise pas d'analyse réseau active.
       </p>
 
-      <h3>20.1 — Fonctionnalités non proposées</h3>
+      <h3>21.1 — Fonctionnalités non proposées</h3>
 
       <ul>
 
@@ -2318,43 +2955,92 @@ Durée du job : 41 secondes</code></pre>
         <li>Configuration automatique des routeurs.</li>
         <li>Annonce ou modification de routes réseau.</li>
         <li>Planification VLSM IPv6.</li>
+        <li>Gestion persistante des projets d'adressage.</li>
+        <li>Réimportation des projets JSON exportés.</li>
+        <li>Exportation des graphiques en image.</li>
+        <li>Inventaire automatique des équipements.</li>
 
       </ul>
 
-      <h3>20.2 — Vérifications complémentaires</h3>
+      <h3>21.2 — Limites de représentation</h3>
+
+      <ul>
+
+        <li>Les visualisations représentent les blocs fournis et non un réseau découvert automatiquement.</li>
+        <li>Les proportions graphiques sont approximatives.</li>
+        <li>Les capacités numériques restent exactes.</li>
+        <li>Les petits blocs peuvent être difficiles à distinguer graphiquement.</li>
+        <li>Les espaces libres ne garantissent pas la disponibilité réelle des adresses.</li>
+
+      </ul>
+
+      <h3>21.3 — Vérifications complémentaires</h3>
 
       <ul>
 
         <li>Validation sur plusieurs navigateurs.</li>
         <li>Tests complémentaires des formats IPv6.</li>
         <li>Vérification des grandes listes de préfixes.</li>
-        <li>Mesures de performance du moteur.</li>
+        <li>Mesures de performance des moteurs.</li>
         <li>Audit de l'interface et de son accessibilité.</li>
         <li>Extension de la couverture automatisée.</li>
         <li>Audit indépendant des échanges réseau.</li>
+        <li>Validation des formats d'exportation dans plusieurs logiciels.</li>
 
       </ul>
 
-      <h3>20.3 — Perspectives d'ingénierie</h3>
+      <h3>21.4 — Perspectives v0.8.0</h3>
+
+      <p>
+        Les prochaines orientations d'ingénierie
+        concernent la gestion avancée des espaces
+        d'adressage IP, également désignée par IPAM :
+        IP Address Management.
+      </p>
 
       <ul>
 
-        <li>Visualisation graphique des espaces d'adressage.</li>
-        <li>Représentation hiérarchique des sous-réseaux.</li>
-        <li>Exportation structurée des plans réseau.</li>
-        <li>Importation de listes de préfixes.</li>
-        <li>Analyse complémentaire des plans d'adressage.</li>
-        <li>Amélioration des mécanismes de validation continue.</li>
+        <li>
+          IP Range Analyzer :
+          analyse des plages d'adresses.
+        </li>
+
+        <li>
+          Range to CIDR :
+          conversion exacte de plages en préfixes CIDR.
+        </li>
+
+        <li>
+          CIDR Exclusion :
+          soustraction de blocs d'adresses.
+        </li>
+
+        <li>
+          Network Conflict Analyzer :
+          analyse des conflits entre allocations déclarées.
+        </li>
+
+        <li>
+          Address Space Manager :
+          gestion mathématique des espaces d'adressage.
+        </li>
+
+        <li>
+          Network Project Manager :
+          sauvegarde et réimportation locales
+          de projets réseau.
+        </li>
 
       </ul>
 
       <p>
-        Ces perspectives constituent des orientations
-        de recherche et non des fonctionnalités
-        actuellement disponibles.
+        Ces orientations constituent une feuille de route
+        proposée et non des fonctionnalités déjà disponibles.
+        Leur réalisation dépendra de leur développement
+        et de leur validation expérimentale.
       </p>
 
-      <h3>20.4 — Références techniques</h3>
+      <h3>21.5 — Références techniques</h3>
 
       <ul>
 
@@ -2389,6 +3075,18 @@ Durée du job : 41 secondes</code></pre>
         </li>
 
         <li>
+          <a href="https://www.rfc-editor.org/rfc/rfc8259">
+            RFC 8259 — JSON Data Interchange Format
+          </a>
+        </li>
+
+        <li>
+          <a href="https://www.rfc-editor.org/rfc/rfc4180">
+            RFC 4180 — CSV Format
+          </a>
+        </li>
+
+        <li>
           <a href="https://developer.mozilla.org/fr/docs/Web/JavaScript/Reference/Global_Objects/BigInt">
             JavaScript — BigInt
           </a>
@@ -2416,65 +3114,65 @@ Durée du job : 41 secondes</code></pre>
 
       <div class="section-heading">
         <p class="eyebrow">CONCLUSION</p>
-        <h2>21. Conclusion technique</h2>
+        <h2>22. Conclusion technique</h2>
       </div>
 
       <p>
-        Network Inspector v0.6.0 marque
-        une évolution de l'environnement
-        d'ingénierie réseau développé
-        par TAKOUBAKOY LAB.
+        Network Inspector v0.7.0 marque une nouvelle
+        étape dans la construction d'un environnement
+        indépendant d'ingénierie réseau
+        au sein de TAKOUBAKOY LAB.
       </p>
 
       <p>
-        L'intégration de Network Planner transforme
-        progressivement la suite d'analyse
-        en un environnement de planification
-        des espaces d'adressage.
+        L'intégration de Network Planner avait transformé
+        la suite d'analyse en un environnement
+        de planification des espaces d'adressage.
       </p>
 
       <p>
-        Les onze modules fonctionnels permettent
-        d'analyser, de convertir, de calculer,
-        de comparer, de subdiviser et d'agréger
-        des adresses et blocs CIDR,
-        tout en conservant une architecture locale
-        accessible depuis un navigateur.
+        Network Visualizer apporte désormais
+        une représentation graphique et hiérarchique
+        des allocations IPv4 et IPv6.
       </p>
 
       <p>
-        L'introduction de GitHub Actions
-        et de Playwright apporte une nouvelle méthode
-        de validation reproductible.
-        Elle réduit la dépendance aux campagnes
-        de tests manuels répétitives.
+        Network Exporter étend l'exploitation des résultats
+        grâce aux formats structurés JSON et CSV,
+        tout en conservant le rapport historique TXT.
       </p>
 
       <p>
-        La première exécution automatisée,
-        terminée avec succès en 47 secondes,
-        constitue un jalon dans la structuration
-        du processus de développement du laboratoire.
+        Les douze modules fonctionnels couvrent
+        l'analyse syntaxique, les conversions,
+        les calculs, les comparaisons, la subdivision,
+        l'agrégation, la planification et la visualisation.
       </p>
 
       <p>
-        Network Inspector poursuit ainsi
-        les objectifs de compréhension,
-        de maîtrise technologique,
-        d'ingénierie logicielle
-        et d'indépendance numérique
+        La réussite des trois workflows et de leurs
+        42 scénarios constitue un jalon supplémentaire
+        dans la structuration du processus de validation
+        et de développement du laboratoire.
+      </p>
+
+      <p>
+        Network Inspector poursuit ainsi les objectifs
+        de compréhension, de maîtrise technologique,
+        d'ingénierie logicielle et d'indépendance numérique
         de TAKOUBAKOY LAB.
       </p>
 
       <div class="project-panel">
 
-        <h3>Network Inspector v0.6.0</h3>
+        <h3>Network Inspector v0.7.0</h3>
 
         <p>
-          Suite publique d'analyse et de planification
-          réseau IPv4 et IPv6,
-          comprenant onze modules fonctionnels
-          et une infrastructure de validation automatisée.
+          Suite publique d'analyse, de planification
+          et de visualisation réseau IPv4 et IPv6,
+          comprenant douze modules fonctionnels,
+          trois formats d'exportation et une
+          infrastructure de validation automatisée.
         </p>
 
         <a href="../../network-inspector/"
@@ -2565,9 +3263,8 @@ Durée du job : 41 secondes</code></pre>
       Digital Independence
     </p>
 
-    <nav
-      class="footer-nav"
-      aria-label="Navigation de pied de page">
+    <nav class="footer-nav"
+         aria-label="Navigation de pied de page">
 
       <a href="../../outils-solutions/">IA &amp; Solutions</a>
       <a href="../../securite/">Cybersécurité</a>
