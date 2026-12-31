@@ -1,0 +1,1819 @@
+name: Address Space Manager — Tests automatiques
+
+on:
+  push:
+    branches:
+      - lab-dev
+    paths:
+      - 'assets/js/modules/network-ipam.js'
+      - 'assets/js/modules/network-address-space.js'
+      - '.github/workflows/network-address-space-tests.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  address-space-tests:
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    steps:
+
+      - name: Récupération du dépôt
+        uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Configuration de Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Vérification syntaxique JavaScript
+        run: |
+          node --check assets/js/modules/network-ipam.js
+          node --check assets/js/modules/network-address-space.js
+
+      - name: Validation Address Space Manager
+        run: |
+          node --input-type=commonjs <<'NODE'
+
+          "use strict";
+
+          const assert = require("node:assert/strict");
+
+          require("./assets/js/modules/network-ipam.js");
+          require("./assets/js/modules/network-address-space.js");
+
+          const ipam =
+            globalThis.TAKOUBAKOY_NETWORK_IPAM;
+
+          const manager =
+            globalThis.TAKOUBAKOY_NETWORK_ADDRESS_SPACE;
+
+          const MAX_IPV6 =
+            "340282366920938463463374607431768211456";
+
+          let passed = 0;
+
+          /* ========================================
+             OUTILS DE VALIDATION
+          ======================================== */
+
+          const check = (name, task) => {
+
+            console.log("");
+            console.log("TEST — " + name);
+
+            task();
+
+            passed++;
+
+            console.log("OK — " + name);
+
+          };
+
+          const cidrs = blocks =>
+
+            blocks.map(block => block.cidr);
+
+          const sumBlocks = blocks =>
+
+            blocks.reduce(
+
+              (total, block) =>
+
+                total + BigInt(block.total),
+
+              0n
+
+            );
+
+          const ipv4ToNumber = address =>
+
+            address.split(".").reduce(
+
+              (value, octet) =>
+                value * 256 + Number(octet),
+
+              0
+
+            );
+
+          /* ========================================
+             CONTRÔLE DE CONSERVATION
+          ======================================== */
+
+          const checkConservation = space => {
+
+            const total = BigInt(space.capacity.total);
+
+            const allocated = BigInt(space.capacity.allocated);
+
+            const free = BigInt(space.capacity.free);
+
+            const declared = BigInt(space.capacity.declared);
+
+            const redundant = BigInt(
+
+              space.capacity.redundantClaims
+
+            );
+
+            assert.equal(allocated + free, total);
+
+            assert.equal(declared - allocated, redundant);
+
+            assert.equal(
+
+              sumBlocks(space.allocatedBlocks),
+
+              allocated
+
+            );
+
+            assert.equal(sumBlocks(space.freeBlocks), free);
+
+            assert.equal(
+
+              space.freeBlockCount,
+
+              space.freeBlocks.length
+
+            );
+
+            assert.equal(
+
+              space.allocatedBlockCount,
+
+              space.allocatedBlocks.length
+
+            );
+
+            assert.equal(
+
+              space.allocationCount,
+
+              space.validAllocationCount +
+
+              space.invalidAllocationCount
+
+            );
+
+            assert.equal(space.exact, true);
+
+          };
+
+          /* ========================================
+             01 — INTERFACE PUBLIQUE
+          ======================================== */
+
+          check("Versions et interface publique", () => {
+
+            assert(ipam);
+
+            assert(manager);
+
+            assert.equal(ipam.version, "1.0.0");
+
+            assert.equal(manager.version, "1.0.0");
+
+            assert.equal(
+
+              typeof manager.analyzeSpace,
+
+              "function"
+
+            );
+
+            assert.equal(
+
+              typeof manager.suggestAllocation,
+
+              "function"
+
+            );
+
+            assert(Object.isFrozen(manager));
+
+          });
+
+          /* ========================================
+             02 — DÉPENDANCE IPAM
+          ======================================== */
+
+          check("Contrôle de disponibilité du moteur IPAM", () => {
+
+            const original =
+
+              globalThis.TAKOUBAKOY_NETWORK_IPAM;
+
+            try {
+
+              delete globalThis.TAKOUBAKOY_NETWORK_IPAM;
+
+              assert.throws(
+
+                () => manager.analyzeSpace(
+
+                  "192.168.1.0/24",
+
+                  []
+
+                ),
+
+                /Network IPAM n'est pas disponible/
+
+              );
+
+            } finally {
+
+              globalThis.TAKOUBAKOY_NETWORK_IPAM =
+
+                original;
+
+            }
+
+          });
+
+          /* ========================================
+             03 — PLAN IPV4 COMPLET
+          ======================================== */
+
+          check("Analyse complète d'un espace IPv4", () => {
+
+            const result = manager.analyzeSpace(
+
+              "192.168.1.0/24",
+
+              [
+
+                {
+
+                  label: "Administration",
+
+                  cidr: "192.168.1.0/25"
+
+                },
+
+                {
+
+                  label: "Développement",
+
+                  cidr: "192.168.1.128/26"
+
+                },
+
+                {
+
+                  label: "Invités",
+
+                  cidr: "192.168.1.192/27"
+
+                },
+
+                {
+
+                  label: "Maintenance",
+
+                  cidr: "192.168.1.224/28"
+
+                }
+
+              ]
+
+            );
+
+            assert.equal(result.managerVersion, "1.0.0");
+            assert.equal(result.ipamVersion, "1.0.0");
+            assert.equal(result.family, "IPv4");
+            assert.equal(result.bits, 32);
+            assert.equal(result.status, "available");
+            assert.equal(result.isValid, true);
+            assert.equal(result.allocationCount, 4);
+            assert.equal(result.validAllocationCount, 4);
+            assert.equal(result.conflictCount, 0);
+            assert.equal(result.issueCount, 0);
+
+            assert.deepEqual(result.capacity, {
+
+              total: "256",
+
+              declared: "240",
+
+              allocated: "240",
+
+              free: "16",
+
+              redundantClaims: "0"
+
+            });
+
+            assert.equal(
+
+              result.utilization.allocatedPercent,
+
+              "93.7500"
+
+            );
+
+            assert.equal(
+
+              result.utilization.freePercent,
+
+              "6.2500"
+
+            );
+
+            assert.equal(result.utilization.precision, 4);
+
+            assert.equal(
+
+              result.utilization.rounding,
+
+              "truncate"
+
+            );
+
+            assert.deepEqual(
+
+              cidrs(result.freeBlocks),
+
+              ["192.168.1.240/28"]
+
+            );
+
+            assert.deepEqual(
+
+              result.conflicts,
+
+              []
+
+            );
+
+            checkConservation(result);
+
+          });
+
+          /* ========================================
+             04 — ESPACE IPV4 VIDE
+          ======================================== */
+
+          check("Espace IPv4 sans allocation", () => {
+
+            const result = manager.analyzeSpace(
+
+              "0.0.0.0/0",
+
+              []
+
+            );
+
+            assert.equal(result.status, "empty");
+            assert.equal(result.isValid, true);
+            assert.equal(result.capacity.total, "4294967296");
+            assert.equal(result.capacity.allocated, "0");
+            assert.equal(result.capacity.free, "4294967296");
+
+            assert.equal(
+
+              result.utilization.allocatedPercent,
+
+              "0.0000"
+
+            );
+
+            assert.equal(
+
+              result.utilization.freePercent,
+
+              "100.0000"
+
+            );
+
+            assert.deepEqual(
+
+              cidrs(result.freeBlocks),
+
+              ["0.0.0.0/0"]
+
+            );
+
+            assert.deepEqual(result.allocatedBlocks, []);
+
+            checkConservation(result);
+
+          });
+
+          /* ========================================
+             05 — ESPACE ENTIÈREMENT ALLOUÉ
+          ======================================== */
+
+          check("Espace IPv4 entièrement alloué", () => {
+
+            const result = manager.analyzeSpace(
+
+              "192.168.1.0/24",
+
+              [
+
+                "192.168.1.0/25",
+
+                "192.168.1.128/25"
+
+              ]
+
+            );
+
+            assert.equal(result.status, "full");
+            assert.equal(result.isValid, true);
+            assert.equal(result.capacity.allocated, "256");
+            assert.equal(result.capacity.free, "0");
+
+            assert.equal(
+
+              result.utilization.allocatedPercent,
+
+              "100.0000"
+
+            );
+
+            assert.equal(
+
+              result.utilization.freePercent,
+
+              "0.0000"
+
+            );
+
+            assert.deepEqual(result.freeBlocks, []);
+
+            assert.deepEqual(
+
+              cidrs(result.allocatedBlocks),
+
+              ["192.168.1.0/24"]
+
+            );
+
+            checkConservation(result);
+
+            const single = manager.analyzeSpace(
+
+              "192.168.1.42/32",
+
+              ["192.168.1.42/32"]
+
+            );
+
+            assert.equal(single.status, "full");
+
+            assert.equal(single.capacity.total, "1");
+
+            checkConservation(single);
+
+          });
+
+          /* ========================================
+             06 — PRÉVENTION DU DOUBLE COMPTAGE
+          ======================================== */
+
+          check("Conflits et conservation des capacités", () => {
+
+            const result = manager.analyzeSpace(
+
+              "192.168.1.0/24",
+
+              [
+
+                "192.168.1.0/25",
+
+                "192.168.1.64/26",
+
+                "192.168.1.64/26"
+
+              ]
+
+            );
+
+            assert.equal(result.status, "conflicting");
+            assert.equal(result.isValid, false);
+            assert.equal(result.hasConflicts, true);
+            assert.equal(result.conflictCount, 3);
+            assert.equal(result.duplicateCount, 1);
+            assert.equal(result.inclusionCount, 2);
+            assert.equal(result.conflictingAllocationCount, 3);
+
+            assert.deepEqual(result.capacity, {
+
+              total: "256",
+
+              declared: "256",
+
+              allocated: "128",
+
+              free: "128",
+
+              redundantClaims: "128"
+
+            });
+
+            assert.deepEqual(
+
+              cidrs(result.allocatedBlocks),
+
+              ["192.168.1.0/25"]
+
+            );
+
+            assert.deepEqual(
+
+              cidrs(result.freeBlocks),
+
+              ["192.168.1.128/25"]
+
+            );
+
+            assert.deepEqual(
+
+              result.allocations.map(item => item.status),
+
+              ["conflict", "conflict", "conflict"]
+
+            );
+
+            checkConservation(result);
+
+          });
+
+          /* ========================================
+             07 — ALLOCATIONS INCOMPATIBLES
+          ======================================== */
+
+          check("Contrôle des allocations incompatibles", () => {
+
+            const result = manager.analyzeSpace(
+
+              "192.168.1.0/24",
+
+              [
+
+                "192.168.1.0/26",
+
+                "192.168.2.0/24",
+
+                "2001:db8::/64"
+
+              ]
+
+            );
+
+            assert.equal(result.status, "invalid");
+            assert.equal(result.isValid, false);
+            assert.equal(result.hasIssues, true);
+            assert.equal(result.hasConflicts, false);
+            assert.equal(result.allocationCount, 3);
+            assert.equal(result.validAllocationCount, 1);
+            assert.equal(result.invalidAllocationCount, 2);
+            assert.equal(result.issueCount, 2);
+            assert.equal(result.capacity.declared, "64");
+            assert.equal(result.capacity.allocated, "64");
+            assert.equal(result.capacity.free, "192");
+
+            assert.deepEqual(
+
+              result.allocations.map(item => item.status),
+
+              ["allocated", "invalid", "invalid"]
+
+            );
+
+            assert.equal(
+
+              result.allocations[1].issueCode,
+
+              "outside-parent"
+
+            );
+
+            assert.equal(
+
+              result.allocations[2].issueCode,
+
+              "different-family"
+
+            );
+
+            checkConservation(result);
+
+          });
+
+          /* ========================================
+             08 — CONFLITS ET INCOMPATIBILITÉS
+          ======================================== */
+
+          check("Plan simultanément invalide et conflictuel", () => {
+
+            const result = manager.analyzeSpace(
+
+              "192.168.1.0/24",
+
+              [
+
+                "192.168.1.0/26",
+
+                "192.168.1.0/26",
+
+                "192.168.3.0/24"
+
+              ]
+
+            );
+
+            assert.equal(
+
+              result.status,
+
+              "invalid-and-conflicting"
+
+            );
+
+            assert.equal(result.isValid, false);
+            assert.equal(result.hasIssues, true);
+            assert.equal(result.hasConflicts, true);
+            assert.equal(result.conflictCount, 1);
+            assert.equal(result.issueCount, 1);
+            assert.equal(result.capacity.declared, "128");
+            assert.equal(result.capacity.allocated, "64");
+            assert.equal(result.capacity.free, "192");
+            assert.equal(result.capacity.redundantClaims, "64");
+
+            checkConservation(result);
+
+          });
+
+          /* ========================================
+             09 — ESPACE IPV6 /64
+          ======================================== */
+
+          check("Gestion exacte d'un espace IPv6 /64", () => {
+
+            const result = manager.analyzeSpace(
+
+              "2001:db8::/64",
+
+              ["2001:db8::/65"]
+
+            );
+
+            assert.equal(result.family, "IPv6");
+            assert.equal(result.bits, 128);
+            assert.equal(result.status, "available");
+            assert.equal(result.isValid, true);
+
+            assert.equal(
+
+              result.capacity.total,
+
+              "18446744073709551616"
+
+            );
+
+            assert.equal(
+
+              result.capacity.allocated,
+
+              "9223372036854775808"
+
+            );
+
+            assert.equal(
+
+              result.capacity.free,
+
+              "9223372036854775808"
+
+            );
+
+            assert.equal(
+
+              result.utilization.allocatedPercent,
+
+              "50.0000"
+
+            );
+
+            assert.equal(
+
+              result.utilization.freePercent,
+
+              "50.0000"
+
+            );
+
+            assert.deepEqual(
+
+              cidrs(result.freeBlocks),
+
+              ["2001:db8:0:0:8000::/65"]
+
+            );
+
+            checkConservation(result);
+
+          });
+
+          /* ========================================
+             10 — ESPACE IPV6 MAXIMAL
+          ======================================== */
+
+          check("Précision maximale et pourcentages IPv6", () => {
+
+            const result = manager.analyzeSpace(
+
+              "::/0",
+
+              [
+
+                "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff/128"
+
+              ]
+
+            );
+
+            assert.equal(result.capacity.total, MAX_IPV6);
+
+            assert.equal(result.capacity.allocated, "1");
+
+            assert.equal(
+
+              result.capacity.free,
+
+              "340282366920938463463374607431768211455"
+
+            );
+
+            assert.equal(result.freeBlockCount, 128);
+
+            assert.equal(
+
+              result.utilization.allocatedPercent,
+
+              "0.0000"
+
+            );
+
+            assert.equal(
+
+              result.utilization.freePercent,
+
+              "99.9999"
+
+            );
+
+            assert.equal(result.status, "available");
+
+            checkConservation(result);
+
+            const full = manager.analyzeSpace(
+
+              "::/0",
+
+              ["::/0"]
+
+            );
+
+            assert.equal(full.capacity.allocated, MAX_IPV6);
+
+            assert.equal(full.capacity.free, "0");
+
+            assert.equal(full.status, "full");
+
+            checkConservation(full);
+
+          });
+
+          /* ========================================
+             11 — NORMALISATION ET JSON
+          ======================================== */
+
+          check("Normalisation des allocations et compatibilité JSON", () => {
+
+            const result = manager.analyzeSpace(
+
+              "192.168.1.90/24",
+
+              [
+
+                {
+
+                  label: " Administration ",
+
+                  cidr: "192.168.1.90/26"
+
+                }
+
+              ]
+
+            );
+
+            assert.equal(
+
+              result.parent.cidr,
+
+              "192.168.1.0/24"
+
+            );
+
+            assert.equal(
+
+              result.allocations[0].cidr,
+
+              "192.168.1.64/26"
+
+            );
+
+            assert.equal(
+
+              result.allocations[0].label,
+
+              "Administration"
+
+            );
+
+            assert.equal(
+
+              result.allocations[0].compatibleWithParent,
+
+              true
+
+            );
+
+            assert.equal(
+
+              result.allocations[0].issueCode,
+
+              null
+
+            );
+
+            const serialized = JSON.stringify(result);
+
+            assert.deepEqual(
+
+              JSON.parse(serialized),
+
+              result
+
+            );
+
+            checkConservation(result);
+
+          });
+
+          /* ========================================
+             12 — SUGGESTION IPV4
+          ======================================== */
+
+          check("Suggestion du premier bloc CIDR compatible", () => {
+
+            const entries = [
+
+              "192.168.1.0/25",
+
+              "192.168.1.128/26",
+
+              "192.168.1.192/27",
+
+              "192.168.1.224/28"
+
+            ];
+
+            const original = entries.slice();
+
+            const result = manager.suggestAllocation(
+
+              "192.168.1.0/24",
+
+              entries,
+
+              29
+
+            );
+
+            assert.equal(result.available, true);
+            assert.equal(result.prefix, 29);
+            assert.equal(result.requiredAddresses, "8");
+            assert.equal(result.reason, null);
+
+            assert.deepEqual(result.suggestion, {
+
+              cidr: "192.168.1.240/29",
+
+              first: "192.168.1.240",
+
+              total: "8",
+
+              sourceBlock: "192.168.1.240/28"
+
+            });
+
+            assert.deepEqual(entries, original);
+
+          });
+
+          /* ========================================
+             13 — SUGGESTION IPV6
+          ======================================== */
+
+          check("Suggestion IPv6 et préfixes maximaux", () => {
+
+            const result = manager.suggestAllocation(
+
+              "2001:db8::/64",
+
+              ["2001:db8::/65"],
+
+              "/66"
+
+            );
+
+            assert.equal(result.available, true);
+
+            assert.equal(result.prefix, 66);
+
+            assert.equal(
+
+              result.requiredAddresses,
+
+              "4611686018427387904"
+
+            );
+
+            assert.equal(
+
+              result.suggestion.cidr,
+
+              "2001:db8:0:0:8000::/66"
+
+            );
+
+            const maximum = manager.suggestAllocation(
+
+              "::/0",
+
+              [],
+
+              0
+
+            );
+
+            assert.equal(maximum.available, true);
+
+            assert.equal(maximum.requiredAddresses, MAX_IPV6);
+
+            assert.equal(maximum.suggestion.cidr, "::/0");
+
+            const single = manager.suggestAllocation(
+
+              "::/0",
+
+              [],
+
+              "/128"
+
+            );
+
+            assert.equal(single.requiredAddresses, "1");
+
+            assert.equal(single.suggestion.cidr, "::/128");
+
+          });
+
+          /* ========================================
+             14 — FRAGMENTATION
+          ======================================== */
+
+          check("Détection d'un espace libre fragmenté", () => {
+
+            const entries = [
+
+              "192.168.1.0/26",
+
+              "192.168.1.128/26"
+
+            ];
+
+            const space = manager.analyzeSpace(
+
+              "192.168.1.0/24",
+
+              entries
+
+            );
+
+            assert.equal(space.capacity.free, "128");
+
+            assert.deepEqual(
+
+              cidrs(space.freeBlocks),
+
+              [
+
+                "192.168.1.64/26",
+
+                "192.168.1.192/26"
+
+              ]
+
+            );
+
+            const result = manager.suggestAllocation(
+
+              "192.168.1.0/24",
+
+              entries,
+
+              25
+
+            );
+
+            assert.equal(result.available, false);
+
+            assert.equal(
+
+              result.reason,
+
+              "no-compatible-block"
+
+            );
+
+            assert.equal(result.suggestion, null);
+
+            assert.equal(result.requiredAddresses, "128");
+
+            const smaller = manager.suggestAllocation(
+
+              "192.168.1.0/24",
+
+              entries,
+
+              26
+
+            );
+
+            assert.equal(smaller.available, true);
+
+            assert.equal(
+
+              smaller.suggestion.cidr,
+
+              "192.168.1.64/26"
+
+            );
+
+            checkConservation(space);
+
+          });
+
+          /* ========================================
+             15 — AUCUN ESPACE DISPONIBLE
+          ======================================== */
+
+          check("Suggestion refusée dans un espace complet", () => {
+
+            const result = manager.suggestAllocation(
+
+              "192.168.1.0/24",
+
+              ["192.168.1.0/24"],
+
+              32
+
+            );
+
+            assert.equal(result.available, false);
+
+            assert.equal(result.suggestion, null);
+
+            assert.equal(
+
+              result.reason,
+
+              "no-compatible-block"
+
+            );
+
+          });
+
+          /* ========================================
+             16 — PLAN NON VALIDE
+          ======================================== */
+
+          check("Refus de suggestion sur un plan invalide", () => {
+
+            const examples = [
+
+              [
+
+                "192.168.1.0/25",
+
+                "192.168.1.0/26"
+
+              ],
+
+              ["192.168.2.0/24"],
+
+              ["2001:db8::/64"]
+
+            ];
+
+            for (const entries of examples) {
+
+              assert.throws(
+
+                () => manager.suggestAllocation(
+
+                  "192.168.1.0/24",
+
+                  entries,
+
+                  28
+
+                ),
+
+                /Corrigez les conflits/
+
+              );
+
+            }
+
+          });
+
+          /* ========================================
+             17 — PRÉFIXES DE SUGGESTION INVALIDES
+          ======================================== */
+
+          check("Validation des préfixes demandés", () => {
+
+            const invalid = [
+
+              -1,
+              23,
+              33,
+              24.5,
+              NaN,
+              Infinity,
+              "",
+              "abc",
+              "/abc",
+              "/33",
+              "024",
+              "24.5",
+              null,
+              undefined,
+              {},
+              true
+
+            ];
+
+            for (const prefix of invalid) {
+
+              assert.throws(
+
+                () => manager.suggestAllocation(
+
+                  "192.168.1.0/24",
+
+                  [],
+
+                  prefix
+
+                ),
+
+                Error
+
+              );
+
+            }
+
+            assert.throws(
+
+              () => manager.suggestAllocation(
+
+                "2001:db8::/64",
+
+                [],
+
+                129
+
+              ),
+
+              Error
+
+            );
+
+          });
+
+          /* ========================================
+             18 — VALIDATION DES SAISIES
+          ======================================== */
+
+          check("Structures et allocations invalides", () => {
+
+            for (const parent of [
+
+              "",
+              "192.168.1.0/33",
+              "2001:db8::/129",
+              "example.com",
+              null,
+              undefined
+
+            ]) {
+
+              assert.throws(
+
+                () => manager.analyzeSpace(parent, []),
+
+                Error
+
+              );
+
+            }
+
+            for (const entries of [
+
+              null,
+
+              undefined,
+
+              "192.168.1.0/26",
+
+              {},
+
+              ["999.1.1.1/24"],
+
+              [{ label: "x".repeat(129), cidr: "192.168.1.0/26" }],
+
+              Array(129).fill("192.168.1.0/26")
+
+            ]) {
+
+              assert.throws(
+
+                () => manager.analyzeSpace(
+
+                  "192.168.1.0/24",
+
+                  entries
+
+                ),
+
+                Error
+
+              );
+
+            }
+
+          });
+
+          /* ========================================
+             19 — LIMITE DE 128 ALLOCATIONS
+          ======================================== */
+
+          check("128 allocations et fragmentation maximale IPv4 /24", () => {
+
+            const entries = Array.from(
+
+              { length: 128 },
+
+              (_, index) =>
+
+                `192.168.1.${index * 2}/32`
+
+            );
+
+            const result = manager.analyzeSpace(
+
+              "192.168.1.0/24",
+
+              entries
+
+            );
+
+            assert.equal(result.allocationCount, 128);
+            assert.equal(result.validAllocationCount, 128);
+            assert.equal(result.capacity.total, "256");
+            assert.equal(result.capacity.allocated, "128");
+            assert.equal(result.capacity.free, "128");
+            assert.equal(result.allocatedBlockCount, 128);
+            assert.equal(result.freeBlockCount, 128);
+            assert.equal(result.conflictCount, 0);
+
+            assert.equal(
+
+              result.freeBlocks[0].cidr,
+
+              "192.168.1.1/32"
+
+            );
+
+            assert.equal(
+
+              result.freeBlocks[127].cidr,
+
+              "192.168.1.255/32"
+
+            );
+
+            const suggestion = manager.suggestAllocation(
+
+              "192.168.1.0/24",
+
+              entries,
+
+              31
+
+            );
+
+            assert.equal(suggestion.available, false);
+
+            checkConservation(result);
+
+          });
+
+          /* ========================================
+             OUTILS INDÉPENDANTS DE VÉRIFICATION
+          ======================================== */
+
+          const createRandomByte = initialSeed => {
+
+            let seed = initialSeed >>> 0;
+
+            return () => {
+
+              seed = (
+
+                Math.imul(seed, 1664525) +
+
+                1013904223
+
+              ) >>> 0;
+
+              return seed >>> 24;
+
+            };
+
+          };
+
+          const blocksToBitmap = (blocks, base) => {
+
+            const bitmap = Array(256).fill(false);
+
+            let previousLast = -1;
+
+            for (const block of blocks) {
+
+              const first =
+
+                ipv4ToNumber(block.first) - base;
+
+              const last =
+
+                ipv4ToNumber(block.last) - base;
+
+              assert(first >= 0);
+              assert(last < 256);
+              assert(first <= last);
+              assert(first > previousLast);
+
+              const size = last - first + 1;
+
+              assert.equal(
+
+                Number(block.total),
+
+                size
+
+              );
+
+              assert.equal(
+
+                size,
+
+                2 ** (32 - block.prefix)
+
+              );
+
+              assert.equal(
+
+                (base + first) % size,
+
+                0
+
+              );
+
+              assert.equal(
+
+                block.cidr,
+
+                block.first + "/" + block.prefix
+
+              );
+
+              for (
+
+                let address = first;
+
+                address <= last;
+
+                address++
+
+              ) {
+
+                assert.equal(bitmap[address], false);
+
+                bitmap[address] = true;
+
+              }
+
+              previousLast = last;
+
+            }
+
+            return bitmap;
+
+          };
+
+          const referencePercentage = value =>
+
+            (
+
+              Math.floor(
+
+                value * 1000000 / 256
+
+              ) / 10000
+
+            ).toFixed(4);
+
+          /* ========================================
+             20 — 1000 PLANS DÉTERMINISTES
+          ======================================== */
+
+          check("1000 espaces IPv4 — capacités et suggestions", () => {
+
+            const randomByte = createRandomByte(
+
+              0x4153504d
+
+            );
+
+            const parent = "192.0.2.0/24";
+
+            const base = ipv4ToNumber("192.0.2.0");
+
+            for (let index = 0; index < 1000; index++) {
+
+              const entries = [];
+
+              const claims = Array(256).fill(0);
+
+              let declared = 0;
+
+              const count = randomByte() % 13;
+
+              for (
+
+                let entry = 0;
+
+                entry < count;
+
+                entry++
+
+              ) {
+
+                const host = randomByte();
+
+                const prefix = 24 + randomByte() % 9;
+
+                const size = 2 ** (32 - prefix);
+
+                const first = Math.floor(host / size) * size;
+
+                entries.push(
+
+                  `192.0.2.${host}/${prefix}`
+
+                );
+
+                declared += size;
+
+                for (
+
+                  let address = first;
+
+                  address < first + size;
+
+                  address++
+
+                ) {
+
+                  claims[address]++;
+
+                }
+
+              }
+
+              const expectedAllocated =
+
+                claims.map(value => value > 0);
+
+              const expectedFree =
+
+                claims.map(value => value === 0);
+
+              const allocated =
+
+                expectedAllocated.filter(Boolean).length;
+
+              const free = 256 - allocated;
+
+              const isValid =
+
+                !claims.some(value => value > 1);
+
+              const result = manager.analyzeSpace(
+
+                parent,
+
+                entries
+
+              );
+
+              assert.equal(result.capacity.total, "256");
+
+              assert.equal(
+
+                result.capacity.declared,
+
+                String(declared)
+
+              );
+
+              assert.equal(
+
+                result.capacity.allocated,
+
+                String(allocated)
+
+              );
+
+              assert.equal(
+
+                result.capacity.free,
+
+                String(free)
+
+              );
+
+              assert.equal(
+
+                result.capacity.redundantClaims,
+
+                String(declared - allocated)
+
+              );
+
+              assert.equal(result.isValid, isValid);
+
+              assert.equal(result.hasConflicts, !isValid);
+
+              assert.equal(
+
+                result.utilization.allocatedPercent,
+
+                referencePercentage(allocated)
+
+              );
+
+              assert.equal(
+
+                result.utilization.freePercent,
+
+                referencePercentage(free)
+
+              );
+
+              assert.deepEqual(
+
+                blocksToBitmap(
+
+                  result.allocatedBlocks,
+
+                  base
+
+                ),
+
+                expectedAllocated,
+
+                "Adresses allouées — cas " + index
+
+              );
+
+              assert.deepEqual(
+
+                blocksToBitmap(
+
+                  result.freeBlocks,
+
+                  base
+
+                ),
+
+                expectedFree,
+
+                "Adresses libres — cas " + index
+
+              );
+
+              checkConservation(result);
+
+              /* Contrôle indépendant des suggestions */
+
+              const requestedPrefix =
+
+                24 + randomByte() % 9;
+
+              if (!isValid) {
+
+                assert.throws(
+
+                  () => manager.suggestAllocation(
+
+                    parent,
+
+                    entries,
+
+                    requestedPrefix
+
+                  ),
+
+                  /Corrigez les conflits/
+
+                );
+
+                continue;
+
+              }
+
+              const requiredSize =
+
+                2 ** (32 - requestedPrefix);
+
+              let expectedStart = null;
+
+              for (
+
+                let start = 0;
+
+                start + requiredSize <= 256;
+
+                start += requiredSize
+
+              ) {
+
+                const available = expectedFree
+
+                  .slice(start, start + requiredSize)
+
+                  .every(Boolean);
+
+                if (available) {
+
+                  expectedStart = start;
+
+                  break;
+
+                }
+
+              }
+
+              const suggestion = manager.suggestAllocation(
+
+                parent,
+
+                entries,
+
+                requestedPrefix
+
+              );
+
+              assert.equal(
+
+                suggestion.available,
+
+                expectedStart !== null
+
+              );
+
+              assert.equal(
+
+                suggestion.requiredAddresses,
+
+                String(requiredSize)
+
+              );
+
+              if (expectedStart === null) {
+
+                assert.equal(
+
+                  suggestion.suggestion,
+
+                  null
+
+                );
+
+              } else {
+
+                assert.equal(
+
+                  suggestion.suggestion.cidr,
+
+                  `192.0.2.${expectedStart}/${requestedPrefix}`,
+
+                  "Suggestion CIDR — cas " + index
+
+                );
+
+              }
+
+            }
+
+            console.log(
+
+              "1000 espaces IPv4 déterministes contrôlés."
+
+            );
+
+          });
+
+          /* ========================================
+             RAPPORT FINAL
+          ======================================== */
+
+          assert.equal(passed, 20);
+
+          console.log("");
+
+          console.log(
+
+            "========================================"
+
+          );
+
+          console.log(
+
+            "TAKOUBAKOY LAB — Address Space Manager"
+
+          );
+
+          console.log(
+
+            "Version : " + manager.version
+
+          );
+
+          console.log(
+
+            "Scénarios réussis : " + passed + " / 20"
+
+          );
+
+          console.log(
+
+            "Espaces IPv4 déterministes : 1000"
+
+          );
+
+          console.log(
+
+            "Résultat : SUCCESS"
+
+          );
+
+          console.log(
+
+            "========================================"
+
+          );
+
+          NODE
