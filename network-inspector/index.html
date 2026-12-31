@@ -8,7 +8,7 @@
 
   <title>Network Inspector — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Network Inspector : analyse et planification réseau IPv4 et IPv6, conversion numérique, visualisation CIDR, gestion des espaces d'adressage IPAM, détection des conflits, gestion de projets réseau et exportation locale.">
+  <meta name="description" content="Network Inspector v0.8.0 : suite de 18 modules d'analyse réseau IPv4 et IPv6, calcul CIDR, planification VLSM, visualisation, gestion IPAM, détection des conflits, gestion des espaces d'adressage et sauvegarde des projets réseau.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -18,8 +18,8 @@
   <!-- OPEN GRAPH -->
 
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Network Inspector — TAKOUBAKOY LAB">
-  <meta property="og:description" content="Suite locale d'analyse, de calcul, de visualisation, de planification et de gestion des espaces d'adressage IPv4 et IPv6.">
+  <meta property="og:title" content="Network Inspector v0.8.0 — TAKOUBAKOY LAB">
+  <meta property="og:description" content="Suite locale d'ingénierie réseau, de visualisation, de planification et de gestion des espaces d'adressage IPv4 et IPv6 avec Advanced IPAM.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/network-inspector/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:locale" content="fr_FR">
@@ -32,7 +32,7 @@
 
     /* ========================================
        TAKOUBAKOY LAB
-       NETWORK INSPECTOR
+       NETWORK INSPECTOR 0.8.0
 
        Network Planner
        Network Visualizer
@@ -777,6 +777,7 @@
   </style>
 
   <!-- ========================================
+       NETWORK INSPECTOR 0.8.0
        MOTEURS ET CONTRÔLEURS JAVASCRIPT
   ======================================== -->
 
@@ -786,7 +787,7 @@
 
   <script src="../assets/js/modules/network-visualizer.js?v=1.0.0" defer></script>
 
-  <script src="../assets/js/modules/network-inspector.js?v=0.7.0" defer></script>
+  <script src="../assets/js/modules/network-inspector.js?v=0.8.0" defer></script>
 
   <script src="../assets/js/modules/network-visualizer-ui.js?v=1.0.0" defer></script>
 
@@ -909,6 +910,7 @@
 
         Version du module :
         <span id="ni-version">En attente</span>
+        — 18 modules fonctionnels
 
       </p>
 
@@ -947,9 +949,7 @@
               class="inspector-form"
               autocomplete="off">
 
-          <label for="ni-url-input">
-            Adresse URL
-          </label>
+          <label for="ni-url-input">Adresse URL</label>
 
           <input
             type="text"
@@ -970,26 +970,19 @@
           </p>
 
           <div class="inspector-actions">
-
             <button type="submit" class="primary-link">
               Analyser l'URL
               <span aria-hidden="true">→</span>
             </button>
-
           </div>
 
         </form>
 
-        <p id="ni-url-status"
-           class="inspector-status"
-           role="status">
-
+        <p id="ni-url-status" class="inspector-status" role="status">
           En attente d'une adresse URL.
-
         </p>
 
-        <div id="ni-url-results"
-             class="inspector-results" hidden>
+        <div id="ni-url-results" class="inspector-results" hidden>
 
           <h3>Résultats de l'analyse</h3>
 
@@ -1094,26 +1087,19 @@
           </p>
 
           <div class="inspector-actions">
-
             <button type="submit" class="primary-link">
               Analyser l'adresse IP
               <span aria-hidden="true">→</span>
             </button>
-
           </div>
 
         </form>
 
-        <p id="ni-ip-status"
-           class="inspector-status"
-           role="status">
-
+        <p id="ni-ip-status" class="inspector-status" role="status">
           En attente d'une adresse IP.
-
         </p>
 
-        <div id="ni-ip-results"
-             class="inspector-results" hidden>
+        <div id="ni-ip-results" class="inspector-results" hidden>
 
           <h3>Résultats de l'analyse</h3>
 
@@ -1187,26 +1173,19 @@
           </p>
 
           <div class="inspector-actions">
-
             <button type="submit" class="primary-link">
               Calculer le sous-réseau IPv4
               <span aria-hidden="true">→</span>
             </button>
-
           </div>
 
         </form>
 
-        <p id="ni-subnet-status"
-           class="inspector-status"
-           role="status">
-
+        <p id="ni-subnet-status" class="inspector-status" role="status">
           En attente d'une adresse IPv4 avec préfixe CIDR.
-
         </p>
 
-        <div id="ni-subnet-results"
-             class="inspector-results" hidden>
+        <div id="ni-subnet-results" class="inspector-results" hidden>
 
           <h3>Résultats du calcul IPv4</h3>
 
@@ -1363,34 +1342,26 @@
             aria-describedby="ni-ipv6-subnet-help"
             required>
 
-          <p id="ni-ipv6-subnet-help"
-             class="inspector-help">
+          <p id="ni-ipv6-subnet-help" class="inspector-help">
             Saisissez une adresse IPv6 sans crochets
             ni identifiant de zone, suivie d'un préfixe
             compris entre /0 et /128.
           </p>
 
           <div class="inspector-actions">
-
             <button type="submit" class="primary-link">
               Calculer le sous-réseau IPv6
               <span aria-hidden="true">→</span>
             </button>
-
           </div>
 
         </form>
 
-        <p id="ni-ipv6-subnet-status"
-           class="inspector-status"
-           role="status">
-
+        <p id="ni-ipv6-subnet-status" class="inspector-status" role="status">
           En attente d'une adresse IPv6 avec préfixe CIDR.
-
         </p>
 
-        <div id="ni-ipv6-subnet-results"
-             class="inspector-results" hidden>
+        <div id="ni-ipv6-subnet-results" class="inspector-results" hidden>
 
           <h3>Résultats du calcul IPv6</h3>
 
@@ -1590,30 +1561,13 @@
             <summary>Exemples de formats acceptés</summary>
 
             <ul>
-
               <li>IPv4 : <code>192.168.1.1</code></li>
-
               <li>IPv6 : <code>2001:db8::1</code></li>
-
               <li>Décimal : <code>3232235777</code></li>
-
-              <li>
-                Binaire :
-                <code>11000000101010000000000100000001</code>
-              </li>
-
-              <li>
-                Binaire groupé :
-                <code>11000000.10101000.00000001.00000001</code>
-              </li>
-
+              <li>Binaire : <code>11000000101010000000000100000001</code></li>
+              <li>Binaire groupé : <code>11000000.10101000.00000001.00000001</code></li>
               <li>Hexadécimal : <code>0xc0a80101</code></li>
-
-              <li>
-                Hexadécimal IPv6 :
-                <code>0x20010db8000000000000000000000001</code>
-              </li>
-
+              <li>Hexadécimal IPv6 : <code>0x20010db8000000000000000000000001</code></li>
             </ul>
 
             <p class="inspector-help">
@@ -1625,26 +1579,19 @@
           </details>
 
           <div class="inspector-actions">
-
             <button type="submit" class="primary-link">
               Convertir la valeur
               <span aria-hidden="true">→</span>
             </button>
-
           </div>
 
         </form>
 
-        <p id="ni-converter-status"
-           class="inspector-status"
-           role="status">
-
+        <p id="ni-converter-status" class="inspector-status" role="status">
           En attente d'une valeur à convertir.
-
         </p>
 
-        <div id="ni-converter-results"
-             class="inspector-results" hidden>
+        <div id="ni-converter-results" class="inspector-results" hidden>
 
           <h3>Résultats de la conversion</h3>
 
@@ -1819,26 +1766,19 @@ Résultat : adresse incluse</pre>
           </details>
 
           <div class="inspector-actions">
-
             <button type="submit" class="primary-link">
               Vérifier l'appartenance
               <span aria-hidden="true">→</span>
             </button>
-
           </div>
 
         </form>
 
-        <p id="ni-membership-status"
-           class="inspector-status"
-           role="status">
-
+        <p id="ni-membership-status" class="inspector-status" role="status">
           En attente d'une adresse IP et d'un bloc CIDR.
-
         </p>
 
-        <div id="ni-membership-results"
-             class="inspector-results" hidden>
+        <div id="ni-membership-results" class="inspector-results" hidden>
 
           <h3>Résultats de l'appartenance</h3>
 
@@ -1951,9 +1891,7 @@ Résultat : adresse incluse</pre>
 
             <div class="analyzer-input-field">
 
-              <label for="ni-comparison-a-input">
-                Bloc CIDR A
-              </label>
+              <label for="ni-comparison-a-input">Bloc CIDR A</label>
 
               <input
                 type="text"
@@ -1970,9 +1908,7 @@ Résultat : adresse incluse</pre>
 
             <div class="analyzer-input-field">
 
-              <label for="ni-comparison-b-input">
-                Bloc CIDR B
-              </label>
+              <label for="ni-comparison-b-input">Bloc CIDR B</label>
 
               <input
                 type="text"
@@ -2022,26 +1958,19 @@ Résultat : A contient B</pre>
           </details>
 
           <div class="inspector-actions">
-
             <button type="submit" class="primary-link">
               Comparer les blocs CIDR
               <span aria-hidden="true">→</span>
             </button>
-
           </div>
 
         </form>
 
-        <p id="ni-comparison-status"
-           class="inspector-status"
-           role="status">
-
+        <p id="ni-comparison-status" class="inspector-status" role="status">
           En attente de deux blocs CIDR à comparer.
-
         </p>
 
-        <div id="ni-comparison-results"
-             class="inspector-results" hidden>
+        <div id="ni-comparison-results" class="inspector-results" hidden>
 
           <h3>Résultats de la comparaison</h3>
 
@@ -2161,9 +2090,7 @@ Résultat : A contient B</pre>
               class="inspector-form"
               autocomplete="off">
 
-          <label for="ni-divider-cidr-input">
-            Bloc CIDR parent
-          </label>
+          <label for="ni-divider-cidr-input">Bloc CIDR parent</label>
 
           <input
             type="text"
@@ -2205,7 +2132,6 @@ Résultat : A contient B</pre>
               </label>
 
               <select id="ni-divider-limit-input" required>
-
                 <option value="1">1</option>
                 <option value="2">2</option>
                 <option value="4">4</option>
@@ -2214,7 +2140,6 @@ Résultat : A contient B</pre>
                 <option value="32">32</option>
                 <option value="64" selected>64</option>
                 <option value="128">128</option>
-
               </select>
 
             </div>
@@ -2278,26 +2203,19 @@ Sous-réseaux obtenus : 65536</pre>
           </details>
 
           <div class="inspector-actions">
-
             <button type="submit" class="primary-link">
               Subdiviser le bloc CIDR
               <span aria-hidden="true">→</span>
             </button>
-
           </div>
 
         </form>
 
-        <p id="ni-divider-status"
-           class="inspector-status"
-           role="status">
-
+        <p id="ni-divider-status" class="inspector-status" role="status">
           En attente d'un bloc CIDR à subdiviser.
-
         </p>
 
-        <div id="ni-divider-results"
-             class="inspector-results" hidden>
+        <div id="ni-divider-results" class="inspector-results" hidden>
 
           <h3>Résultats de la subdivision</h3>
 
@@ -2514,26 +2432,19 @@ Adresses restantes : 16</pre>
           </details>
 
           <div class="inspector-actions">
-
             <button type="submit" class="primary-link">
               Générer le plan VLSM
               <span aria-hidden="true">→</span>
             </button>
-
           </div>
 
         </form>
 
-        <p id="ni-vlsm-status"
-           class="inspector-status"
-           role="status">
-
+        <p id="ni-vlsm-status" class="inspector-status" role="status">
           En attente d'un bloc IPv4 et des besoins en sous-réseaux.
-
         </p>
 
-        <div id="ni-vlsm-results"
-             class="inspector-results" hidden>
+        <div id="ni-vlsm-results" class="inspector-results" hidden>
 
           <h3>Résultats de la planification VLSM</h3>
 
@@ -2578,8 +2489,7 @@ Adresses restantes : 16</pre>
             <ul id="ni-vlsm-list"
                 class="inspector-plan-list"></ul>
 
-            <!-- Le bouton de visualisation VLSM
-                 est généré automatiquement. -->
+            <!-- Bouton de visualisation généré automatiquement. -->
 
           </div>
 
@@ -2687,26 +2597,19 @@ Résultat :
           </details>
 
           <div class="inspector-actions">
-
             <button type="submit" class="primary-link">
               Agréger les blocs CIDR
               <span aria-hidden="true">→</span>
             </button>
-
           </div>
 
         </form>
 
-        <p id="ni-aggregator-status"
-           class="inspector-status"
-           role="status">
-
+        <p id="ni-aggregator-status" class="inspector-status" role="status">
           En attente de blocs CIDR à agréger.
-
         </p>
 
-        <div id="ni-aggregator-results"
-             class="inspector-results" hidden>
+        <div id="ni-aggregator-results" class="inspector-results" hidden>
 
           <h3>Résultats de l'agrégation</h3>
 
@@ -2864,12 +2767,8 @@ Résultat :
 
         </form>
 
-        <p id="ni-codec-status"
-           class="inspector-status"
-           role="status">
-
+        <p id="ni-codec-status" class="inspector-status" role="status">
           En attente d'une chaîne à traiter.
-
         </p>
 
       </div>
@@ -3300,7 +3199,7 @@ Résultat :
 
         <p>
           Les visualisations graphiques, l'arbre CIDR
-          et les résultats des nouveaux modules Advanced IPAM
+          et les résultats des modules Advanced IPAM
           ne sont pas directement inclus
           dans les rapports combinés.
         </p>
