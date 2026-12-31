@@ -281,11 +281,29 @@ jobs:
 
                 console.log("TEST — " + name);
 
-                await fn();
+                try {
 
-                passed++;
+                  await fn();
 
-                console.log("OK — " + name);
+                  passed++;
+
+                  console.log("OK — " + name);
+
+                } catch (error) {
+
+                  console.error("ECHEC — " + name);
+
+                  console.error(
+
+                    "Scénarios réussis avant l'échec : " +
+
+                    passed
+
+                  );
+
+                  throw error;
+
+                }
 
               };
 
@@ -1338,13 +1356,87 @@ jobs:
 
               /* ========================================
                  18 — IMPORTATION INVALIDE
+
+                 Le message réel du moteur est utilisé
+                 pour vérifier le rejet dans l'interface.
+
+                 Le projet précédent doit rester intact
+                 et exportable.
               ======================================== */
 
-              await check("Rejet d'un fichier JSON invalide et conservation du projet", async () => {
+              await check("Rejet d'un fichier JSON incompatible et conservation du projet", async () => {
+
+                assert(projectFile);
+
+                const originalProject = JSON.parse(
+
+                  projectFile.toString("utf8")
+
+                );
+
+                const invalidProject = {
+
+                  ...originalProject,
+
+                  schemaVersion: "999.0.0"
+
+                };
+
+                const invalidContent = JSON.stringify(
+
+                  invalidProject
+
+                );
+
+                const expectedError = await page.evaluate(content => {
+
+                  try {
+
+                    window.TAKOUBAKOY_NETWORK_PROJECT_MANAGER
+
+                      .importProject(content);
+
+                    return null;
+
+                  } catch (error) {
+
+                    return String(
+
+                      error?.message || error
+
+                    );
+
+                  }
+
+                }, invalidContent);
+
+                assert(
+
+                  typeof expectedError === "string" &&
+
+                    expectedError.trim().length > 0,
+
+                  "Le moteur doit refuser le schéma incompatible."
+
+                );
+
+                console.log(
+
+                  "Message de rejet du moteur : " +
+
+                  expectedError
+
+                );
 
                 const currentName = await field(
 
                   "project-name-input"
+
+                ).inputValue();
+
+                const currentDescription = await field(
+
+                  "project-description-input"
 
                 ).inputValue();
 
@@ -1368,7 +1460,7 @@ jobs:
 
                   buffer: Buffer.from(
 
-                    '{"schemaVersion":"999.0.0","name":"Invalid"}',
+                    invalidContent,
 
                     "utf8"
 
@@ -1384,31 +1476,151 @@ jobs:
 
                 await field("project-import").click();
 
-                await page.waitForFunction(previous => {
+                try {
 
-                  const element = document.getElementById(
+                  await page.waitForFunction(
 
-                    "ni-network-project-manager-status"
+                    ({ previous, expected }) => {
+
+                      const element = document.getElementById(
+
+                        "ni-network-project-manager-status"
+
+                      );
+
+                      if (!element) {
+
+                        return false;
+
+                      }
+
+                      const normalizeText = value =>
+
+                        String(value)
+
+                          .normalize("NFC")
+
+                          .replace(/\s+/g, " ")
+
+                          .trim()
+
+                          .toLowerCase();
+
+                      const text = normalizeText(
+
+                        element.innerText
+
+                      );
+
+                      const before = normalizeText(
+
+                        previous
+
+                      );
+
+                      const errorMessage = normalizeText(
+
+                        expected
+
+                      );
+
+                      if (!text || text === before) {
+
+                        return false;
+
+                      }
+
+                      if (
+
+                        errorMessage &&
+
+                        text.includes(errorMessage)
+
+                      ) {
+
+                        return true;
+
+                      }
+
+                      return /import(?:ation)? impossible|impossible d.importer|import(?:ation)? refus|échec (?:de |d.)?l.import|erreur d.import|schéma non support|schéma non pris en charge|version incompatible|version non support|version non prise en charge/i
+
+                        .test(text);
+
+                    },
+
+                    {
+
+                      previous: previousStatus,
+
+                      expected: expectedError
+
+                    }
 
                   );
 
-                  if (!element) return false;
+                } catch (error) {
 
-                  const text = element.innerText.trim();
+                  console.error(
 
-                  return text !== previous.trim() &&
+                    "Statut avant importation :",
 
-                    /erreur|invalide|incompatible|non pris|refus|manquant|incorrect|non reconnu|non accept/i
+                    previousStatus
 
-                      .test(text);
+                  );
 
-                }, previousStatus);
+                  console.error(
+
+                    "Message attendu du moteur :",
+
+                    expectedError
+
+                  );
+
+                  console.error(
+
+                    "Statut effectivement affiché :",
+
+                    await status(
+
+                      "network-project-manager"
+
+                    ).innerText()
+
+                  );
+
+                  console.error(
+
+                    "Erreurs JavaScript :",
+
+                    errors
+
+                  );
+
+                  throw error;
+
+                }
+
+                console.log(
+
+                  "Message affiché par l'interface : " +
+
+                  await status("network-project-manager").innerText()
+
+                );
 
                 assert.equal(
 
                   await field("project-name-input").inputValue(),
 
                   currentName
+
+                );
+
+                assert.equal(
+
+                  await field("project-description-input").inputValue(),
+
+                  currentDescription
 
                 );
 
@@ -1428,13 +1640,71 @@ jobs:
 
                 );
 
+                await visible("network-project-manager");
+
                 assert(
 
                   await field("project-export").isEnabled()
 
                 );
 
-                await visible("network-project-manager");
+                await containsValue(
+
+                  "network-project-manager",
+
+                  "240"
+
+                );
+
+                await containsValue(
+
+                  "network-project-manager",
+
+                  "16"
+
+                );
+
+                /* Vérification de l'intégrité du projet */
+
+                const pending = page.waitForEvent("download");
+
+                await field("project-export").click();
+
+                const download = await pending;
+
+                assert.equal(
+
+                  download.suggestedFilename(),
+
+                  "takoubakoy-network-project.json"
+
+                );
+
+                const preservedPath = await download.path();
+
+                assert(preservedPath);
+
+                const preservedProject = JSON.parse(
+
+                  await fs.readFile(preservedPath, "utf8")
+
+                );
+
+                assert.deepEqual(
+
+                  preservedProject,
+
+                  originalProject,
+
+                  "L'importation invalide ne doit pas modifier le projet valide."
+
+                );
+
+                console.log(
+
+                  "Intégrité du projet précédent : confirmée"
+
+                );
 
               });
 
