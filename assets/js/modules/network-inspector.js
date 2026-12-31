@@ -1,7 +1,7 @@
 /* ========================================
    TAKOUBAKOY LAB — Network Inspector
 
-   Version : 0.7.0
+   Version : 0.8.0
 
    URL & IP Inspector
    IPv4 & IPv6 Subnet Calculators
@@ -13,7 +13,7 @@
    CIDR Aggregator
    URL Encoder / Decoder
 
-   External modules:
+   External engines:
    subnet-analyzer.js
    network-planner.js
 
@@ -22,6 +22,19 @@
    network-visualizer-ui.js
    network-exporter.js
    network-exporter-ui.js
+
+   Advanced IPAM:
+   network-ipam.js
+   network-address-space.js
+   network-project-manager.js
+   network-ipam-ui.js
+
+   IP Range Analyzer
+   Range to CIDR
+   CIDR Exclusion
+   Network Conflict Analyzer
+   Address Space Manager
+   Network Project Manager
 
    Digital Independence
 ======================================== */
@@ -36,11 +49,21 @@
 
     if (!root) return;
 
-    const VERSION = "0.7.0";
+    const VERSION = "0.8.0";
 
     const MAX_INPUT_LENGTH = 4096;
     const MAX_PLANNER_INPUT_LENGTH = 32768;
     const MAX_DISPLAYED_PARAMETERS = 50;
+
+    /*
+      Les dix catégories historiques sont conservées.
+
+      Les modules Network Visualizer et Advanced IPAM
+      disposent de leurs propres états applicatifs.
+
+      Network Project Manager gère indépendamment
+      l'importation et l'exportation des projets JSON.
+    */
 
     const state = {
       url: null,
@@ -2218,7 +2241,6 @@
 
     /* ========================================
        SUBNET DIVIDER
-       Introduit en version 0.6.0
     ======================================== */
 
     const runSubnetDivider = () => {
@@ -2375,7 +2397,6 @@
 
     /* ========================================
        VLSM PLANNER
-       Introduit en version 0.6.0
     ======================================== */
 
     const runVLSMPlanner = () => {
@@ -2437,7 +2458,6 @@
 
     /* ========================================
        CIDR AGGREGATOR
-       Introduit en version 0.6.0
     ======================================== */
 
     const runCIDRAggregator = () => {
@@ -2693,8 +2713,14 @@
     /* ========================================
        EXPORTATION DU RAPPORT TECHNIQUE TXT
 
-       Les formats JSON et CSV sont gérés
-       indépendamment par Network Exporter.
+       Network Exporter gère indépendamment
+       les formats JSON et CSV.
+
+       Les modules Advanced IPAM ne sont pas
+       encore intégrés au rapport combiné.
+
+       Network Project Manager utilise
+       son propre fichier JSON de projet.
     ======================================== */
 
     const exportReport = () => {
@@ -3037,6 +3063,34 @@
 
         "Les chemins, noms et valeurs des paramètres, contenus des fragments et résultats d'encodage ne sont pas inclus dans le rapport.",
 
+        "",
+
+        "PORTÉE DU RAPPORT NETWORK INSPECTOR 0.8.0",
+
+        "",
+
+        "Ce rapport contient les dix catégories historiques de résultats Network Inspector.",
+
+        "Les visualisations graphiques et l'arbre CIDR de Network Visualizer ne sont pas directement inclus.",
+
+        "Les résultats d'IP Range Analyzer, Range to CIDR, CIDR Exclusion, Network Conflict Analyzer et Address Space Manager ne sont pas encore intégrés au rapport combiné.",
+
+        "Network Project Manager dispose d'un mécanisme indépendant de sauvegarde et de réimportation des projets réseau au format JSON.",
+
+        "Les fichiers JSON de projets réseau sont distincts des rapports techniques JSON générés par Network Exporter.",
+
+        "Les conflits d'adressage détectés par Advanced IPAM représentent des relations mathématiques entre les blocs déclarés, et non des conflits détectés sur un réseau réel.",
+
+        "Les espaces libres et suggestions d'allocation sont déterminés uniquement à partir des informations saisies.",
+
+        "Les suggestions d'allocation ne réservent aucune adresse et ne configurent aucun équipement réseau.",
+
+        "Les projets réseau ne sont pas enregistrés automatiquement dans un stockage persistant. Exportez-les avant de fermer ou de réinitialiser la page.",
+
+        "Les fichiers de projets ne sont pas chiffrés automatiquement.",
+
+        "",
+
         "Le rapport peut contenir des noms d'hôtes, des adresses IP, des noms de sous-réseaux, des représentations numériques et des plans d'adressage sensibles.",
 
         "Vérifiez son contenu avant de le partager.",
@@ -3090,6 +3144,13 @@
 
     /* ========================================
        RÉINITIALISATION GÉNÉRALE
+
+       Les contrôleurs indépendants prennent
+       en charge leurs propres interfaces
+       avec le bouton ni-reset partagé.
+
+       Le contrôleur principal ne modifie pas
+       directement leurs états internes.
     ======================================== */
 
     const resetInspector = () => {
@@ -3514,11 +3575,22 @@
     );
 
     /* ========================================
-       INITIALISATION NETWORK INSPECTOR 0.7.0
+       INITIALISATION NETWORK INSPECTOR 0.8.0
 
-       Les modules indépendants Network
-       Visualizer et Network Exporter sont
-       initialisés par leurs propres contrôleurs.
+       Network Visualizer, Network Exporter
+       et Advanced IPAM sont initialisés
+       par leurs propres contrôleurs.
+
+       Advanced IPAM introduit :
+
+       - IP Range Analyzer
+       - Range to CIDR
+       - CIDR Exclusion
+       - Network Conflict Analyzer
+       - Address Space Manager
+       - Network Project Manager
+
+       Digital Independence
     ======================================== */
 
     setValue(
