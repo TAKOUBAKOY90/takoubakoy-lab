@@ -8,7 +8,7 @@
 
   <title>Network Inspector — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Network Inspector v0.7.0 : analyse URL et IP, calcul des sous-réseaux IPv4 et IPv6, conversion, comparaison CIDR, subdivision, planification VLSM, agrégation, visualisation réseau et exportation TXT, JSON et CSV.">
+  <meta name="description" content="Network Inspector : analyse et planification réseau IPv4 et IPv6, conversion numérique, visualisation CIDR, gestion des espaces d'adressage IPAM, détection des conflits, gestion de projets réseau et exportation locale.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Network Inspector — TAKOUBAKOY LAB">
-  <meta property="og:description" content="Suite locale d'analyse, de calcul, de planification et de visualisation réseau IPv4 et IPv6.">
+  <meta property="og:description" content="Suite locale d'analyse, de calcul, de visualisation, de planification et de gestion des espaces d'adressage IPv4 et IPv6.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/network-inspector/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:locale" content="fr_FR">
@@ -32,11 +32,14 @@
 
     /* ========================================
        TAKOUBAKOY LAB
-       NETWORK INSPECTOR 0.7.0
+       NETWORK INSPECTOR
 
        Network Planner
        Network Visualizer
        Network Exporter
+       Advanced IPAM
+       Address Space Manager
+       Network Project Manager
 
        Digital Independence
     ======================================== */
@@ -562,6 +565,61 @@
       justify-content: center;
     }
 
+    /* ADVANCED IPAM */
+
+    .ipam-section {
+      min-width: 0;
+    }
+
+    .ipam-section .inspector-panel,
+    .ipam-section .inspector-results,
+    .ipam-section .subnet-group {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .ipam-section .inspector-result dd,
+    .ipam-section .inspector-plan-details dd {
+      font-variant-numeric: tabular-nums;
+      user-select: text;
+      overflow-wrap: anywhere;
+    }
+
+    .ipam-section .inspector-actions button {
+      max-width: 100%;
+      white-space: normal;
+    }
+
+    .ipam-section .planner-pagination {
+      align-items: center;
+    }
+
+    .ipam-section input[type="file"] {
+      min-width: 0;
+      max-width: 100%;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .ipam-section input[type="file"]::file-selector-button {
+      margin-right: 12px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--bg-card);
+      color: var(--text-main);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .ipam-section input[type="file"]::file-selector-button:hover {
+      border-color: var(--accent-blue);
+    }
+
+    #network-project-manager textarea {
+      overflow-wrap: anywhere;
+    }
+
     /* NETWORK EXPORTER */
 
     .inspector-export-formats {
@@ -671,7 +729,8 @@
       }
 
       .inspector-actions,
-      .planner-pagination {
+      .planner-pagination,
+      .ipam-section .planner-pagination {
         align-items: stretch;
         flex-direction: column;
       }
@@ -719,7 +778,6 @@
 
   <!-- ========================================
        MOTEURS ET CONTRÔLEURS JAVASCRIPT
-       NETWORK INSPECTOR 0.7.0
   ======================================== -->
 
   <script src="../assets/js/modules/subnet-analyzer.js?v=1.0.0" defer></script>
@@ -735,6 +793,18 @@
   <script src="../assets/js/modules/network-exporter.js?v=1.0.0" defer></script>
 
   <script src="../assets/js/modules/network-exporter-ui.js?v=1.0.0" defer></script>
+
+  <!-- ADVANCED IPAM -->
+
+  <script src="../assets/js/modules/network-ipam.js?v=1.0.0" defer></script>
+
+  <script src="../assets/js/modules/network-address-space.js?v=1.0.0" defer></script>
+
+  <script src="../assets/js/modules/network-project-manager.js?v=1.0.0" defer></script>
+
+  <script src="../assets/js/modules/network-ipam-ui.js?v=1.0.0" defer></script>
+
+  <!-- NAVIGATION GÉNÉRALE -->
 
   <script src="../assets/js/main.js" defer></script>
 
@@ -792,7 +862,7 @@
     <section class="inspector-hero">
 
       <p class="eyebrow">
-        ANALYSE &amp; PLANIFICATION RÉSEAU
+        INGÉNIERIE RÉSEAU &amp; GESTION D'ADRESSAGE
       </p>
 
       <h1>Network <span>Inspector</span></h1>
@@ -801,9 +871,11 @@
 
         Analysez les adresses web et IP,
         calculez les sous-réseaux IPv4 et IPv6,
-        convertissez et comparez les blocs CIDR,
         concevez et visualisez vos plans d'adressage,
-        puis exportez vos résultats directement
+        détectez les conflits,
+        identifiez les espaces disponibles,
+        gérez vos projets réseau
+        et exportez vos résultats directement
         depuis votre navigateur.
 
       </p>
@@ -823,7 +895,10 @@
         <a href="#vlsm-planner">Planification VLSM</a>
         <a href="#cidr-aggregator">Agrégation CIDR</a>
 
-        <!-- Le lien Network Visualizer est généré automatiquement. -->
+        <!--
+          Les liens Network Visualizer et Advanced IPAM
+          sont générés automatiquement par leurs contrôleurs.
+        -->
 
         <a href="#url-codec">Encodage</a>
         <a href="#inspector-report">Rapport</a>
@@ -2687,9 +2762,34 @@ Résultat :
 
          Interface générée automatiquement
          par network-visualizer-ui.js.
+    ======================================== -->
 
-         Le module est inséré avant
-         URL Encoder / Decoder.
+    <!-- ========================================
+         ADVANCED IPAM 1.0.0
+
+         Interfaces générées automatiquement
+         par network-ipam-ui.js.
+
+         Moteurs :
+
+         network-ipam.js
+         network-address-space.js
+         network-project-manager.js
+
+         Modules :
+
+         IP Range Analyzer
+         Range to CIDR
+         CIDR Exclusion
+         Network Conflict Analyzer
+         Address Space Manager
+         Network Project Manager
+
+         Les sections et leurs liens de navigation
+         sont insérés avant URL Encoder / Decoder.
+
+         Ne pas créer de sections statiques
+         portant les mêmes identifiants.
     ======================================== -->
 
     <!-- ========================================
@@ -2839,11 +2939,24 @@ Résultat :
 
           </div>
 
+          <div class="inspector-export-format">
+
+            <strong>JSON — Projet réseau</strong>
+
+            <p>
+              Format indépendant permettant de sauvegarder
+              et de réimporter un projet d'adressage
+              depuis Network Project Manager.
+            </p>
+
+          </div>
+
         </div>
 
         <p>
           Les rapports JSON et CSV contiennent uniquement
-          les catégories de résultats actuellement valides.
+          les catégories de résultats exportables
+          actuellement valides.
           La subdivision CIDR exporte la page calculée,
           tandis que les plans VLSM et les agrégations
           exportent leurs résultats affichés.
@@ -2855,10 +2968,18 @@ Résultat :
           ne sont pas inclus dans les fichiers.
         </p>
 
+        <p class="subnet-note">
+          Les résultats des modules Advanced IPAM
+          ne sont pas encore intégrés aux rapports combinés
+          TXT, JSON et CSV.
+          Les projets réseau disposent de leur propre
+          mécanisme d'importation et d'exportation JSON.
+        </p>
+
         <p class="inspector-help">
           Effectuez au moins une analyse
           ou un calcul exportable pour activer
-          les téléchargements.
+          les téléchargements du rapport combiné.
         </p>
 
         <div class="inspector-actions">
@@ -2894,6 +3015,7 @@ Résultat :
           des représentations numériques et des plans
           d'adressage sensibles.
           Vérifiez leur contenu avant de les partager.
+          Sauvegardez vos projets avant la réinitialisation.
         </p>
 
       </div>
@@ -3018,11 +3140,140 @@ Résultat :
           avec une précision entière.
         </p>
 
+        <h3>Advanced IPAM</h3>
+
+        <p>
+          IPAM signifie IP Address Management.
+          Les outils intégrés permettent d'étudier
+          et d'organiser les espaces d'adressage
+          IPv4 et IPv6 déclarés par l'utilisateur.
+        </p>
+
+        <p>
+          IP Range Analyzer calcule la capacité exacte
+          d'une plage inclusive d'adresses,
+          son bloc CIDR englobant
+          et les éventuelles adresses supplémentaires.
+        </p>
+
+        <p>
+          Range to CIDR convertit une plage d'adresses
+          en blocs CIDR couvrant exactement
+          l'ensemble de la plage.
+        </p>
+
+        <p>
+          CIDR Exclusion retire des blocs déclarés
+          d'un espace d'adressage parent
+          et détermine les blocs restants.
+          Les exclusions ne doivent pas introduire
+          d'adresses extérieures au bloc parent.
+        </p>
+
+        <p>
+          Network Conflict Analyzer identifie
+          les blocs identiques, les inclusions
+          et les allocations incompatibles
+          avec le réseau parent déclaré.
+        </p>
+
+        <p>
+          Les conflits détectés sont des conflits
+          mathématiques entre les blocs saisis.
+          Ils ne constituent pas une détection active
+          de conflits entre équipements réels.
+        </p>
+
+        <h3>Address Space Manager</h3>
+
+        <p>
+          Address Space Manager calcule
+          la capacité totale d'un bloc parent,
+          l'union exacte des allocations compatibles,
+          les adresses libres et le taux d'occupation.
+        </p>
+
+        <p>
+          Les allocations redondantes ne sont pas
+          comptées plusieurs fois dans la capacité
+          allouée distincte.
+          Les allocations incompatibles avec le bloc parent
+          sont signalées séparément.
+        </p>
+
+        <p>
+          Les pourcentages sont calculés
+          avec une précision de quatre décimales
+          et une troncature des décimales supplémentaires.
+          Les capacités restent des entiers exacts.
+        </p>
+
+        <p>
+          Le gestionnaire peut proposer
+          un bloc CIDR libre correctement aligné
+          correspondant au préfixe demandé.
+          La suggestion ne réserve aucune adresse
+          et ne modifie aucun équipement réseau.
+        </p>
+
+        <p>
+          Une suggestion d'allocation nécessite
+          un plan valide, sans conflit
+          ni allocation incompatible.
+        </p>
+
+        <h3>Network Project Manager</h3>
+
+        <p>
+          Network Project Manager permet
+          de créer, d'analyser, de modifier
+          et de sauvegarder des projets d'adressage.
+        </p>
+
+        <p>
+          Un projet contient notamment un nom,
+          une description, un bloc CIDR parent,
+          une liste d'allocations
+          et des informations de création et de modification.
+        </p>
+
+        <p>
+          Les projets utilisent le schéma JSON 1.0.0.
+          Les fichiers importés sont contrôlés
+          avant leur utilisation.
+          Les résultats d'analyse sont recalculés
+          à partir des données du projet.
+        </p>
+
+        <p>
+          Un projet peut être conservé comme brouillon
+          même lorsque son plan contient
+          des conflits ou des allocations incompatibles.
+          La possibilité de sauvegarder un projet
+          ne garantit pas la validité de son adressage.
+        </p>
+
+        <p>
+          Les projets ne sont pas enregistrés
+          automatiquement dans un stockage persistant.
+          Pour conserver un projet après fermeture
+          ou réinitialisation de la page,
+          exportez-le au format JSON.
+        </p>
+
+        <p>
+          Les fichiers de projets peuvent contenir
+          des informations sensibles sur l'organisation
+          d'une infrastructure.
+          Ils ne sont pas chiffrés automatiquement.
+          Conservez-les dans un emplacement approprié.
+        </p>
+
         <h3>Network Exporter</h3>
 
         <p>
           Les fichiers TXT, JSON et CSV sont générés
-          localement depuis les résultats valides.
+          localement depuis les résultats exportables valides.
           Aucun serveur de traitement supplémentaire
           n'est nécessaire.
         </p>
@@ -3048,14 +3299,25 @@ Résultat :
         </p>
 
         <p>
-          Les visualisations graphiques et l'arbre CIDR
-          ne sont pas directement inclus dans les rapports.
+          Les visualisations graphiques, l'arbre CIDR
+          et les résultats des nouveaux modules Advanced IPAM
+          ne sont pas directement inclus
+          dans les rapports combinés.
+        </p>
+
+        <p>
+          Les fichiers JSON de projets réseau
+          sont distincts des rapports JSON techniques.
+          Ils sont destinés à la sauvegarde et à la reprise
+          du travail dans Network Project Manager.
         </p>
 
         <p>
           Le module ne conserve pas d'historique persistant.
           Les données saisies peuvent être effacées
           par la commande de réinitialisation générale.
+          Les fichiers déjà téléchargés restent
+          sous le contrôle de l'utilisateur.
         </p>
 
         <a
