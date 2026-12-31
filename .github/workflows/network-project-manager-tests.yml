@@ -1,0 +1,1816 @@
+name: Network Project Manager — Tests automatiques
+
+on:
+  push:
+    branches:
+      - lab-dev
+    paths:
+      - 'assets/js/modules/network-ipam.js'
+      - 'assets/js/modules/network-address-space.js'
+      - 'assets/js/modules/network-project-manager.js'
+      - '.github/workflows/network-project-manager-tests.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  project-manager-tests:
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    steps:
+
+      - name: Récupération du dépôt
+        uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Configuration de Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Vérification syntaxique JavaScript
+        run: |
+          node --check assets/js/modules/network-ipam.js
+          node --check assets/js/modules/network-address-space.js
+          node --check assets/js/modules/network-project-manager.js
+
+      - name: Validation Network Project Manager
+        run: |
+          node --input-type=commonjs <<'NODE'
+
+          "use strict";
+
+          const assert = require("node:assert/strict");
+
+          require("./assets/js/modules/network-ipam.js");
+          require("./assets/js/modules/network-address-space.js");
+          require("./assets/js/modules/network-project-manager.js");
+
+          const ipam =
+            globalThis.TAKOUBAKOY_NETWORK_IPAM;
+
+          const spaceManager =
+            globalThis.TAKOUBAKOY_NETWORK_ADDRESS_SPACE;
+
+          const manager =
+            globalThis.TAKOUBAKOY_NETWORK_PROJECT_MANAGER;
+
+          const MAX_IPV6 =
+            "340282366920938463463374607431768211456";
+
+          let passed = 0;
+
+          /* ========================================
+             OUTILS DE VALIDATION
+          ======================================== */
+
+          const check = (name, task) => {
+
+            console.log("");
+            console.log("TEST — " + name);
+
+            task();
+
+            passed++;
+
+            console.log("OK — " + name);
+
+          };
+
+          const createExample = () =>
+
+            manager.createProject({
+
+              name: "Infrastructure TAKOUBAKOY LAB",
+
+              description: "Plan d'adressage du laboratoire",
+
+              parentCidr: "192.168.10.0/24",
+
+              allocations: [
+
+                {
+
+                  label: "Serveurs",
+
+                  cidr: "192.168.10.0/26"
+
+                },
+
+                {
+
+                  label: "Administration",
+
+                  cidr: "192.168.10.64/26"
+
+                },
+
+                {
+
+                  label: "Laboratoire Docker",
+
+                  cidr: "192.168.10.128/27"
+
+                }
+
+              ]
+
+            });
+
+          const createEmpty = () =>
+
+            manager.createProject({
+
+              name: "Projet de test",
+
+              parentCidr: "192.168.1.0/24"
+
+            });
+
+          const checkCapacity = analysis => {
+
+            assert.equal(
+
+              BigInt(analysis.capacity.allocated) +
+
+              BigInt(analysis.capacity.free),
+
+              BigInt(analysis.capacity.total)
+
+            );
+
+            assert.equal(
+
+              BigInt(analysis.capacity.declared) -
+
+              BigInt(analysis.capacity.allocated),
+
+              BigInt(analysis.capacity.redundantClaims)
+
+            );
+
+            assert.equal(analysis.exact, true);
+
+          };
+
+          /* ========================================
+             01 — VERSIONS ET INTERFACE PUBLIQUE
+          ======================================== */
+
+          check("Versions et interface publique", () => {
+
+            assert(ipam);
+
+            assert(spaceManager);
+
+            assert(manager);
+
+            assert.equal(ipam.version, "1.0.0");
+
+            assert.equal(spaceManager.version, "1.0.0");
+
+            assert.equal(manager.version, "1.0.0");
+
+            assert.equal(manager.schemaVersion, "1.0.0");
+
+            for (const method of [
+
+              "createProject",
+
+              "validateProject",
+
+              "analyzeProject",
+
+              "updateProject",
+
+              "addAllocation",
+
+              "updateAllocation",
+
+              "removeAllocation",
+
+              "exportProject",
+
+              "importProject"
+
+            ]) {
+
+              assert.equal(
+
+                typeof manager[method],
+
+                "function",
+
+                method
+
+              );
+
+            }
+
+            assert(Object.isFrozen(manager));
+
+          });
+
+          /* ========================================
+             02 — DÉPENDANCE ADDRESS SPACE MANAGER
+          ======================================== */
+
+          check("Contrôle de disponibilité des dépendances", () => {
+
+            const original =
+
+              globalThis.TAKOUBAKOY_NETWORK_ADDRESS_SPACE;
+
+            try {
+
+              delete globalThis.TAKOUBAKOY_NETWORK_ADDRESS_SPACE;
+
+              assert.throws(
+
+                () => createEmpty(),
+
+                /Address Space Manager n'est pas disponible/
+
+              );
+
+            } finally {
+
+              globalThis.TAKOUBAKOY_NETWORK_ADDRESS_SPACE =
+
+                original;
+
+            }
+
+          });
+
+          /* ========================================
+             03 — CRÉATION D'UN PROJET VIDE
+          ======================================== */
+
+          check("Création d'un projet IPv4 vide", () => {
+
+            const project = createEmpty();
+
+            assert.equal(
+
+              project.application,
+
+              "TAKOUBAKOY Network Project"
+
+            );
+
+            assert.equal(project.schemaVersion, "1.0.0");
+
+            assert.equal(project.name, "Projet de test");
+
+            assert.equal(project.description, "");
+
+            assert.equal(project.parentCidr, "192.168.1.0/24");
+
+            assert.deepEqual(project.allocations, []);
+
+            assert.equal(project.createdAt, project.updatedAt);
+
+            assert.equal(
+
+              new Date(project.createdAt).toISOString(),
+
+              project.createdAt
+
+            );
+
+            const analysis = manager.analyzeProject(project);
+
+            assert.equal(analysis.status, "empty");
+
+            assert.equal(analysis.isValid, true);
+
+            assert.equal(analysis.capacity.total, "256");
+
+            assert.equal(analysis.capacity.allocated, "0");
+
+            assert.equal(analysis.capacity.free, "256");
+
+            checkCapacity(analysis);
+
+          });
+
+          /* ========================================
+             04 — NORMALISATION DU PROJET
+          ======================================== */
+
+          check("Normalisation des noms et des préfixes", () => {
+
+            const project = manager.createProject({
+
+              name: " Projet normalisé ",
+
+              description: " Description technique ",
+
+              parentCidr: "192.168.1.42/24",
+
+              allocations: [
+
+                {
+
+                  label: " Administration ",
+
+                  cidr: "192.168.1.50/26"
+
+                },
+
+                "192.168.1.90/26"
+
+              ]
+
+            });
+
+            assert.equal(project.name, "Projet normalisé");
+
+            assert.equal(
+
+              project.description,
+
+              "Description technique"
+
+            );
+
+            assert.equal(project.parentCidr, "192.168.1.0/24");
+
+            assert.deepEqual(project.allocations, [
+
+              {
+
+                label: "Administration",
+
+                cidr: "192.168.1.0/26"
+
+              },
+
+              {
+
+                label: "Bloc 2",
+
+                cidr: "192.168.1.64/26"
+
+              }
+
+            ]);
+
+            const analysis = manager.analyzeProject(project);
+
+            assert.equal(analysis.isValid, true);
+
+            assert.equal(analysis.capacity.allocated, "128");
+
+            assert.equal(analysis.capacity.free, "128");
+
+            checkCapacity(analysis);
+
+          });
+
+          /* ========================================
+             05 — PROJET IPV6 MAXIMAL
+          ======================================== */
+
+          check("Projet IPv6 et précision sur 128 bits", () => {
+
+            const project = manager.createProject({
+
+              name: "Infrastructure IPv6",
+
+              parentCidr: "::/0",
+
+              allocations: [
+
+                {
+
+                  label: "Dernière adresse",
+
+                  cidr: "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff/128"
+
+                }
+
+              ]
+
+            });
+
+            const analysis = manager.analyzeProject(project);
+
+            assert.equal(analysis.family, "IPv6");
+
+            assert.equal(analysis.bits, 128);
+
+            assert.equal(analysis.capacity.total, MAX_IPV6);
+
+            assert.equal(analysis.capacity.allocated, "1");
+
+            assert.equal(
+
+              analysis.capacity.free,
+
+              "340282366920938463463374607431768211455"
+
+            );
+
+            assert.equal(analysis.freeBlockCount, 128);
+
+            checkCapacity(analysis);
+
+            const restored = manager.importProject(
+
+              manager.exportProject(project)
+
+            );
+
+            assert.deepEqual(restored.project, project);
+
+            assert.equal(restored.analysis.capacity.total, MAX_IPV6);
+
+          });
+
+          /* ========================================
+             06 — VALIDATION ET ANALYSE
+          ======================================== */
+
+          check("Validation complète d'un projet", () => {
+
+            const project = createExample();
+
+            const result = manager.validateProject(project);
+
+            assert.deepEqual(result.project, project);
+
+            assert.equal(result.analysis.allocationCount, 3);
+
+            assert.equal(result.analysis.conflictCount, 0);
+
+            assert.equal(result.analysis.issueCount, 0);
+
+            assert.equal(result.analysis.isValid, true);
+
+            assert.equal(result.analysis.capacity.total, "256");
+
+            assert.equal(result.analysis.capacity.allocated, "160");
+
+            assert.equal(result.analysis.capacity.free, "96");
+
+            assert.equal(
+
+              result.analysis.utilization.allocatedPercent,
+
+              "62.5000"
+
+            );
+
+            assert.deepEqual(
+
+              manager.analyzeProject(project),
+
+              result.analysis
+
+            );
+
+            checkCapacity(result.analysis);
+
+          });
+
+          /* ========================================
+             07 — MODIFICATION DES INFORMATIONS
+          ======================================== */
+
+          check("Modification du projet et conservation de l'original", () => {
+
+            const project = createEmpty();
+
+            const snapshot = JSON.stringify(project);
+
+            const updated = manager.updateProject(
+
+              project,
+
+              {
+
+                name: "Projet actualisé",
+
+                description: "Nouvelle description",
+
+                parentCidr: "192.168.2.42/24"
+
+              }
+
+            );
+
+            assert.equal(updated.name, "Projet actualisé");
+
+            assert.equal(updated.description, "Nouvelle description");
+
+            assert.equal(updated.parentCidr, "192.168.2.0/24");
+
+            assert.equal(updated.createdAt, project.createdAt);
+
+            assert(
+
+              Date.parse(updated.updatedAt) >=
+
+              Date.parse(project.updatedAt)
+
+            );
+
+            assert.equal(JSON.stringify(project), snapshot);
+
+            assert.notEqual(updated, project);
+
+          });
+
+          /* ========================================
+             08 — AJOUT D'UNE ALLOCATION
+          ======================================== */
+
+          check("Ajout d'une allocation", () => {
+
+            const original = createEmpty();
+
+            const updated = manager.addAllocation(
+
+              original,
+
+              {
+
+                label: "Serveurs",
+
+                cidr: "192.168.1.10/26"
+
+              }
+
+            );
+
+            const second = manager.addAllocation(
+
+              updated,
+
+              "192.168.1.64/26"
+
+            );
+
+            assert.deepEqual(original.allocations, []);
+
+            assert.equal(updated.allocations.length, 1);
+
+            assert.equal(second.allocations.length, 2);
+
+            assert.deepEqual(second.allocations, [
+
+              {
+
+                label: "Serveurs",
+
+                cidr: "192.168.1.0/26"
+
+              },
+
+              {
+
+                label: "Bloc 2",
+
+                cidr: "192.168.1.64/26"
+
+              }
+
+            ]);
+
+            const analysis = manager.analyzeProject(second);
+
+            assert.equal(analysis.capacity.allocated, "128");
+
+            assert.equal(analysis.capacity.free, "128");
+
+            assert.equal(analysis.isValid, true);
+
+            checkCapacity(analysis);
+
+          });
+
+          /* ========================================
+             09 — MODIFICATION D'UNE ALLOCATION
+          ======================================== */
+
+          check("Modification d'une allocation existante", () => {
+
+            const original = createExample();
+
+            const updated = manager.updateAllocation(
+
+              original,
+
+              1,
+
+              {
+
+                label: "Administration étendue",
+
+                cidr: "192.168.10.192/26"
+
+              }
+
+            );
+
+            assert.equal(
+
+              original.allocations[1].cidr,
+
+              "192.168.10.64/26"
+
+            );
+
+            assert.equal(
+
+              updated.allocations[1].label,
+
+              "Administration étendue"
+
+            );
+
+            assert.equal(
+
+              updated.allocations[1].cidr,
+
+              "192.168.10.192/26"
+
+            );
+
+            assert.equal(updated.allocations.length, 3);
+
+            assert.equal(
+
+              manager.analyzeProject(updated).isValid,
+
+              true
+
+            );
+
+          });
+
+          /* ========================================
+             10 — SUPPRESSION D'UNE ALLOCATION
+          ======================================== */
+
+          check("Suppression d'une allocation", () => {
+
+            const original = createExample();
+
+            const updated = manager.removeAllocation(
+
+              original,
+
+              0
+
+            );
+
+            assert.equal(original.allocations.length, 3);
+
+            assert.equal(updated.allocations.length, 2);
+
+            assert.equal(
+
+              updated.allocations[0].label,
+
+              "Administration"
+
+            );
+
+            const analysis = manager.analyzeProject(updated);
+
+            assert.equal(analysis.capacity.allocated, "96");
+
+            assert.equal(analysis.capacity.free, "160");
+
+            assert.equal(analysis.isValid, true);
+
+            checkCapacity(analysis);
+
+          });
+
+          /* ========================================
+             11 — INDICES INVALIDES
+          ======================================== */
+
+          check("Rejet des indices d'allocation invalides", () => {
+
+            const project = createExample();
+
+            for (const index of [
+
+              -1,
+              3,
+              100,
+              1.5,
+              NaN,
+              Infinity,
+              "0",
+              null,
+              undefined,
+              {}
+
+            ]) {
+
+              assert.throws(
+
+                () => manager.removeAllocation(project, index),
+
+                /Indice d'allocation invalide/
+
+              );
+
+              assert.throws(
+
+                () => manager.updateAllocation(
+
+                  project,
+
+                  index,
+
+                  "192.168.10.0/26"
+
+                ),
+
+                /Indice d'allocation invalide/
+
+              );
+
+            }
+
+            assert.throws(
+
+              () => manager.removeAllocation(createEmpty(), 0),
+
+              /Indice d'allocation invalide/
+
+            );
+
+          });
+
+          /* ========================================
+             12 — SAUVEGARDE D'UN PROJET CONFLICTUEL
+          ======================================== */
+
+          check("Conservation des conflits lors de la restauration", () => {
+
+            const project = manager.createProject({
+
+              name: "Projet en cours de correction",
+
+              parentCidr: "192.168.1.0/24",
+
+              allocations: [
+
+                "192.168.1.0/25",
+
+                "192.168.1.64/26",
+
+                "192.168.1.64/26"
+
+              ]
+
+            });
+
+            const analysis = manager.analyzeProject(project);
+
+            assert.equal(analysis.isValid, false);
+
+            assert.equal(analysis.conflictCount, 3);
+
+            assert.equal(analysis.duplicateCount, 1);
+
+            assert.equal(analysis.inclusionCount, 2);
+
+            assert.equal(analysis.capacity.allocated, "128");
+
+            assert.equal(analysis.capacity.redundantClaims, "128");
+
+            const restored = manager.importProject(
+
+              manager.exportProject(project)
+
+            );
+
+            assert.deepEqual(restored.project, project);
+
+            assert.deepEqual(restored.analysis, analysis);
+
+            checkCapacity(restored.analysis);
+
+          });
+
+          /* ========================================
+             13 — ALLOCATIONS INCOMPATIBLES
+          ======================================== */
+
+          check("Conservation des anomalies d'allocation", () => {
+
+            const project = manager.createProject({
+
+              name: "Projet incompatible",
+
+              parentCidr: "192.168.1.0/24",
+
+              allocations: [
+
+                "192.168.1.0/26",
+
+                "192.168.2.0/24",
+
+                "2001:db8::/64"
+
+              ]
+
+            });
+
+            const restored = manager.importProject(
+
+              manager.exportProject(project)
+
+            );
+
+            assert.equal(restored.project.allocations.length, 3);
+
+            assert.equal(restored.analysis.isValid, false);
+
+            assert.equal(restored.analysis.issueCount, 2);
+
+            assert.equal(restored.analysis.validAllocationCount, 1);
+
+            assert.equal(restored.analysis.invalidAllocationCount, 2);
+
+            assert.deepEqual(
+
+              restored.analysis.issues.map(issue => issue.code),
+
+              ["outside-parent", "different-family"]
+
+            );
+
+            assert.equal(restored.analysis.capacity.allocated, "64");
+
+            checkCapacity(restored.analysis);
+
+          });
+
+          /* ========================================
+             14 — STRUCTURE DE L'EXPORT JSON
+          ======================================== */
+
+          check("Export JSON et respect du schéma 1.0.0", () => {
+
+            const project = createExample();
+
+            const content = manager.exportProject(project);
+
+            assert.equal(typeof content, "string");
+
+            const parsed = JSON.parse(content);
+
+            assert.deepEqual(parsed, project);
+
+            assert.deepEqual(
+
+              Object.keys(parsed).sort(),
+
+              [
+
+                "application",
+
+                "schemaVersion",
+
+                "name",
+
+                "description",
+
+                "parentCidr",
+
+                "allocations",
+
+                "createdAt",
+
+                "updatedAt"
+
+              ].sort()
+
+            );
+
+            for (const allocation of parsed.allocations) {
+
+              assert.deepEqual(
+
+                Object.keys(allocation).sort(),
+
+                ["cidr", "label"]
+
+              );
+
+            }
+
+            assert(!Object.hasOwn(parsed, "analysis"));
+
+            assert(!Object.hasOwn(parsed, "capacity"));
+
+            assert(!Object.hasOwn(parsed, "conflicts"));
+
+          });
+
+          /* ========================================
+             15 — IMPORTATION JSON AVEC BOM
+          ======================================== */
+
+          check("Importation JSON et marqueur UTF-8 BOM", () => {
+
+            const project = createExample();
+
+            const content = manager.exportProject(project);
+
+            const restored = manager.importProject(
+
+              "\uFEFF\n" + content + "\n"
+
+            );
+
+            assert.deepEqual(restored.project, project);
+
+            assert.deepEqual(
+
+              restored.analysis,
+
+              manager.analyzeProject(project)
+
+            );
+
+          });
+
+          /* ========================================
+             16 — FICHIERS JSON INVALIDES
+          ======================================== */
+
+          check("Rejet des fichiers illisibles ou trop volumineux", () => {
+
+            const invalid = [
+
+              null,
+              undefined,
+              123,
+              {},
+              [],
+              "",
+              "   ",
+              "{",
+              "{\"name\":",
+              "null",
+              "[]",
+              "true",
+              "123",
+              "\"projet\"",
+              "x".repeat(262145)
+
+            ];
+
+            for (const input of invalid) {
+
+              assert.throws(
+
+                () => manager.importProject(input),
+
+                Error
+
+              );
+
+            }
+
+          });
+
+          /* ========================================
+             17 — CHAMPS NON AUTORISÉS
+          ======================================== */
+
+          check("Validation stricte des champs du projet", () => {
+
+            const project = createExample();
+
+            assert.throws(
+
+              () => manager.importProject(
+
+                JSON.stringify({
+
+                  ...project,
+
+                  unexpected: true
+
+                })
+
+              ),
+
+              /Champ non autorisé/
+
+            );
+
+            const incomplete = { ...project };
+
+            delete incomplete.name;
+
+            assert.throws(
+
+              () => manager.importProject(
+
+                JSON.stringify(incomplete)
+
+              ),
+
+              /Champ obligatoire manquant/
+
+            );
+
+            assert.throws(
+
+              () => manager.updateProject(
+
+                project,
+
+                { schemaVersion: "2.0.0" }
+
+              ),
+
+              /Champ non autorisé/
+
+            );
+
+            assert.throws(
+
+              () => manager.createProject({
+
+                name: "Projet",
+
+                parentCidr: "192.168.1.0/24",
+
+                extra: true
+
+              }),
+
+              /Champ non autorisé/
+
+            );
+
+          });
+
+          /* ========================================
+             18 — APPLICATION ET VERSION DU SCHÉMA
+          ======================================== */
+
+          check("Rejet des schémas de projet incompatibles", () => {
+
+            const project = createExample();
+
+            assert.throws(
+
+              () => manager.importProject(
+
+                JSON.stringify({
+
+                  ...project,
+
+                  application: "Autre application"
+
+                })
+
+              ),
+
+              /ne correspond pas/
+
+            );
+
+            for (const version of [
+
+              "0.1.0",
+
+              "2.0.0",
+
+              "",
+
+              1,
+
+              null
+
+            ]) {
+
+              assert.throws(
+
+                () => manager.importProject(
+
+                  JSON.stringify({
+
+                    ...project,
+
+                    schemaVersion: version
+
+                  })
+
+                ),
+
+                /Version du schéma/
+
+              );
+
+            }
+
+          });
+
+          /* ========================================
+             19 — VALIDATION DES DATES
+          ======================================== */
+
+          check("Dates ISO UTC et cohérence chronologique", () => {
+
+            const project = createExample();
+
+            for (const date of [
+
+              "",
+              "31/12/2026",
+              "2026-02-30T12:00:00.000Z",
+              "2026-13-01T12:00:00.000Z",
+              "2026-12-31T12:00:00+01:00",
+              null,
+              12345
+
+            ]) {
+
+              assert.throws(
+
+                () => manager.validateProject({
+
+                  ...project,
+
+                  createdAt: date
+
+                }),
+
+                Error
+
+              );
+
+            }
+
+            assert.throws(
+
+              () => manager.validateProject({
+
+                ...project,
+
+                createdAt: "2099-12-31T12:00:00.000Z",
+
+                updatedAt: "2000-01-01T00:00:00.000Z"
+
+              }),
+
+              /date de modification/
+
+            );
+
+            const future = manager.validateProject({
+
+              ...project,
+
+              createdAt: "2099-01-01T00:00:00.000Z",
+
+              updatedAt: "2099-01-01T00:00:00.000Z"
+
+            }).project;
+
+            const updated = manager.updateProject(
+
+              future,
+
+              { name: "Projet restauré" }
+
+            );
+
+            assert(
+
+              Date.parse(updated.updatedAt) >=
+
+              Date.parse(future.updatedAt)
+
+            );
+
+            assert.equal(updated.createdAt, future.createdAt);
+
+          });
+
+          /* ========================================
+             20 — VALIDATION DES TEXTES
+          ======================================== */
+
+          check("Limites des noms, descriptions et caractères", () => {
+
+            const project = createEmpty();
+
+            for (const name of [
+
+              "",
+              "   ",
+              null,
+              123,
+              "x".repeat(129),
+              "Projet\u0000",
+              "Projet\nRéseau"
+
+            ]) {
+
+              assert.throws(
+
+                () => manager.updateProject(project, { name }),
+
+                Error
+
+              );
+
+            }
+
+            for (const description of [
+
+              null,
+
+              123,
+
+              "x".repeat(4097),
+
+              "Description\u0000"
+
+            ]) {
+
+              assert.throws(
+
+                () => manager.updateProject(
+
+                  project,
+
+                  { description }
+
+                ),
+
+                Error
+
+              );
+
+            }
+
+            const accepted = manager.updateProject(
+
+              project,
+
+              {
+
+                name: "x".repeat(128),
+
+                description: "Ligne 1\nLigne 2"
+
+              }
+
+            );
+
+            assert.equal(accepted.name.length, 128);
+
+            assert.equal(
+
+              accepted.description,
+
+              "Ligne 1\nLigne 2"
+
+            );
+
+          });
+
+          /* ========================================
+             21 — CIDR ET ALLOCATIONS INVALIDES
+          ======================================== */
+
+          check("Validation des préfixes et des allocations", () => {
+
+            const project = createEmpty();
+
+            for (const parentCidr of [
+
+              "",
+              "192.168.1.0",
+              "192.168.1.0/33",
+              "2001:db8::/129",
+              "999.1.1.1/24",
+              "example.com",
+              null
+
+            ]) {
+
+              assert.throws(
+
+                () => manager.updateProject(
+
+                  project,
+
+                  { parentCidr }
+
+                ),
+
+                Error
+
+              );
+
+            }
+
+            for (const allocation of [
+
+              null,
+
+              123,
+
+              {},
+
+              [],
+
+              "999.1.1.1/24",
+
+              "192.168.1.0/33",
+
+              { cidr: "192.168.1.0/26", label: null },
+
+              { cidr: "192.168.1.0/26", label: "x".repeat(129) },
+
+              { cidr: "192.168.1.0/26", label: "Nom\ninvalide" },
+
+              { cidr: "192.168.1.0/26", unknown: true }
+
+            ]) {
+
+              assert.throws(
+
+                () => manager.addAllocation(project, allocation),
+
+                Error
+
+              );
+
+            }
+
+            for (const allocations of [
+
+              null,
+
+              {},
+
+              "192.168.1.0/26",
+
+              ["192.168.1.0/26"],
+
+              [{ cidr: "192.168.1.0/26" }]
+
+            ]) {
+
+              assert.throws(
+
+                () => manager.importProject(
+
+                  JSON.stringify({
+
+                    ...project,
+
+                    allocations
+
+                  })
+
+                ),
+
+                Error
+
+              );
+
+            }
+
+          });
+
+          /* ========================================
+             22 — LIMITE DE 128 ALLOCATIONS
+          ======================================== */
+
+          check("Capacité maximale d'un projet", () => {
+
+            const allocations = Array.from(
+
+              { length: 128 },
+
+              (_, index) => ({
+
+                label: "Allocation " + index,
+
+                cidr: `192.168.1.${index}/32`
+
+              })
+
+            );
+
+            const project = manager.createProject({
+
+              name: "Projet maximal",
+
+              parentCidr: "192.168.1.0/24",
+
+              allocations
+
+            });
+
+            assert.equal(project.allocations.length, 128);
+
+            const analysis = manager.analyzeProject(project);
+
+            assert.equal(analysis.capacity.allocated, "128");
+
+            assert.equal(analysis.capacity.free, "128");
+
+            assert.equal(analysis.isValid, true);
+
+            assert.throws(
+
+              () => manager.addAllocation(
+
+                project,
+
+                "192.168.1.128/32"
+
+              ),
+
+              /128/
+
+            );
+
+            assert.throws(
+
+              () => manager.updateProject(
+
+                project,
+
+                {
+
+                  allocations: [
+
+                    ...allocations,
+
+                    "192.168.1.128/32"
+
+                  ]
+
+                }
+
+              ),
+
+              /128/
+
+            );
+
+            const restored = manager.importProject(
+
+              manager.exportProject(project)
+
+            );
+
+            assert.deepEqual(restored.project, project);
+
+            checkCapacity(restored.analysis);
+
+          });
+
+          /* ========================================
+             23 — PROTECTION DE LA STRUCTURE
+          ======================================== */
+
+          check("Rejet des propriétés inattendues et intégrité des objets", () => {
+
+            const project = createExample();
+
+            const original = JSON.stringify(project);
+
+            const malicious = original.replace(
+
+              "{",
+
+              '{"__proto__":{"polluted":true},'
+
+            );
+
+            assert.throws(
+
+              () => manager.importProject(malicious),
+
+              /Champ non autorisé/
+
+            );
+
+            assert.throws(
+
+              () => manager.importProject(
+
+                JSON.stringify({
+
+                  ...project,
+
+                  constructor: {
+
+                    prototype: {
+
+                      polluted: true
+
+                    }
+
+                  }
+
+                })
+
+              ),
+
+              /Champ non autorisé/
+
+            );
+
+            assert.equal(Object.prototype.polluted, undefined);
+
+            assert.equal(JSON.stringify(project), original);
+
+            const result = manager.validateProject(project);
+
+            result.project.allocations[0].label = "Modification locale";
+
+            assert.equal(project.allocations[0].label, "Serveurs");
+
+          });
+
+          /* ========================================
+             OUTIL DÉTERMINISTE
+          ======================================== */
+
+          const createRandomByte = initialSeed => {
+
+            let seed = initialSeed >>> 0;
+
+            return () => {
+
+              seed = (
+
+                Math.imul(seed, 1664525) +
+
+                1013904223
+
+              ) >>> 0;
+
+              return seed >>> 24;
+
+            };
+
+          };
+
+          /* ========================================
+             24 — 256 PROJETS DÉTERMINISTES
+
+             Vérification indépendante des capacités
+             et de la restauration JSON.
+          ======================================== */
+
+          check("256 projets — exportation et restauration", () => {
+
+            const randomByte = createRandomByte(0x50524f4a);
+
+            for (let index = 0; index < 256; index++) {
+
+              const allocations = [];
+
+              const claims = Array(256).fill(0);
+
+              let declared = 0;
+
+              const count = randomByte() % 13;
+
+              for (
+
+                let position = 0;
+
+                position < count;
+
+                position++
+
+              ) {
+
+                const host = randomByte();
+
+                const prefix = 24 + randomByte() % 9;
+
+                const size = 2 ** (32 - prefix);
+
+                const first = Math.floor(host / size) * size;
+
+                allocations.push({
+
+                  label: "Allocation " + position,
+
+                  cidr: `192.0.2.${host}/${prefix}`
+
+                });
+
+                declared += size;
+
+                for (
+
+                  let address = first;
+
+                  address < first + size;
+
+                  address++
+
+                ) {
+
+                  claims[address]++;
+
+                }
+
+              }
+
+              const expectedAllocated =
+
+                claims.filter(value => value > 0).length;
+
+              const expectedFree = 256 - expectedAllocated;
+
+              const expectedValid =
+
+                !claims.some(value => value > 1);
+
+              const project = manager.createProject({
+
+                name: "Projet déterministe " + index,
+
+                description: "Validation JSON",
+
+                parentCidr: "192.0.2.0/24",
+
+                allocations
+
+              });
+
+              const exported = manager.exportProject(project);
+
+              const restored = manager.importProject(exported);
+
+              assert.deepEqual(
+
+                restored.project,
+
+                project,
+
+                "Restauration — projet " + index
+
+              );
+
+              assert.equal(
+
+                manager.exportProject(restored.project),
+
+                exported
+
+              );
+
+              assert.equal(
+
+                restored.analysis.capacity.allocated,
+
+                String(expectedAllocated)
+
+              );
+
+              assert.equal(
+
+                restored.analysis.capacity.free,
+
+                String(expectedFree)
+
+              );
+
+              assert.equal(
+
+                restored.analysis.capacity.declared,
+
+                String(declared)
+
+              );
+
+              assert.equal(
+
+                restored.analysis.capacity.redundantClaims,
+
+                String(declared - expectedAllocated)
+
+              );
+
+              assert.equal(
+
+                restored.analysis.isValid,
+
+                expectedValid
+
+              );
+
+              assert.equal(
+
+                restored.analysis.allocationCount,
+
+                count
+
+              );
+
+              assert.deepEqual(
+
+                restored.analysis,
+
+                manager.analyzeProject(project)
+
+              );
+
+              checkCapacity(restored.analysis);
+
+            }
+
+            console.log(
+
+              "256 projets déterministes sauvegardés et restaurés."
+
+            );
+
+          });
+
+          /* ========================================
+             RAPPORT FINAL
+          ======================================== */
+
+          assert.equal(passed, 24);
+
+          console.log("");
+
+          console.log(
+
+            "========================================"
+
+          );
+
+          console.log(
+
+            "TAKOUBAKOY LAB — Network Project Manager"
+
+          );
+
+          console.log(
+
+            "Version : " + manager.version
+
+          );
+
+          console.log(
+
+            "Project Schema : " + manager.schemaVersion
+
+          );
+
+          console.log(
+
+            "Scénarios réussis : " + passed + " / 24"
+
+          );
+
+          console.log(
+
+            "Projets déterministes : 256"
+
+          );
+
+          console.log(
+
+            "Résultat : SUCCESS"
+
+          );
+
+          console.log(
+
+            "========================================"
+
+          );
+
+          NODE
