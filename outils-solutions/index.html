@@ -8,7 +8,7 @@
 
   <title>IA &amp; Solutions — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Découvrez System Diagnostic et Network Inspector v0.7.0 : diagnostic informatique, analyse IPv4 et IPv6, conversion numérique, planification VLSM, visualisation réseau, agrégation CIDR et exportation TXT, JSON et CSV.">
+  <meta name="description" content="Découvrez System Diagnostic et Network Inspector v0.8.0 : diagnostic informatique, 18 modules réseau IPv4 et IPv6, planification VLSM, visualisation, Advanced IPAM, gestion de projets d'adressage et exportation TXT, JSON et CSV.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="IA &amp; Solutions — TAKOUBAKOY LAB">
-  <meta property="og:description" content="Outils numériques indépendants, diagnostic informatique, analyse IPv4 et IPv6, planification et visualisation réseau, exportation structurée et intelligence artificielle.">
+  <meta property="og:description" content="Outils numériques indépendants, diagnostic informatique, ingénierie réseau IPv4 et IPv6, gestion avancée des adresses IP, projets d'adressage, exportation structurée et intelligence artificielle.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/outils-solutions/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:image:width" content="1200">
@@ -185,6 +185,11 @@
 
     .tool-technical-note li + li {
       margin-top: 8px;
+    }
+
+    .tool-technical-note p + ul,
+    .tool-technical-note ul + p {
+      margin-top: 14px;
     }
 
     /* VALIDATION TECHNIQUE */
@@ -401,8 +406,8 @@
           Des outils développés par TAKOUBAKOY LAB,
           accessibles directement depuis votre navigateur,
           pour explorer les systèmes informatiques,
-          analyser les réseaux, planifier et visualiser
-          les espaces d'adressage.
+          analyser les réseaux, planifier, visualiser
+          et gérer les espaces d'adressage IP.
         </p>
 
       </div>
@@ -496,7 +501,7 @@
           </h3>
 
           <p class="tool-version">
-            Version 0.7.0 — 12 modules fonctionnels
+            Version 0.8.0 — 18 modules fonctionnels
           </p>
 
           <p>
@@ -506,6 +511,15 @@
             comparez les blocs CIDR, planifiez et visualisez
             vos espaces d'adressage.
           </p>
+
+          <p>
+            Advanced IPAM complète ces fonctionnalités
+            par la gestion avancée des plages d'adresses,
+            des allocations, des espaces libres
+            et des projets d'adressage réseau.
+          </p>
+
+          <!-- ANALYSE ET PLANIFICATION -->
 
           <ul class="tool-catalog-features">
 
@@ -596,6 +610,80 @@
 
           </ul>
 
+          <!-- ADVANCED IPAM -->
+
+          <div class="tool-technical-note">
+
+            <h4>Advanced IPAM — Gestion avancée des adresses IP</h4>
+
+            <p>
+              Introduite avec Network Inspector v0.8.0,
+              cette extension propose six nouveaux modules
+              consacrés à la gestion des espaces
+              d'adressage IPv4 et IPv6.
+            </p>
+
+            <ul class="tool-catalog-features">
+
+              <li>
+                <strong>IP Range Analyzer :</strong>
+                analyse d'une plage d'adresses,
+                calcul de sa capacité exacte,
+                identification du plus petit bloc CIDR
+                pouvant la couvrir et calcul
+                des adresses supplémentaires.
+              </li>
+
+              <li>
+                <strong>Range to CIDR :</strong>
+                transformation exacte
+                d'une plage d'adresses en blocs CIDR,
+                sans ajout ni suppression d'adresses.
+              </li>
+
+              <li>
+                <strong>CIDR Exclusion :</strong>
+                soustraction de blocs IPv4 ou IPv6
+                d'un espace d'adressage parent
+                et représentation des blocs restants.
+              </li>
+
+              <li>
+                <strong>Network Conflict Analyzer :</strong>
+                identification des doublons,
+                des inclusions,
+                des incompatibilités de familles IP
+                et des allocations extérieures
+                au réseau parent.
+              </li>
+
+              <li>
+                <strong>Address Space Manager :</strong>
+                analyse des allocations,
+                calcul des espaces libres,
+                mesure de l'utilisation
+                et recherche de blocs CIDR disponibles
+                dans le plan déclaré.
+              </li>
+
+              <li>
+                <strong>Network Project Manager :</strong>
+                création, modification et validation
+                de projets d'adressage,
+                sauvegarde JSON et réimportation
+                des projets précédemment enregistrés.
+              </li>
+
+            </ul>
+
+            <p>
+              Ces six modules utilisent une arithmétique
+              entière exacte et fonctionnent
+              directement dans le navigateur.
+            </p>
+
+          </div>
+
           <!-- VISUALISATION RÉSEAU -->
 
           <div class="tool-technical-note">
@@ -633,6 +721,115 @@
 
           </div>
 
+          <!-- GESTION DES ESPACES D'ADRESSAGE -->
+
+          <div class="tool-technical-note">
+
+            <h4>Address Space Manager</h4>
+
+            <p>
+              Analysez la répartition des allocations
+              dans un réseau parent et déterminez
+              l'espace restant de manière exacte.
+            </p>
+
+            <ul>
+
+              <li>
+                Prise en charge des blocs IPv4 et IPv6.
+              </li>
+
+              <li>
+                Calcul de l'union des allocations déclarées.
+              </li>
+
+              <li>
+                Identification des conflits et redondances.
+              </li>
+
+              <li>
+                Calcul des adresses allouées
+                sans double comptage.
+              </li>
+
+              <li>
+                Calcul des adresses non allouées.
+              </li>
+
+              <li>
+                Représentation des espaces libres
+                sous forme de blocs CIDR.
+              </li>
+
+              <li>
+                Calcul des taux d'utilisation
+                du réseau parent.
+              </li>
+
+              <li>
+                Recherche d'un bloc libre
+                correspondant au préfixe demandé.
+              </li>
+
+            </ul>
+
+            <p>
+              Les suggestions d'allocation sont produites
+              à partir des données saisies.
+              Elles ne réalisent aucune réservation
+              sur un équipement réseau.
+            </p>
+
+          </div>
+
+          <!-- GESTION DES PROJETS -->
+
+          <div class="tool-technical-note">
+
+            <h4>Network Project Manager</h4>
+
+            <p>
+              Organisez vos plans d'adressage
+              sous forme de projets réseau
+              pouvant être sauvegardés et réutilisés.
+            </p>
+
+            <ul>
+
+              <li>Création et modification d'un projet.</li>
+
+              <li>Nom et description du projet.</li>
+
+              <li>Définition d'un bloc parent IPv4 ou IPv6.</li>
+
+              <li>Gestion des noms et préfixes des allocations.</li>
+
+              <li>Validation de la structure du projet.</li>
+
+              <li>Analyse de la cohérence du plan d'adressage.</li>
+
+              <li>Identification des conflits mathématiques.</li>
+
+              <li>Sauvegarde JSON avec schéma versionné.</li>
+
+              <li>Réimportation locale des projets.</li>
+
+              <li>Contrôle des fichiers importés.</li>
+
+              <li>Conservation du projet actif après un import refusé.</li>
+
+            </ul>
+
+            <p>
+              La sauvegarde d'un projet structurellement valide
+              permet également de conserver un plan de travail
+              comportant des conflits à résoudre.
+              Elle ne constitue pas une confirmation
+              de la validité opérationnelle du plan.
+            </p>
+
+          </div>
+
           <!-- ARCHITECTURE TECHNIQUE -->
 
           <div class="tool-technical-note">
@@ -640,7 +837,7 @@
             <h4>Architecture technique</h4>
 
             <p>
-              L'application intègre quatre moteurs
+              L'application intègre sept moteurs
               JavaScript spécialisés :
             </p>
 
@@ -654,7 +851,25 @@
 
               <li>Network Exporter 1.0.0.</li>
 
+              <li>Network IPAM 1.0.0.</li>
+
+              <li>Network Address Space 1.0.0.</li>
+
+              <li>Network Project Manager 1.0.0.</li>
+
             </ul>
+
+            <p>
+              Le contrôleur Network Inspector 0.8.0
+              coordonne les fonctionnalités historiques
+              de la suite.
+            </p>
+
+            <p>
+              Les interfaces Network Visualizer,
+              Network Exporter et Advanced IPAM
+              utilisent des contrôleurs spécialisés.
+            </p>
 
             <p>
               L'arithmétique BigInt préserve
@@ -706,7 +921,43 @@
                 dans Network Visualizer.
               </li>
 
+              <li>
+                Jusqu'à 256 blocs
+                pour une opération CIDR Exclusion.
+              </li>
+
+              <li>
+                Jusqu'à 128 allocations déclarées
+                pour l'analyse des conflits.
+              </li>
+
+              <li>
+                Jusqu'à 128 allocations
+                dans Address Space Manager.
+              </li>
+
+              <li>
+                Jusqu'à 128 allocations
+                par projet réseau.
+              </li>
+
+              <li>
+                Pagination des listes Advanced IPAM
+                avec un maximum de 32 éléments par page.
+              </li>
+
+              <li>
+                Taille maximale des fichiers
+                de projets sélectionnés : 1 Mio.
+              </li>
+
             </ul>
+
+            <p>
+              Le contrôle de la taille des fichiers
+              est complété par des limites internes
+              de longueur et de structure JSON.
+            </p>
 
           </div>
 
@@ -747,7 +998,7 @@
             </ul>
 
             <p>
-              Dix catégories de résultats
+              Dix catégories historiques de résultats
               peuvent alimenter les rapports.
               Les formats JSON et CSV
               incluent uniquement les catégories
@@ -772,7 +1023,70 @@
               Network Exporter utilise
               le schéma d'exportation 1.0.0.
               Il constitue un service transversal
-              et non un module d'analyse supplémentaire.
+              et non un dix-neuvième module fonctionnel.
+            </p>
+
+            <p>
+              Les six modules Advanced IPAM
+              ne sont pas encore intégrés
+              aux rapports techniques généraux
+              TXT, JSON et CSV.
+            </p>
+
+          </div>
+
+          <!-- SAUVEGARDE DES PROJETS -->
+
+          <div class="tool-technical-note">
+
+            <h4>Format de sauvegarde des projets réseau</h4>
+
+            <p>
+              Network Project Manager dispose
+              d'un format JSON indépendant
+              des rapports techniques de Network Exporter.
+            </p>
+
+            <ul>
+
+              <li>
+                Nom du fichier :
+                takoubakoy-network-project.json.
+              </li>
+
+              <li>Schéma de projet : 1.0.0.</li>
+
+              <li>Nom et description du projet.</li>
+
+              <li>Bloc CIDR parent.</li>
+
+              <li>Liste des allocations déclarées.</li>
+
+              <li>Dates de création et de modification.</li>
+
+              <li>Validation lors de la réimportation.</li>
+
+            </ul>
+
+            <p>
+              Les projets peuvent être enregistrés
+              sur l'appareil puis réimportés
+              lors d'une nouvelle session.
+            </p>
+
+            <p>
+              Les rapports JSON historiques
+              de Network Exporter ne constituent pas
+              des fichiers de projets réimportables
+              dans Network Project Manager.
+            </p>
+
+            <p>
+              Aucun historique persistant ni mécanisme
+              de sauvegarde automatique des projets
+              n'est activé.
+              Enregistrez votre projet avant
+              de quitter ou de réinitialiser l'application.
             </p>
 
           </div>
@@ -781,13 +1095,15 @@
 
           <div class="tool-validation">
 
-            <strong>42 / 42 scénarios automatisés réussis</strong>
+            <strong>153 / 153 scénarios automatisés réussis</strong>
 
             <p>
-              La version 0.7.0 dispose de trois workflows
-              de validation GitHub Actions
-              utilisant Playwright et Chromium.
-              Les trois campagnes ont été confirmées
+              Network Inspector v0.8.0 dispose de sept workflows
+              de validation GitHub Actions couvrant
+              les moteurs historiques,
+              les nouvelles fonctions IPAM,
+              la gestion des projets et les interfaces.
+              Les sept workflows ont été confirmés
               avec succès.
             </p>
 
@@ -801,17 +1117,46 @@
 
               <li>
                 Network Inspector :
-                18 scénarios réussis.
+                18 / 18 scénarios réussis.
               </li>
 
               <li>
                 Network Visualizer :
-                11 scénarios réussis.
+                11 / 11 scénarios réussis.
               </li>
 
               <li>
                 Network Exporter :
-                13 scénarios réussis.
+                13 / 13 scénarios réussis.
+              </li>
+
+              <li>
+                Network IPAM :
+                45 / 45 scénarios réussis.
+              </li>
+
+              <li>
+                Network Address Space :
+                20 / 20 scénarios réussis.
+              </li>
+
+              <li>
+                Network Project Manager :
+                24 / 24 scénarios réussis.
+              </li>
+
+              <li>
+                Advanced IPAM UI :
+                22 / 22 scénarios réussis.
+              </li>
+
+              <li>
+                Total :
+                153 / 153 scénarios réussis.
+              </li>
+
+              <li>
+                Sept workflows de validation réussis.
               </li>
 
               <li>
@@ -819,6 +1164,20 @@
               </li>
 
             </ul>
+
+            <p>
+              La version 0.8.0 ajoute
+              111 scénarios automatisés
+              aux 42 scénarios de validation
+              de la version 0.7.0.
+            </p>
+
+            <p>
+              Les vérifications comprennent
+              des tests des moteurs JavaScript
+              et des essais fonctionnels
+              automatisés avec Playwright et Chromium.
+            </p>
 
             <p>
               Les résultats correspondent
@@ -838,10 +1197,10 @@
 
             <p>
               Les analyses, calculs, conversions,
-              opérations de planification
-              et visualisations sont réalisés
-              côté navigateur, sans requête réseau
-              vers les adresses saisies.
+              opérations de planification,
+              visualisations et traitements IPAM
+              sont réalisés côté navigateur,
+              sans requête réseau vers les adresses saisies.
             </p>
 
             <p>
@@ -849,6 +1208,13 @@
               syntaxiques et mathématiques.
               L'application ne réalise pas de scan actif
               et ne configure aucun équipement réseau.
+            </p>
+
+            <p>
+              Network Conflict Analyzer analyse
+              les conflits entre allocations déclarées.
+              Il ne détecte pas les conflits d'adresses
+              réellement présents entre des équipements.
             </p>
 
             <p>
@@ -860,6 +1226,14 @@
             </p>
 
             <p>
+              Les suggestions de blocs libres
+              sont déterminées à partir des allocations
+              renseignées par l'utilisateur.
+              Elles ne déclenchent aucune allocation automatique
+              sur un réseau réel.
+            </p>
+
+            <p>
               Les rapports excluent les chemins complets
               des URL, les noms et valeurs des paramètres,
               les contenus des fragments et les résultats
@@ -867,9 +1241,26 @@
             </p>
 
             <p>
-              Les rapports peuvent néanmoins contenir
-              des informations réseau sensibles.
-              Vérifiez leur contenu avant de les partager.
+              Les rapports et les fichiers de projets
+              peuvent néanmoins contenir
+              des informations réseau sensibles,
+              notamment des noms d'hôtes,
+              des adresses IP,
+              des noms de sous-réseaux
+              et des plans d'adressage.
+            </p>
+
+            <p>
+              Les fichiers générés ne sont pas
+              automatiquement chiffrés.
+              Vérifiez leur contenu
+              et protégez-les avant de les partager.
+            </p>
+
+            <p>
+              La réinitialisation de l'application
+              ne supprime pas les fichiers
+              déjà téléchargés sur l'appareil.
             </p>
 
             <p>
@@ -892,6 +1283,8 @@
               <span aria-hidden="true">→</span>
 
             </a>
+
+            <!-- MODULES HISTORIQUES -->
 
             <a href="../network-inspector/#network-visualizer"
                class="tool-documentation-link">
@@ -949,6 +1342,58 @@
 
             </a>
 
+            <!-- MODULES ADVANCED IPAM -->
+
+            <a href="../network-inspector/#ip-range-analyzer"
+               class="tool-documentation-link">
+
+              Analyser une plage d'adresses IP
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../network-inspector/#range-to-cidr"
+               class="tool-documentation-link">
+
+              Convertir une plage en blocs CIDR
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../network-inspector/#cidr-exclusion"
+               class="tool-documentation-link">
+
+              Exclure des blocs CIDR
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../network-inspector/#network-conflict-analyzer"
+               class="tool-documentation-link">
+
+              Analyser les conflits d'adressage
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../network-inspector/#address-space-manager"
+               class="tool-documentation-link">
+
+              Gérer un espace d'adressage
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../network-inspector/#network-project-manager"
+               class="tool-documentation-link">
+
+              Créer ou réimporter un projet réseau
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <!-- EXPORTATION -->
+
             <a href="../network-inspector/#inspector-report"
                class="tool-documentation-link">
 
@@ -956,6 +1401,8 @@
               <span aria-hidden="true">→</span>
 
             </a>
+
+            <!-- DOCUMENTATION TECHNIQUE -->
 
             <a href="../laboratoire/experimentations/network-inspector.html#subdivision-cidr"
                class="tool-documentation-link">
@@ -985,6 +1432,30 @@
                class="tool-documentation-link">
 
               Documentation de Network Visualizer
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../laboratoire/experimentations/network-inspector.html#advanced-ipam"
+               class="tool-documentation-link">
+
+              Documentation Advanced IPAM
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../laboratoire/experimentations/network-inspector.html#gestion-adressage"
+               class="tool-documentation-link">
+
+              Documentation d'Address Space Manager
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../laboratoire/experimentations/network-inspector.html#gestion-projets"
+               class="tool-documentation-link">
+
+              Documentation de Network Project Manager
               <span aria-hidden="true">→</span>
 
             </a>
@@ -1340,7 +1811,7 @@
     </nav>
 
     <p class="footer-copy">
-      © 2026 TAKOUBAKOY LAB — Tous droits réservés.
+      © 2026–2027 TAKOUBAKOY LAB — Tous droits réservés.
     </p>
 
   </footer>
