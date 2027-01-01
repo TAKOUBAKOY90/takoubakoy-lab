@@ -2,6 +2,10 @@
    TAKOUBAKOY LAB — Network Inspector
 
    Version : 0.8.0
+   Development target : 0.9.0
+
+   Network Inspector Public API
+   Structured VLSM Results
 
    URL & IP Inspector
    IPv4 & IPv6 Subnet Calculators
@@ -18,23 +22,11 @@
    network-planner.js
 
    Independent integrations:
-   network-visualizer.js
-   network-visualizer-ui.js
-   network-exporter.js
-   network-exporter-ui.js
-
-   Advanced IPAM:
-   network-ipam.js
-   network-address-space.js
-   network-project-manager.js
-   network-ipam-ui.js
-
-   IP Range Analyzer
-   Range to CIDR
-   CIDR Exclusion
-   Network Conflict Analyzer
-   Address Space Manager
-   Network Project Manager
+   Network Visualizer
+   Network Exporter
+   Advanced IPAM
+   Network Workspace
+   Network Workspace Bridge
 
    Digital Independence
 ======================================== */
@@ -52,31 +44,40 @@
     const VERSION = "0.8.0";
 
     const MAX_INPUT_LENGTH = 4096;
+
     const MAX_PLANNER_INPUT_LENGTH = 32768;
+
     const MAX_DISPLAYED_PARAMETERS = 50;
 
-    /*
-      Les dix catégories historiques sont conservées.
-
-      Les modules Network Visualizer et Advanced IPAM
-      disposent de leurs propres états applicatifs.
-
-      Network Project Manager gère indépendamment
-      l'importation et l'exportation des projets JSON.
-    */
+    /* ========================================
+       ÉTAT APPLICATIF
+    ======================================== */
 
     const state = {
+
       url: null,
+
       ip: null,
+
       subnet: null,
+
       "ipv6-subnet": null,
+
       converter: null,
+
       membership: null,
+
       comparison: null,
+
       divider: null,
+
       vlsm: null,
+
       aggregator: null
+
     };
+
+    let vlsmSource = null;
 
     /* ========================================
        UTILITAIRES
@@ -97,8 +98,10 @@
       const element = getElement(id);
 
       if (element) {
+
         element.textContent =
           String(value ?? "Non disponible");
+
       }
 
     };
@@ -108,7 +111,9 @@
       const element = getElement(id);
 
       if (element) {
+
         element.value = String(value);
+
       }
 
     };
@@ -118,7 +123,9 @@
       const element = getElement(id);
 
       if (element) {
+
         element.hidden = hidden;
+
       }
 
     };
@@ -128,12 +135,15 @@
       const element = getElement(id);
 
       if (element) {
+
         element.disabled = disabled;
+
       }
 
     };
 
     const readInput = id =>
+
       String(getElement(id)?.value ?? "");
 
     const validateLength = (
@@ -144,7 +154,9 @@
       if (value.length > maximum) {
 
         throw new Error(
+
           `La saisie dépasse la limite de ${maximum} caractères.`
+
         );
 
       }
@@ -152,11 +164,15 @@
     };
 
     const formatNumber = value =>
+
       value.toLocaleString("fr-FR");
 
     const hasResults = () =>
+
       Object.values(state).some(
+
         result => result !== null
+
       );
 
     const updateExportControl = () => {
@@ -178,13 +194,19 @@
         window.TAKOUBAKOY_SUBNET_ANALYZER;
 
       if (
+
         !analyzer ||
+
         typeof analyzer.analyzeMembership !== "function" ||
+
         typeof analyzer.compareSubnets !== "function"
+
       ) {
 
         throw new Error(
+
           "Le moteur Subnet Analyzer n'est pas disponible. Actualisez la page et réessayez."
+
         );
 
       }
@@ -199,14 +221,21 @@
         window.TAKOUBAKOY_NETWORK_PLANNER;
 
       if (
+
         !planner ||
+
         typeof planner.divideSubnet !== "function" ||
+
         typeof planner.planVLSM !== "function" ||
+
         typeof planner.aggregateCIDR !== "function"
+
       ) {
 
         throw new Error(
+
           "Le moteur Network Planner n'est pas disponible. Actualisez la page et réessayez."
+
         );
 
       }
@@ -247,11 +276,17 @@
       const parts = value.split(".");
 
       return parts.length === 4 &&
+
         parts.every(part =>
+
           /^(0|[1-9]\d{0,2})$/.test(part) &&
+
           Number(part) <= 255
+
         )
+
         ? parts.map(Number)
+
         : null;
 
     };
@@ -264,46 +299,70 @@
         a === 0 && b === 0 &&
         c === 0 && d === 0
       ) {
+
         return "Adresse non spécifiée";
+
       }
 
       if (
         a === 255 && b === 255 &&
         c === 255 && d === 255
       ) {
+
         return "Adresse de diffusion limitée";
+
       }
 
       if (a === 127) {
+
         return "Boucle locale";
+
       }
 
       if (
+
         a === 10 ||
+
         (a === 172 && b >= 16 && b <= 31) ||
+
         (a === 192 && b === 168)
+
       ) {
+
         return "Adresse privée IPv4";
+
       }
 
       if (a === 169 && b === 254) {
+
         return "Adresse de liaison locale";
+
       }
 
       if (a === 100 && b >= 64 && b <= 127) {
+
         return "Espace d'adressage partagé";
+
       }
 
       if (a >= 224 && a <= 239) {
+
         return "Adresse multicast IPv4";
+
       }
 
       if (
+
         (a === 192 && b === 0 && c === 2) ||
+
         (a === 198 && b === 51 && c === 100) ||
+
         (a === 203 && b === 0 && c === 113)
+
       ) {
+
         return "Adresse réservée à la documentation";
+
       }
 
       return "Autre adresse IPv4 — portée non déterminée";
@@ -319,18 +378,27 @@
       let address = value.trim();
 
       if (
+
         address.startsWith("[") &&
+
         address.endsWith("]")
+
       ) {
+
         address = address.slice(1, -1);
+
       }
 
       if (!address.includes(":")) {
+
         return null;
+
       }
 
       if (!/^[0-9a-f:.]+$/i.test(address)) {
+
         return null;
+
       }
 
       try {
@@ -342,14 +410,21 @@
         const hostname = parsed.hostname;
 
         if (
+
           !hostname.startsWith("[") ||
+
           !hostname.endsWith("]")
+
         ) {
+
           return null;
+
         }
 
         return hostname
+
           .slice(1, -1)
+
           .toLowerCase();
 
       } catch {
@@ -363,41 +438,61 @@
     const classifyIPv6 = address => {
 
       if (address === "::") {
+
         return "Adresse non spécifiée";
+
       }
 
       if (address === "::1") {
+
         return "Boucle locale";
+
       }
 
       if (address.startsWith("::ffff:")) {
+
         return "Adresse IPv4 représentée en IPv6";
+
       }
 
       const firstGroup = parseInt(
+
         address.split(":")[0] || "0",
+
         16
+
       );
 
       if ((firstGroup & 0xfe00) === 0xfc00) {
+
         return "Adresse locale unique — ULA";
+
       }
 
       if ((firstGroup & 0xffc0) === 0xfe80) {
+
         return "Adresse de liaison locale";
+
       }
 
       if ((firstGroup & 0xff00) === 0xff00) {
+
         return "Adresse multicast IPv6";
+
       }
 
       const groups = address.split(":");
 
       if (
+
         groups[0] === "2001" &&
+
         groups[1] === "db8"
+
       ) {
+
         return "Adresse réservée à la documentation";
+
       }
 
       return "Autre adresse IPv6 — portée non déterminée";
@@ -417,7 +512,9 @@
       if (!address) {
 
         throw new Error(
+
           "Saisissez une adresse IPv4 ou IPv6."
+
         );
 
       }
@@ -427,9 +524,13 @@
       if (ipv4) {
 
         return {
+
           version: "IPv4",
+
           normalized: ipv4.join("."),
+
           scope: classifyIPv4(ipv4)
+
         };
 
       }
@@ -439,15 +540,21 @@
       if (ipv6) {
 
         return {
+
           version: "IPv6",
+
           normalized: ipv6,
+
           scope: classifyIPv6(ipv6)
+
         };
 
       }
 
       throw new Error(
+
         "Adresse IPv4 ou IPv6 non reconnue. Utilisez les calculateurs de sous-réseaux pour les préfixes CIDR."
+
       );
 
     };
@@ -459,22 +566,31 @@
     const inspectHostname = hostname => {
 
       if (parseIPv4(hostname)) {
+
         return "Adresse IPv4";
+
       }
 
       if (parseIPv6(hostname)) {
+
         return "Adresse IPv6";
+
       }
 
       if (hostname === "localhost") {
+
         return "Nom d'hôte local";
+
       }
 
       const domain = hostname.replace(/\.$/, "");
 
       if (
+
         domain.length === 0 ||
+
         domain.length > 253
+
       ) {
 
         return "Nom d'hôte non conforme au format DNS usuel";
@@ -486,7 +602,9 @@
       const valid = labels.every(label =>
 
         label.length >= 1 &&
+
         label.length <= 63 &&
+
         /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/i.test(label)
 
       );
@@ -498,7 +616,9 @@
       }
 
       return labels.length === 1
+
         ? "Nom d'hôte simple"
+
         : "Nom de domaine";
 
     };
@@ -516,7 +636,9 @@
       if (!value) {
 
         throw new Error(
+
           "Saisissez une URL à analyser."
+
         );
 
       }
@@ -524,7 +646,9 @@
       if (!/^https?:\/\//i.test(value)) {
 
         throw new Error(
+
           "Utilisez une URL complète commençant par http:// ou https://."
+
         );
 
       }
@@ -532,19 +656,25 @@
       if (/[\u0000-\u0020\u007f\\]/.test(value)) {
 
         throw new Error(
+
           "L'URL contient des espaces ou caractères non autorisés."
+
         );
 
       }
 
       const authority = value
+
         .slice(value.indexOf("://") + 3)
+
         .split(/[/?#]/)[0];
 
       if (!authority) {
 
         throw new Error(
+
           "Le nom d'hôte est manquant."
+
         );
 
       }
@@ -552,7 +682,9 @@
       if (authority.includes("@")) {
 
         throw new Error(
+
           "Les URL contenant des identifiants ne sont pas acceptées."
+
         );
 
       }
@@ -566,18 +698,25 @@
       } catch {
 
         throw new Error(
+
           "L'adresse URL n'a pas pu être interprétée."
+
         );
 
       }
 
       if (
+
         url.protocol !== "http:" &&
+
         url.protocol !== "https:"
+
       ) {
 
         throw new Error(
+
           "Seuls HTTP et HTTPS sont pris en charge."
+
         );
 
       }
@@ -585,24 +724,33 @@
       if (url.username || url.password) {
 
         throw new Error(
+
           "Les URL contenant des identifiants ne sont pas acceptées."
+
         );
 
       }
 
       const standardPort =
+
         url.protocol === "https:"
+
           ? "443"
+
           : "80";
 
       const parameters = Array.from(
+
         url.searchParams.entries()
+
       );
 
       return {
 
         protocol: url.protocol
+
           .replace(":", "")
+
           .toUpperCase(),
 
         hostname: url.hostname,
@@ -632,24 +780,33 @@
     const ipToNumber = octets =>
 
       octets.reduce(
+
         (value, octet) =>
           value * 256 + octet,
+
         0
+
       );
 
     const numberToIP = value =>
 
       [24, 16, 8, 0].map(
+
         shift =>
           Math.floor(value / 2 ** shift) % 256
+
       ).join(".");
 
     const numberToBinary = value =>
 
       value
+
         .toString(2)
+
         .padStart(32, "0")
+
         .match(/.{8}/g)
+
         .join(".");
 
     /* ========================================
@@ -661,13 +818,17 @@
       validateLength(input);
 
       const match =
+
         /^([^/]+)\/(0|[1-9]|[12]\d|3[0-2])$/
+
           .exec(input.trim());
 
       if (!match) {
 
         throw new Error(
+
           "Saisissez une adresse IPv4 avec un préfixe CIDR compris entre /0 et /32."
+
         );
 
       }
@@ -677,7 +838,9 @@
       if (!octets) {
 
         throw new Error(
+
           "L'adresse IPv4 fournie est invalide."
+
         );
 
       }
@@ -689,6 +852,7 @@
       const total = 2 ** (32 - prefix);
 
       const network =
+
         Math.floor(value / total) * total;
 
       const last = network + total - 1;
@@ -698,36 +862,43 @@
       const wildcard = total - 1;
 
       const firstHost =
+
         prefix <= 30
           ? network + 1
           : network;
 
       const lastHost =
+
         prefix <= 30
           ? last - 1
           : last;
 
       const hosts =
+
         prefix <= 30
           ? total - 2
           : total;
 
       let note =
+
         "Capacité théorique du sous-réseau. Les adresses effectivement attribuables dépendent de leur portée et de la configuration du réseau.";
 
       if (prefix === 31) {
 
         note =
+
           "Préfixe /31 : deux adresses hôtes sur une liaison point à point, selon la RFC 3021. Aucun broadcast dirigé distinct.";
 
       } else if (prefix === 32) {
 
         note =
+
           "Préfixe /32 : une seule adresse IPv4, correspondant à une route hôte. Aucun broadcast distinct.";
 
       } else if (prefix === 0) {
 
         note =
+
           "Préfixe /0 : ensemble de l'espace IPv4. Les nombres affichés sont théoriques et ne représentent pas des adresses universellement attribuables.";
 
       }
@@ -746,8 +917,11 @@
         wildcard: numberToIP(wildcard),
 
         broadcast:
+
           prefix <= 30
+
             ? numberToIP(last)
+
             : "Non applicable",
 
         first: numberToIP(firstHost),
@@ -785,12 +959,17 @@
       }
 
       const left = parts[0]
+
         ? parts[0].split(":")
+
         : [];
 
       const right =
+
         parts.length === 2 && parts[1]
+
           ? parts[1].split(":")
+
           : [];
 
       let groups;
@@ -798,6 +977,7 @@
       if (parts.length === 2) {
 
         const missing =
+
           8 - left.length - right.length;
 
         if (missing < 1) {
@@ -829,7 +1009,9 @@
         groups.length !== 8 ||
 
         groups.some(
+
           group => !/^[0-9a-f]{1,4}$/i.test(group)
+
         )
 
       ) {
@@ -841,8 +1023,11 @@
       }
 
       return groups.map(
+
         group =>
+
           group.toLowerCase().padStart(4, "0")
+
       );
 
     };
@@ -854,21 +1039,29 @@
     const fullIPv6 = value =>
 
       value
+
         .toString(16)
+
         .padStart(32, "0")
+
         .match(/.{4}/g)
+
         .join(":");
 
     const shortIPv6 = value => {
 
       const groups = fullIPv6(value)
+
         .split(":")
+
         .map(
-          group =>
-            parseInt(group, 16).toString(16)
+
+          group => parseInt(group, 16).toString(16)
+
         );
 
       let best = -1;
+
       let length = 0;
 
       for (let i = 0; i < 8;) {
@@ -884,8 +1077,11 @@
         let end = i;
 
         while (
+
           end < 8 &&
+
           groups[end] === "0"
+
         ) {
 
           end++;
@@ -895,6 +1091,7 @@
         if (end - i > length) {
 
           best = i;
+
           length = end - i;
 
         }
@@ -924,9 +1121,13 @@
     const ipv6ToBinary = value =>
 
       value
+
         .toString(2)
+
         .padStart(128, "0")
+
         .match(/.{16}/g)
+
         .join(":");
 
     /* ========================================
@@ -941,31 +1142,41 @@
       if (typeof BigInt !== "function") {
 
         throw new Error(
+
           "Ce navigateur ne prend pas en charge les calculs BigInt."
+
         );
 
       }
 
       const expanded = expandIPv6(
+
         normalized
+
       ).join(":");
 
       const value = BigInt(
+
         "0x" + expanded.replace(/:/g, "")
+
       );
 
       const one = BigInt(1);
 
       const total =
+
         one << BigInt(128 - prefix);
 
       const network =
+
         value / total * total;
 
       const last =
+
         network + total - one;
 
       const mask =
+
         (one << BigInt(128)) - total;
 
       return {
@@ -1002,16 +1213,23 @@
       validateLength(input);
 
       const match =
+
         /^([^/]+)\/(0|[1-9]\d{0,2})$/
+
           .exec(input.trim());
 
       if (
+
         !match ||
+
         Number(match[2]) > 128
+
       ) {
 
         throw new Error(
+
           "Saisissez une adresse IPv6 avec un préfixe CIDR compris entre /0 et /128."
+
         );
 
       }
@@ -1019,7 +1237,9 @@
       if (/[\s\[\]%]/.test(match[1])) {
 
         throw new Error(
+
           "Utilisez une adresse IPv6 sans crochets, espaces ou identifiant de zone."
+
         );
 
       }
@@ -1029,7 +1249,9 @@
       if (!normalized) {
 
         throw new Error(
+
           "L'adresse IPv6 fournie est invalide."
+
         );
 
       }
@@ -1037,26 +1259,33 @@
       const prefix = Number(match[2]);
 
       const block = calculateIPv6Block(
+
         normalized,
+
         prefix
+
       );
 
       let note =
+
         "Capacité mathématique du bloc IPv6. Les adresses effectivement attribuables dépendent de leur portée et de la configuration du réseau. IPv6 ne possède pas d'adresse de broadcast.";
 
       if (prefix === 0) {
 
         note =
+
           "Préfixe /0 : totalité de l'espace d'adressage IPv6. Ce nombre d'adresses est purement théorique.";
 
       } else if (prefix === 128) {
 
         note =
+
           "Préfixe /128 : une seule adresse IPv6. Aucun broadcast.";
 
       } else if (prefix === 127) {
 
         note =
+
           "Préfixe /127 : bloc de deux adresses IPv6. Leur utilisation dépend de la configuration du réseau.";
 
       }
@@ -1092,7 +1321,9 @@
       if (typeof BigInt !== "function") {
 
         throw new Error(
+
           "Ce navigateur ne prend pas en charge les calculs BigInt."
+
         );
 
       }
@@ -1100,7 +1331,9 @@
       if (!["ipv4", "ipv6"].includes(family)) {
 
         throw new Error(
+
           "Sélectionnez IPv4 ou IPv6."
+
         );
 
       }
@@ -1110,7 +1343,9 @@
       if (!address) {
 
         throw new Error(
+
           "Saisissez une valeur à convertir."
+
         );
 
       }
@@ -1120,6 +1355,7 @@
       const bits = isIPv4 ? 32 : 128;
 
       const max =
+
         (BigInt(1) << BigInt(bits)) - BigInt(1);
 
       let value;
@@ -1147,7 +1383,9 @@
           if (/[\s\[\]%/]/.test(address)) {
 
             throw new Error(
+
               "Utilisez une adresse IPv6 sans préfixe, crochets, espaces ou identifiant de zone."
+
             );
 
           }
@@ -1163,8 +1401,11 @@
           }
 
           value = BigInt(
+
             "0x" +
+
             expandIPv6(normalized).join("")
+
           );
 
         }
@@ -1172,12 +1413,17 @@
       } else if (format === "decimal") {
 
         if (
+
           !/^\d+$/.test(address) ||
+
           address.length > (isIPv4 ? 10 : 39)
+
         ) {
 
           throw new Error(
+
             "Saisissez un entier décimal non signé, sans séparateur."
+
           );
 
         }
@@ -1199,12 +1445,17 @@
           : address.replace(/^0b/i, "");
 
         if (
+
           !/^[01]+$/.test(digits) ||
+
           digits.length > bits
+
         ) {
 
           throw new Error(
+
             `Saisissez au maximum ${bits} bits binaires, ou une représentation complète groupée.`
+
           );
 
         }
@@ -1214,17 +1465,25 @@
       } else if (format === "hexadecimal") {
 
         const digits = address.replace(
+
           /^0x/i,
+
           ""
+
         );
 
         if (
+
           !/^[0-9a-f]+$/i.test(digits) ||
+
           digits.length > bits / 4
+
         ) {
 
           throw new Error(
+
             `Saisissez au maximum ${bits / 4} chiffres hexadécimaux.`
+
           );
 
         }
@@ -1234,18 +1493,25 @@
       } else {
 
         throw new Error(
+
           "Sélectionnez un format de saisie valide."
+
         );
 
       }
 
       if (
+
         value < BigInt(0) ||
+
         value > max
+
       ) {
 
         throw new Error(
+
           `Valeur hors de l'espace d'adressage ${isIPv4 ? "IPv4" : "IPv6"}.`
+
         );
 
       }
@@ -1279,8 +1545,11 @@
         decimal: value.toString(10),
 
         hexadecimal:
+
           "0x" +
+
           value.toString(16)
+
             .padStart(bits / 4, "0"),
 
         binary: isIPv4
@@ -1317,8 +1586,11 @@
       );
 
       return input
+
         .split(/\r\n|\n|\r/)
+
         .map(line => line.trim())
+
         .filter(Boolean);
 
     };
@@ -1330,7 +1602,9 @@
       if (!lines.length) {
 
         throw new Error(
+
           "Saisissez au moins un besoin en sous-réseau."
+
         );
 
       }
@@ -1338,7 +1612,9 @@
       if (lines.length > 128) {
 
         throw new Error(
+
           "La limite est de 128 besoins en sous-réseaux."
+
         );
 
       }
@@ -1346,32 +1622,45 @@
       return lines.map((line, index) => {
 
         const parts = line
+
           .split(";")
+
           .map(part => part.trim());
 
         if (parts.length === 1) {
 
           return {
+
             hosts: parts[0]
+
           };
 
         }
 
         if (
+
           parts.length !== 2 ||
+
           !parts[0] ||
+
           !parts[1]
+
         ) {
 
           throw new Error(
+
             `Ligne ${index + 1} invalide. Utilisez le format Nom;Nombre d'hôtes.`
+
           );
 
         }
 
         return {
+
           name: parts[0],
+
           hosts: parts[1]
+
         };
 
       });
@@ -1385,7 +1674,9 @@
       if (!lines.length) {
 
         throw new Error(
+
           "Saisissez au moins un bloc CIDR."
+
         );
 
       }
@@ -1393,7 +1684,9 @@
       if (lines.length > 256) {
 
         throw new Error(
+
           "La limite est de 256 blocs CIDR."
+
         );
 
       }
@@ -1409,7 +1702,9 @@
     const renderParameters = parameters => {
 
       const list = getElement(
+
         "ni-url-parameters"
+
       );
 
       if (!list) return;
@@ -1419,6 +1714,7 @@
       const addItem = value => {
 
         const item =
+
           document.createElement("li");
 
         item.textContent = value;
@@ -1442,18 +1738,25 @@
         .forEach(([name, value]) => {
 
           addItem(
+
             `${name || "(nom vide)"} = ${value || "(valeur vide)"}`
+
           );
 
         });
 
       if (
+
         parameters.length >
+
         MAX_DISPLAYED_PARAMETERS
+
       ) {
 
         addItem(
+
           `${parameters.length - MAX_DISPLAYED_PARAMETERS} paramètre(s) supplémentaire(s) non affiché(s).`
+
         );
 
       }
@@ -1478,11 +1781,13 @@
       entries.forEach(entry => {
 
         const item =
+
           document.createElement("li");
 
         item.className = "inspector-plan-row";
 
         const title =
+
           document.createElement("strong");
 
         title.textContent = entry.title;
@@ -1490,19 +1795,23 @@
         item.appendChild(title);
 
         const details =
+
           document.createElement("dl");
 
         details.className =
+
           "inspector-plan-details";
 
         entry.fields.forEach(([label, value]) => {
 
           const term =
+
             document.createElement("dt");
 
           term.textContent = label;
 
           const description =
+
             document.createElement("dd");
 
           description.textContent = String(value);
@@ -1738,6 +2047,7 @@
         "ni-divider-previous",
 
         !result ||
+
         result.startIndex === "0"
 
       );
@@ -1747,6 +2057,7 @@
         "ni-divider-next",
 
         !result ||
+
         result.nextIndex === null
 
       );
@@ -1761,11 +2072,20 @@
 
       state[type] = null;
 
+      if (type === "vlsm") {
+
+        vlsmSource = null;
+
+      }
+
       resultFields[type].forEach(field => {
 
         setValue(
+
           `ni-${type}-${field}`,
+
           "Non disponible"
+
         );
 
       });
@@ -1773,14 +2093,19 @@
       if (resultLists[type]) {
 
         getElement(
+
           resultLists[type]
+
         )?.replaceChildren();
 
       }
 
       setHidden(
+
         `ni-${type}-results`,
+
         true
+
       );
 
       updateDividerControls();
@@ -1792,19 +2117,27 @@
     const renderResult = (type, fields) => {
 
       Object.entries(fields).forEach(
+
         ([field, value]) => {
 
           setValue(
+
             `ni-${type}-${field}`,
+
             value
+
           );
 
         }
+
       );
 
       setHidden(
+
         `ni-${type}-results`,
+
         false
+
       );
 
     };
@@ -1850,7 +2183,9 @@
       executeAnalysis("url", () => {
 
         const result = inspectURL(
+
           readInput("ni-url-input")
+
         );
 
         renderResult("url", {
@@ -1880,8 +2215,6 @@
         });
 
         renderParameters(result.parameters);
-
-        /* Conservation des seules données exportables. */
 
         state.url = {
 
@@ -1924,7 +2257,9 @@
       executeAnalysis("ip", () => {
 
         const result = inspectIPAddress(
+
           readInput("ni-ip-input")
+
         );
 
         renderResult("ip", {
@@ -1960,7 +2295,9 @@
       executeAnalysis("subnet", () => {
 
         const result = calculateSubnet(
+
           readInput("ni-subnet-input")
+
         );
 
         renderResult("subnet", {
@@ -2016,7 +2353,9 @@
       executeAnalysis("ipv6-subnet", () => {
 
         const result = calculateIPv6Subnet(
+
           readInput("ni-ipv6-subnet-input")
+
         );
 
         renderResult("ipv6-subnet", {
@@ -2126,6 +2465,7 @@
       executeAnalysis("membership", () => {
 
         const result =
+
           getSubnetAnalyzer().analyzeMembership(
 
             readInput("ni-membership-address-input"),
@@ -2187,6 +2527,7 @@
       executeAnalysis("comparison", () => {
 
         const result =
+
           getSubnetAnalyzer().compareSubnets(
 
             readInput("ni-comparison-a-input"),
@@ -2208,7 +2549,9 @@
           "total-b": result.totalB,
 
           overlap: result.overlap
+
             ? "Oui"
+
             : "Non",
 
           relation: getRelationLabel(
@@ -2248,22 +2591,31 @@
       executeAnalysis("divider", () => {
 
         const cidr = readInput(
+
           "ni-divider-cidr-input"
+
         );
 
         const prefix = readInput(
+
           "ni-divider-prefix-input"
+
         );
 
         const startIndex = readInput(
+
           "ni-divider-index-input"
+
         );
 
         const limit = readInput(
+
           "ni-divider-limit-input"
+
         );
 
         const result =
+
           getNetworkPlanner().divideSubnet(
 
             cidr,
@@ -2277,7 +2629,9 @@
           );
 
         const endIndex = result.subnets[
+
           result.subnets.length - 1
+
         ].index;
 
         renderResult("divider", {
@@ -2339,10 +2693,15 @@
       const result = state.divider;
 
       if (
+
         !result ||
+
         result.nextIndex === null
+
       ) {
+
         return;
+
       }
 
       setInput(
@@ -2362,21 +2721,31 @@
       const result = state.divider;
 
       if (
+
         !result ||
+
         result.startIndex === "0"
+
       ) {
+
         return;
+
       }
 
       const current = BigInt(
+
         result.startIndex
+
       );
 
       const pageSize = BigInt(
+
         readInput("ni-divider-limit-input")
+
       );
 
       const previous =
+
         current > pageSize
 
           ? current - pageSize
@@ -2397,22 +2766,38 @@
 
     /* ========================================
        VLSM PLANNER
+
+       Conservation du résultat structuré
+       et des saisies ayant produit le plan.
     ======================================== */
 
     const runVLSMPlanner = () => {
 
       executeAnalysis("vlsm", () => {
 
+        const source = {
+
+          parent: readInput(
+            "ni-vlsm-cidr-input"
+          ),
+
+          requests: readInput(
+            "ni-vlsm-requests-input"
+          )
+
+        };
+
         const requests = parseVLSMRequests(
 
-          readInput("ni-vlsm-requests-input")
+          source.requests
 
         );
 
         const result =
+
           getNetworkPlanner().planVLSM(
 
-            readInput("ni-vlsm-cidr-input"),
+            source.parent,
 
             requests
 
@@ -2444,6 +2829,8 @@
 
         state.vlsm = result;
 
+        vlsmSource = source;
+
         setValue(
 
           "ni-vlsm-status",
@@ -2453,6 +2840,64 @@
         );
 
       });
+
+    };
+
+    /* ========================================
+       INTERFACE VLSM EN LECTURE SEULE
+
+       Retourne null si aucun plan valide
+       n'est disponible.
+
+       Vérifie également les valeurs actuelles
+       du formulaire pour éviter la transmission
+       de résultats devenus obsolètes.
+
+       structuredClone préserve les données
+       sans exposer l'état interne.
+    ======================================== */
+
+    const hasValidVLSMPlan = () => {
+
+      if (
+
+        !state.vlsm ||
+
+        !vlsmSource
+
+      ) {
+
+        return false;
+
+      }
+
+      return (
+
+        vlsmSource.parent ===
+
+          readInput("ni-vlsm-cidr-input") &&
+
+        vlsmSource.requests ===
+
+          readInput("ni-vlsm-requests-input")
+
+      );
+
+    };
+
+    const getVLSMPlan = () => {
+
+      if (!hasValidVLSMPlan()) {
+
+        return null;
+
+      }
+
+      return structuredClone(
+
+        state.vlsm
+
+      );
 
     };
 
@@ -2471,6 +2916,7 @@
         );
 
         const result =
+
           getNetworkPlanner().aggregateCIDR(blocks);
 
         renderResult("aggregator", {
@@ -2514,11 +2960,15 @@
     const runCodec = mode => {
 
       const input = readInput(
+
         "ni-codec-input"
+
       );
 
       const output = getElement(
+
         "ni-codec-output"
+
       );
 
       if (!output) return;
@@ -2532,7 +2982,9 @@
         if (!input.length) {
 
           throw new Error(
+
             "Saisissez un composant d'URL."
+
           );
 
         }
@@ -2588,6 +3040,7 @@
         ...entry.fields.map(
 
           ([label, value]) =>
+
             `${label} : ${value}`
 
         )
@@ -2599,13 +3052,17 @@
       if (!result) {
 
         return [
+
           "Aucune subdivision CIDR effectuée."
+
         ];
 
       }
 
       const endIndex = result.subnets[
+
         result.subnets.length - 1
+
       ].index;
 
       return [
@@ -2635,7 +3092,9 @@
         "Les indices commencent à zéro.",
 
         ...planEntriesToLines(
+
           dividerEntries(result)
+
         )
 
       ];
@@ -2647,7 +3106,9 @@
       if (!result) {
 
         return [
+
           "Aucun plan VLSM calculé."
+
         ];
 
       }
@@ -2671,7 +3132,9 @@
         "Planification IPv4 conventionnelle, avec exclusion des adresses réseau et broadcast du nombre d'hôtes.",
 
         ...planEntriesToLines(
+
           vlsmEntries(result)
+
         )
 
       ];
@@ -2683,7 +3146,9 @@
       if (!result) {
 
         return [
+
           "Aucune agrégation CIDR effectuée."
+
         ];
 
       }
@@ -2703,7 +3168,9 @@
         "L'agrégation conserve exactement l'ensemble des adresses couvertes par les blocs d'entrée.",
 
         ...planEntriesToLines(
+
           aggregatorEntries(result)
+
         )
 
       ];
@@ -2712,15 +3179,6 @@
 
     /* ========================================
        EXPORTATION DU RAPPORT TECHNIQUE TXT
-
-       Network Exporter gère indépendamment
-       les formats JSON et CSV.
-
-       Les modules Advanced IPAM ne sont pas
-       encore intégrés au rapport combiné.
-
-       Network Project Manager utilise
-       son propre fichier JSON de projet.
     ======================================== */
 
     const exportReport = () => {
@@ -2751,8 +3209,6 @@
 
       const ipv6Subnet = state["ipv6-subnet"];
 
-      /* ANALYSE URL */
-
       const urlLines = url ? [
 
         `Protocole : ${url.protocol}`,
@@ -2772,10 +3228,10 @@
         `Fragment : ${url.hasFragment ? "Présent" : "Absent"}`
 
       ] : [
-        "Aucune URL analysée."
-      ];
 
-      /* ANALYSE IP */
+        "Aucune URL analysée."
+
+      ];
 
       const ipLines = ip ? [
 
@@ -2786,10 +3242,10 @@
         `Catégorie : ${ip.scope}`
 
       ] : [
-        "Aucune adresse IP analysée."
-      ];
 
-      /* CALCUL IPV4 */
+        "Aucune adresse IP analysée."
+
+      ];
 
       const subnetLines = subnet ? [
 
@@ -2822,10 +3278,10 @@
         subnet.note
 
       ] : [
-        "Aucun sous-réseau IPv4 calculé."
-      ];
 
-      /* CALCUL IPV6 */
+        "Aucun sous-réseau IPv4 calculé."
+
+      ];
 
       const ipv6Lines = ipv6Subnet ? [
 
@@ -2858,10 +3314,10 @@
         ipv6Subnet.note
 
       ] : [
-        "Aucun sous-réseau IPv6 calculé."
-      ];
 
-      /* CONVERSION IP */
+        "Aucun sous-réseau IPv6 calculé."
+
+      ];
 
       const converterLines = converter ? [
 
@@ -2884,10 +3340,10 @@
         `Adresse compressée : ${converter.compressed}`
 
       ] : [
-        "Aucune conversion d'adresse IP effectuée."
-      ];
 
-      /* APPARTENANCE CIDR */
+        "Aucune conversion d'adresse IP effectuée."
+
+      ];
 
       const membershipLines = membership ? [
 
@@ -2910,10 +3366,10 @@
         `Nombre total d'adresses du bloc : ${membership.total}`
 
       ] : [
-        "Aucune analyse d'appartenance effectuée."
-      ];
 
-      /* COMPARAISON CIDR */
+        "Aucune analyse d'appartenance effectuée."
+
+      ];
 
       const comparisonLines = comparison ? [
 
@@ -2940,10 +3396,10 @@
         `Nombre exact d'adresses communes : ${comparison.commonCount}`
 
       ] : [
-        "Aucune comparaison de blocs CIDR effectuée."
-      ];
 
-      /* CONSTRUCTION DU RAPPORT FINAL */
+        "Aucune comparaison de blocs CIDR effectuée."
+
+      ];
 
       const report = [
 
@@ -3112,45 +3568,49 @@
         [report],
 
         {
+
           type: "text/plain;charset=utf-8"
+
         }
 
       );
 
       const urlObject =
+
         URL.createObjectURL(blob);
 
       const link =
+
         document.createElement("a");
 
       link.href = urlObject;
 
       link.download =
+
         "takoubakoy-network-inspector.txt";
 
       document.body.appendChild(link);
 
-      link.click();
+      try {
 
-      link.remove();
+        link.click();
 
-      setTimeout(() => {
+      } finally {
 
-        URL.revokeObjectURL(urlObject);
+        link.remove();
 
-      }, 1000);
+        setTimeout(() => {
+
+          URL.revokeObjectURL(urlObject);
+
+        }, 1000);
+
+      }
 
     };
 
     /* ========================================
        RÉINITIALISATION GÉNÉRALE
-
-       Les contrôleurs indépendants prennent
-       en charge leurs propres interfaces
-       avec le bouton ni-reset partagé.
-
-       Le contrôleur principal ne modifie pas
-       directement leurs états internes.
     ======================================== */
 
     const resetInspector = () => {
@@ -3195,8 +3655,6 @@
 
       });
 
-      /* VALEURS INITIALES */
-
       setInput(
         "ni-converter-family",
         "ipv4"
@@ -3217,13 +3675,11 @@
         "64"
       );
 
-      /* EFFACEMENT DES RÉSULTATS */
-
       Object.keys(resultFields).forEach(
-        clearResult
-      );
 
-      /* MESSAGES INITIAUX */
+        clearResult
+
+      );
 
       const defaultStatuses = {
 
@@ -3267,8 +3723,11 @@
         ([type, message]) => {
 
           setValue(
+
             `ni-${type}-status`,
+
             message
+
           );
 
         }
@@ -3363,7 +3822,9 @@
     ======================================== */
 
     getElement(
+
       "ni-codec-decode"
+
     )?.addEventListener(
 
       "click",
@@ -3373,7 +3834,9 @@
     );
 
     getElement(
+
       "ni-divider-previous"
+
     )?.addEventListener(
 
       "click",
@@ -3383,7 +3846,9 @@
     );
 
     getElement(
+
       "ni-divider-next"
+
     )?.addEventListener(
 
       "click",
@@ -3393,7 +3858,9 @@
     );
 
     getElement(
+
       "ni-export"
+
     )?.addEventListener(
 
       "click",
@@ -3403,7 +3870,9 @@
     );
 
     getElement(
+
       "ni-reset"
+
     )?.addEventListener(
 
       "click",
@@ -3469,8 +3938,11 @@
           ) {
 
             setInput(
+
               "ni-divider-index-input",
+
               "0"
+
             );
 
           }
@@ -3524,7 +3996,9 @@
     });
 
     getElement(
+
       "ni-divider-limit-input"
+
     )?.addEventListener(
 
       "change",
@@ -3550,7 +4024,9 @@
     ======================================== */
 
     getElement(
+
       "ni-codec-input"
+
     )?.addEventListener(
 
       "input",
@@ -3558,8 +4034,11 @@
       () => {
 
         setInput(
+
           "ni-codec-output",
+
           ""
+
         );
 
         setValue(
@@ -3575,22 +4054,7 @@
     );
 
     /* ========================================
-       INITIALISATION NETWORK INSPECTOR 0.8.0
-
-       Network Visualizer, Network Exporter
-       et Advanced IPAM sont initialisés
-       par leurs propres contrôleurs.
-
-       Advanced IPAM introduit :
-
-       - IP Range Analyzer
-       - Range to CIDR
-       - CIDR Exclusion
-       - Network Conflict Analyzer
-       - Address Space Manager
-       - Network Project Manager
-
-       Digital Independence
+       INITIALISATION
     ======================================== */
 
     setValue(
@@ -3603,7 +4067,37 @@
 
     resetInspector();
 
+    /* ========================================
+       INTERFACE PUBLIQUE NETWORK INSPECTOR
+
+       Prépare l'interconnexion entre :
+
+       VLSM Planner
+       Network Workspace
+       Network Workspace Bridge
+       Network Visualizer
+
+       Aucun accès direct en écriture
+       à l'état interne du contrôleur.
+    ======================================== */
+
+    globalThis.TAKOUBAKOY_NETWORK_INSPECTOR =
+
+      Object.freeze({
+
+        version: VERSION,
+
+        hasValidVLSMPlan,
+
+        getVLSMPlan
+
+      });
+
   };
+
+  /* ========================================
+     CHARGEMENT
+  ======================================== */
 
   if (document.readyState === "loading") {
 
@@ -3614,7 +4108,9 @@
       initNetworkInspector,
 
       {
+
         once: true
+
       }
 
     );
