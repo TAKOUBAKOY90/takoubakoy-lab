@@ -1,9 +1,8 @@
 /* ========================================
    TAKOUBAKOY LAB — Advanced IPAM Interface
 
-   Version : 1.0.0
-
-   Network Inspector v0.8.0
+   Network Workspace Integration
+   Development target : Network Inspector 0.9.0
 
    IP Range Analyzer
    Range to CIDR
@@ -34,35 +33,25 @@
   const initIPAM = () => {
 
     const root = document.getElementById(
-
       "network-inspector"
-
     );
 
     if (!root) return;
 
     if (
-
       root.querySelector("#ip-range-analyzer")
-
     ) return;
 
     const modules = [];
 
     const reference = root.querySelector(
-
       "#url-codec"
-
     ) || root.querySelector(
-
       "#inspector-report"
-
     );
 
     const navigation = root.querySelector(
-
       ".inspector-navigation"
-
     );
 
     /* ========================================
@@ -70,27 +59,19 @@
     ======================================== */
 
     const createElement = (
-
       tag,
-
       className = "",
-
       content = null
-
     ) => {
 
       const element = document.createElement(tag);
 
       if (className) {
-
         element.className = className;
-
       }
 
       if (content !== null) {
-
         element.textContent = String(content);
-
       }
 
       return element;
@@ -104,21 +85,14 @@
     };
 
     const createButton = (
-
       text,
-
       type = "button"
-
     ) => {
 
       const button = createElement(
-
         "button",
-
         "primary-link",
-
         text
-
       );
 
       button.type = type;
@@ -129,19 +103,16 @@
     const setStatus = (module, message) => {
 
       module.status.textContent = message;
-
     };
 
     const getErrorMessage = error =>
 
       error instanceof Error
-
         ? error.message
-
         : "Une erreur est survenue.";
 
     /* ========================================
-       RÉCUPÉRATION DES MOTEURS
+       MOTEURS SPÉCIALISÉS
     ======================================== */
 
     const getEngine = (name, methods) => {
@@ -153,19 +124,14 @@
         !engine ||
 
         methods.some(
-
           method =>
-
             typeof engine[method] !== "function"
-
         )
 
       ) {
 
         throw new Error(
-
           "Le moteur correspondant n'est pas disponible. Actualisez la page."
-
         );
       }
 
@@ -175,96 +141,96 @@
     const getIPAM = () =>
 
       getEngine(
-
         "TAKOUBAKOY_NETWORK_IPAM",
-
         [
-
           "analyzeRange",
-
           "rangeToCIDR",
-
           "excludeCIDR",
-
           "analyzeConflicts"
-
         ]
-
       );
 
     const getSpaceManager = () =>
 
       getEngine(
-
         "TAKOUBAKOY_NETWORK_ADDRESS_SPACE",
-
         [
-
           "analyzeSpace",
-
           "suggestAllocation"
-
         ]
-
       );
 
-    const getProjectManager = () =>
+    const getWorkspaceEngine = () =>
 
       getEngine(
-
-        "TAKOUBAKOY_NETWORK_PROJECT_MANAGER",
-
-        [
-
-          "createProject",
-
-          "updateProject",
-
-          "analyzeProject",
-
-          "validateProject",
-
-          "exportProject",
-
-          "importProject"
-
-        ]
-
+        "TAKOUBAKOY_NETWORK_WORKSPACE",
+        ["createWorkspace"]
       );
+
+    const getWorkspaceBridge = () =>
+
+      getEngine(
+        "TAKOUBAKOY_NETWORK_WORKSPACE_BRIDGE",
+        [
+          "createTransfer",
+          "isTransferCurrent",
+          "requireCurrentTransfer"
+        ]
+      );
+
+    /* ========================================
+       NETWORK WORKSPACE
+
+       Instance unique pour le gestionnaire
+       de projets de la page actuelle.
+    ======================================== */
+
+    let workspace = null;
+
+    const getWorkspace = () => {
+
+      if (!workspace) {
+
+        workspace = getWorkspaceEngine()
+
+          .createWorkspace();
+
+      }
+
+      return workspace;
+    };
+
+    const getWorkspaceSnapshot = () =>
+
+      workspace
+        ? workspace.getSnapshot()
+        : null;
 
     /* ========================================
        CRÉATION DES CHAMPS
     ======================================== */
 
     const createField = (
-
       module,
-
       id,
-
       labelText,
-
       placeholder,
-
       options = {}
-
     ) => {
 
       const label = createElement(
-
         "label",
-
         "",
-
         labelText
-
       );
 
       label.htmlFor = id;
 
       const field = createElement(
 
-        options.multiline ? "textarea" : "input"
+        options.multiline
+          ? "textarea"
+          : "input"
 
       );
 
@@ -291,19 +257,14 @@
       field.spellcheck = false;
 
       field.setAttribute(
-
         "autocapitalize",
-
         "none"
-
       );
 
       if (options.multiline) {
 
         field.classList.add(
-
           "planner-textarea"
-
         );
 
       }
@@ -315,13 +276,9 @@
       }
 
       append(
-
         module.form,
-
         label,
-
         field
-
       );
 
       module.fields.push(field);
@@ -332,13 +289,9 @@
     const addHelp = (module, message) => {
 
       const help = createElement(
-
         "p",
-
         "inspector-help",
-
         message
-
       );
 
       module.form.append(help);
@@ -349,11 +302,8 @@
     const createActions = module => {
 
       const actions = createElement(
-
         "div",
-
         "inspector-actions"
-
       );
 
       module.form.append(actions);
@@ -362,65 +312,43 @@
     };
 
     /* ========================================
-       CRÉATION D'UN MODULE
+       CRÉATION DES MODULES
     ======================================== */
 
     const createModule = (
-
       id,
-
       title,
-
       navigationTitle,
-
       description,
-
       initialStatus
-
     ) => {
 
       const section = createElement(
-
         "section",
-
         "inspector-section ipam-section"
-
       );
 
       section.id = id;
 
       const heading = createElement(
-
         "div",
-
         "section-heading"
-
       );
 
       append(
-
         heading,
-
         createElement("h2", "", title),
-
         createElement("p", "", description)
-
       );
 
       const panel = createElement(
-
         "div",
-
         "inspector-panel"
-
       );
 
       const form = createElement(
-
         "form",
-
         "inspector-form"
-
       );
 
       form.id = `ni-${id}-form`;
@@ -428,31 +356,21 @@
       form.autocomplete = "off";
 
       const status = createElement(
-
         "p",
-
         "inspector-status",
-
         initialStatus
-
       );
 
       status.id = `ni-${id}-status`;
 
       status.setAttribute(
-
         "role",
-
         "status"
-
       );
 
       const results = createElement(
-
         "div",
-
         "inspector-results"
-
       );
 
       results.id = `ni-${id}-results`;
@@ -460,25 +378,16 @@
       results.hidden = true;
 
       append(
-
         panel,
-
         form,
-
         status,
-
         results
-
       );
 
       append(
-
         section,
-
         heading,
-
         panel
-
       );
 
       if (reference) {
@@ -494,13 +403,9 @@
       if (navigation) {
 
         const link = createElement(
-
           "a",
-
           "",
-
           navigationTitle
-
         );
 
         link.href = "#" + id;
@@ -559,7 +464,6 @@
       module.results.replaceChildren();
 
       module.results.hidden = true;
-
     };
 
     const bindModule = (module, handler) => {
@@ -585,11 +489,8 @@
             clearResults(module);
 
             setStatus(
-
               module,
-
               getErrorMessage(error)
-
             );
 
           }
@@ -615,11 +516,8 @@
             }
 
             setStatus(
-
               module,
-
               "Saisie modifiée. Relancez l'analyse."
-
             );
 
           }
@@ -635,31 +533,20 @@
     ======================================== */
 
     const renderSummary = (
-
       target,
-
       title,
-
       entries
-
     ) => {
 
       const heading = createElement(
-
         "h3",
-
         "",
-
         title
-
       );
 
       const grid = createElement(
-
         "dl",
-
         "inspector-result-grid"
-
       );
 
       for (const entry of entries) {
@@ -671,9 +558,7 @@
           "div",
 
           highlight
-
             ? "inspector-result inspector-result-highlight"
-
             : "inspector-result"
 
         );
@@ -684,7 +569,11 @@
 
           createElement("dt", "", label),
 
-          createElement("dd", "", value ?? "Non disponible")
+          createElement(
+            "dd",
+            "",
+            value ?? "Non disponible"
+          )
 
         );
 
@@ -693,48 +582,30 @@
       }
 
       append(
-
         target,
-
         heading,
-
         grid
-
       );
-
     };
 
     /* ========================================
        LISTES PAGINÉES
-
-       Limite de 32 éléments affichés
-       simultanément dans le navigateur.
     ======================================== */
 
     const renderPagedList = (
-
       target,
-
       title,
-
       entries,
-
       transform
-
     ) => {
 
       const group = createElement(
-
         "div",
-
         "subnet-group"
-
       );
 
       group.append(
-
         createElement("h4", "", title)
-
       );
 
       if (!entries.length) {
@@ -742,13 +613,9 @@
         group.append(
 
           createElement(
-
             "p",
-
             "inspector-help",
-
             "Aucun élément."
-
           )
 
         );
@@ -756,85 +623,56 @@
         target.append(group);
 
         return;
-
       }
 
       const info = createElement(
-
         "p",
-
         "inspector-help"
-
       );
 
       info.setAttribute(
-
         "role",
-
         "status"
-
       );
 
       const list = createElement(
-
         "ul",
-
         "inspector-plan-list"
-
       );
 
       const controls = createElement(
-
         "div",
-
         "planner-pagination"
-
       );
 
       controls.setAttribute(
-
         "role",
-
         "group"
-
       );
 
       controls.setAttribute(
-
         "aria-label",
-
         `Pagination — ${title}`
-
       );
 
       const previous = createButton(
-
         "← Précédent"
-
       );
 
       const next = createButton(
-
         "Suivant →"
-
       );
 
       append(
-
         controls,
-
         previous,
-
         next
-
       );
 
       let page = 0;
 
       const pageCount = Math.ceil(
-
         entries.length / PAGE_SIZE
-
       );
 
       const renderPage = () => {
@@ -842,11 +680,8 @@
         const start = page * PAGE_SIZE;
 
         const end = Math.min(
-
           start + PAGE_SIZE,
-
           entries.length
-
         );
 
         list.replaceChildren();
@@ -854,51 +689,34 @@
         const fragment = document.createDocumentFragment();
 
         for (
-
           let index = start;
-
           index < end;
-
           index++
-
         ) {
 
           const entry = transform(
-
             entries[index],
-
             index
-
           );
 
           const item = createElement(
-
             "li",
-
             "inspector-plan-row"
-
           );
 
           item.append(
 
             createElement(
-
               "strong",
-
               "",
-
               entry.title
-
             )
 
           );
 
           const details = createElement(
-
             "dl",
-
             "inspector-plan-details"
-
           );
 
           for (const [label, value] of entry.fields) {
@@ -910,13 +728,9 @@
               createElement("dt", "", label),
 
               createElement(
-
                 "dd",
-
                 "",
-
                 value ?? "Non disponible"
-
               )
 
             );
@@ -978,15 +792,10 @@
       );
 
       append(
-
         group,
-
         info,
-
         controls,
-
         list
-
       );
 
       controls.hidden = pageCount <= 1;
@@ -994,17 +803,12 @@
       target.append(group);
 
       renderPage();
-
     };
 
     const renderBlocks = (
-
       target,
-
       title,
-
       blocks
-
     ) => {
 
       renderPagedList(
@@ -1044,9 +848,7 @@
       if (value.length > MAX_TEXT_LENGTH) {
 
         throw new Error(
-
           "La limite de saisie est dépassée."
-
         );
 
       }
@@ -1111,6 +913,18 @@
 
       });
 
+    const formatAllocations = allocations =>
+
+      allocations
+
+        .map(allocation =>
+
+          `${allocation.label};${allocation.cidr}`
+
+        )
+
+        .join("\n");
+
     /* ========================================
        LIBELLÉS DES DIAGNOSTICS
     ======================================== */
@@ -1158,11 +972,8 @@
     ======================================== */
 
     const renderDiagnostics = (
-
       target,
-
       analysis
-
     ) => {
 
       renderPagedList(
@@ -1186,11 +997,8 @@
             ["Bloc B", conflict.bCidr],
 
             [
-
               "Relation",
-
               relationLabel(conflict.relation)
-
             ],
 
             ["Intersection", conflict.intersection],
@@ -1230,15 +1038,12 @@
     };
 
     /* ========================================
-       AFFICHAGE ADDRESS SPACE MANAGER
+       ADDRESS SPACE MANAGER — AFFICHAGE
     ======================================== */
 
     const renderSpace = (
-
       target,
-
       analysis
-
     ) => {
 
       renderSummary(
@@ -1266,21 +1071,14 @@
           ["Occurrences d'allocation excédentaires", analysis.capacity.redundantClaims],
 
           [
-
             "Taux d'occupation",
-
             analysis.utilization.allocatedPercent + " %",
-
             true
-
           ],
 
           [
-
             "Taux d'espace libre",
-
             analysis.utilization.freePercent + " %"
-
           ],
 
           ["Allocations", analysis.allocationCount],
@@ -1332,11 +1130,9 @@
             ["Statut", allocationStatus(allocation.status)],
 
             [
-
               "Diagnostic",
-
-              allocation.issueMessage || "Aucune incompatibilité de famille ou de réseau parent"
-
+              allocation.issueMessage ||
+                "Aucune incompatibilité de famille ou de réseau parent"
             ]
 
           ]
@@ -1346,31 +1142,20 @@
       );
 
       renderBlocks(
-
         target,
-
         "Union des blocs alloués",
-
         analysis.allocatedBlocks
-
       );
 
       renderBlocks(
-
         target,
-
         "Blocs libres",
-
         analysis.freeBlocks
-
       );
 
       renderDiagnostics(
-
         target,
-
         analysis
-
       );
 
     };
@@ -1434,11 +1219,8 @@
     bindModule(rangeModule, () => {
 
       const result = getIPAM().analyzeRange(
-
         rangeFirst.value,
-
         rangeLast.value
-
       );
 
       renderSummary(
@@ -1472,11 +1254,8 @@
       );
 
       setStatus(
-
         rangeModule,
-
         "Analyse de la plage terminée."
-
       );
 
     });
@@ -1525,18 +1304,18 @@
 
     createActions(conversionModule).append(
 
-      createButton("Convertir en blocs CIDR", "submit")
+      createButton(
+        "Convertir en blocs CIDR",
+        "submit"
+      )
 
     );
 
     bindModule(conversionModule, () => {
 
       const result = getIPAM().rangeToCIDR(
-
         conversionFirst.value,
-
         conversionLast.value
-
       );
 
       renderSummary(
@@ -1574,11 +1353,8 @@
       );
 
       setStatus(
-
         conversionModule,
-
         "Conversion exacte terminée."
-
       );
 
     });
@@ -1645,7 +1421,10 @@
 
     createActions(exclusionModule).append(
 
-      createButton("Calculer les exclusions", "submit")
+      createButton(
+        "Calculer les exclusions",
+        "submit"
+      )
 
     );
 
@@ -1708,11 +1487,8 @@
       );
 
       setStatus(
-
         exclusionModule,
-
         "Soustraction CIDR terminée."
-
       );
 
     });
@@ -1779,7 +1555,10 @@
 
     createActions(conflictModule).append(
 
-      createButton("Analyser les conflits", "submit")
+      createButton(
+        "Analyser les conflits",
+        "submit"
+      )
 
     );
 
@@ -1826,11 +1605,8 @@
       );
 
       renderDiagnostics(
-
         conflictModule.results,
-
         result
-
       );
 
       setStatus(
@@ -1931,7 +1707,10 @@
 
     createActions(spaceModule).append(
 
-      createButton("Analyser l'espace d'adressage", "submit")
+      createButton(
+        "Analyser l'espace d'adressage",
+        "submit"
+      )
 
     );
 
@@ -1940,9 +1719,7 @@
       const manager = getSpaceManager();
 
       const entries = readAllocations(
-
         spaceEntries.value
-
       );
 
       const result = manager.analyzeSpace(
@@ -1972,21 +1749,15 @@
       }
 
       renderSpace(
-
         spaceModule.results,
-
         result
-
       );
 
       if (suggestion) {
 
         const group = createElement(
-
           "div",
-
           "subnet-group"
-
         );
 
         renderSummary(
@@ -1997,11 +1768,20 @@
 
           [
 
-            ["Préfixe demandé", "/" + suggestion.prefix],
+            [
+              "Préfixe demandé",
+              "/" + suggestion.prefix
+            ],
 
-            ["Adresses demandées", suggestion.requiredAddresses],
+            [
+              "Adresses demandées",
+              suggestion.requiredAddresses
+            ],
 
-            ["Bloc disponible", suggestion.available ? "Oui" : "Non"],
+            [
+              "Bloc disponible",
+              suggestion.available ? "Oui" : "Non"
+            ],
 
             [
 
@@ -2157,10 +1937,12 @@
 
     );
 
+    /* ========================================
+       ACTIONS DU PROJET
+    ======================================== */
+
     const projectActions = createActions(
-
       projectModule
-
     );
 
     const validateButton = createButton(
@@ -2172,9 +1954,7 @@
     );
 
     const exportButton = createButton(
-
       "Sauvegarder le projet JSON"
-
     );
 
     exportButton.id = "ni-project-export";
@@ -2182,9 +1962,7 @@
     exportButton.disabled = true;
 
     const newButton = createButton(
-
       "Nouveau projet"
-
     );
 
     newButton.id = "ni-project-new";
@@ -2201,7 +1979,89 @@
 
     );
 
-    /* Champ d'importation */
+    /* ========================================
+       INDICATEUR NETWORK WORKSPACE
+    ======================================== */
+
+    const workspaceStatus = createElement(
+
+      "p",
+
+      "subnet-note",
+
+      "Aucun projet actif dans Network Workspace."
+
+    );
+
+    workspaceStatus.id =
+
+      "ni-project-workspace-status";
+
+    workspaceStatus.setAttribute(
+
+      "role",
+
+      "status"
+
+    );
+
+    projectModule.form.append(
+      workspaceStatus
+    );
+
+    /* ========================================
+       TRANSFERTS INTER-MODULES
+    ======================================== */
+
+    const transferActions = createActions(
+      projectModule
+    );
+
+    const spaceTransferButton = createButton(
+
+      "Ouvrir dans Address Space Manager"
+
+    );
+
+    spaceTransferButton.id =
+
+      "ni-project-transfer-space";
+
+    spaceTransferButton.disabled = true;
+
+    const conflictTransferButton = createButton(
+
+      "Ouvrir dans Network Conflict Analyzer"
+
+    );
+
+    conflictTransferButton.id =
+
+      "ni-project-transfer-conflicts";
+
+    conflictTransferButton.disabled = true;
+
+    append(
+
+      transferActions,
+
+      spaceTransferButton,
+
+      conflictTransferButton
+
+    );
+
+    addHelp(
+
+      projectModule,
+
+      "Les transferts remplacent les saisies du module destinataire par une copie de la révision actuelle du projet. Les analyses transférées restent indépendantes du projet."
+
+    );
+
+    /* ========================================
+       IMPORTATION DES PROJETS
+    ======================================== */
 
     const fileLabel = createElement(
 
@@ -2213,15 +2073,23 @@
 
     );
 
-    fileLabel.htmlFor = "ni-project-file-input";
+    fileLabel.htmlFor =
 
-    const fileInput = createElement("input");
+      "ni-project-file-input";
+
+    const fileInput = createElement(
+      "input"
+    );
 
     fileInput.type = "file";
 
-    fileInput.id = "ni-project-file-input";
+    fileInput.id =
 
-    fileInput.accept = ".json,application/json";
+      "ni-project-file-input";
+
+    fileInput.accept =
+
+      ".json,application/json";
 
     const importButton = createButton(
 
@@ -2229,7 +2097,9 @@
 
     );
 
-    importButton.id = "ni-project-import";
+    importButton.id =
+
+      "ni-project-import";
 
     append(
 
@@ -2247,27 +2117,127 @@
 
       projectModule,
 
-      "Les projets sont sauvegardés dans des fichiers locaux. Un fichier importé remplace le brouillon actuel. Aucun historique persistant automatique n'est créé."
+      "Les projets restent en mémoire pendant la session. Nouveau projet, Restaurer le projet et la réinitialisation générale remplacent ou effacent le projet actif. Sauvegardez vos modifications auparavant. Aucun historique persistant automatique n'est créé."
 
     );
 
     /* ========================================
-       ÉTAT DU GESTIONNAIRE DE PROJETS
+       ÉTAT DE L'INTERFACE
+
+       Le projet actif et son analyse sont
+       gérés exclusivement par Workspace.
+
+       L'interface conserve seulement :
+
+       - la révision actuellement validée ;
+       - l'état du formulaire ;
+       - le contrôle des importations.
     ======================================== */
 
-    let currentProject = null;
+    let validatedRevision = null;
 
-    let validatedProject = null;
+    let draftDirty = false;
 
-    let projectRevision = 0;
+    let importRevision = 0;
+
+    let importPending = false;
+
+    /* ========================================
+       SYNCHRONISATION DES COMMANDES
+    ======================================== */
+
+    const hasValidatedProject = () => {
+
+      const snapshot = getWorkspaceSnapshot();
+
+      return Boolean(
+
+        snapshot?.hasProject &&
+
+        !draftDirty &&
+
+        !importPending &&
+
+        validatedRevision !== null &&
+
+        validatedRevision === snapshot.revision
+
+      );
+
+    };
+
+    const syncWorkspaceState = () => {
+
+      const snapshot = getWorkspaceSnapshot();
+
+      const ready = hasValidatedProject();
+
+      exportButton.disabled = !ready;
+
+      spaceTransferButton.disabled = !ready;
+
+      conflictTransferButton.disabled = !ready;
+
+      if (importPending) {
+
+        workspaceStatus.textContent =
+
+          "Importation du projet en cours.";
+
+        return;
+      }
+
+      if (draftDirty) {
+
+        workspaceStatus.textContent =
+
+          "Modifications du formulaire non validées. Validez le projet avant de le sauvegarder ou de le transférer.";
+
+        return;
+      }
+
+      if (!snapshot?.hasProject) {
+
+        workspaceStatus.textContent =
+
+          "Aucun projet actif dans Network Workspace.";
+
+        return;
+      }
+
+      const saveState = snapshot.dirty
+
+        ? "Modifications non sauvegardées."
+
+        : "Aucune modification depuis l'importation ou la dernière génération du fichier JSON.";
+
+      workspaceStatus.textContent =
+
+        `Projet actif : ${snapshot.project.name} — Révision ${snapshot.revision}. ${saveState}`;
+
+    };
+
+    /* ========================================
+       INVALIDATION DU FORMULAIRE
+    ======================================== */
+
+    const cancelPendingImport = () => {
+
+      importRevision++;
+
+      importPending = false;
+
+    };
 
     const invalidateProject = () => {
 
-      projectRevision++;
+      cancelPendingImport();
 
-      validatedProject = null;
+      validatedRevision = null;
 
-      exportButton.disabled = true;
+      draftDirty = true;
+
+      syncWorkspaceState();
 
     };
 
@@ -2280,9 +2250,7 @@
       parentCidr: projectParent.value,
 
       allocations: readAllocations(
-
         projectEntries.value
-
       )
 
     });
@@ -2295,19 +2263,25 @@
 
       projectParent.value = project.parentCidr;
 
-      projectEntries.value = project.allocations
-
-        .map(allocation =>
-
-          `${allocation.label};${allocation.cidr}`
-
-        )
-
-        .join("\n");
+      projectEntries.value = formatAllocations(
+        project.allocations
+      );
 
     };
 
-    const renderProject = validation => {
+    /* ========================================
+       AFFICHAGE DU PROJET ACTIF
+    ======================================== */
+
+    const renderProject = snapshot => {
+
+      if (!snapshot?.hasProject) {
+
+        throw new Error(
+          "Aucun projet actif."
+        );
+
+      }
 
       const {
 
@@ -2315,7 +2289,7 @@
 
         analysis
 
-      } = validation;
+      } = snapshot;
 
       clearResults(projectModule);
 
@@ -2354,22 +2328,21 @@
       );
 
       renderSpace(
-
         group,
-
         analysis
-
       );
 
       projectModule.results.append(group);
 
       projectModule.results.hidden = false;
 
-      currentProject = project;
+      validatedRevision = snapshot.revision;
 
-      validatedProject = project;
+      draftDirty = false;
 
-      exportButton.disabled = false;
+      importPending = false;
+
+      syncWorkspaceState();
 
       setStatus(
 
@@ -2386,7 +2359,10 @@
     };
 
     /* ========================================
-       VALIDATION DU PROJET
+       VALIDATION ET MODIFICATION
+
+       Les transactions et révisions sont
+       contrôlées par Network Workspace.
     ======================================== */
 
     projectModule.onInvalidate =
@@ -2397,39 +2373,41 @@
 
       invalidateProject();
 
-      const manager = getProjectManager();
+      const activeWorkspace = getWorkspace();
 
       const fields = readProjectFields();
 
-      const project = currentProject
+      const before = activeWorkspace.getSnapshot();
 
-        ? manager.updateProject(
+      if (before.hasProject) {
 
-            currentProject,
+        activeWorkspace.updateProject(fields);
 
-            fields
+      } else {
 
-          )
+        activeWorkspace.createProject(fields);
 
-        : manager.createProject(fields);
+      }
 
-      const validation = manager.validateProject(
+      const snapshot =
 
-        project
+        activeWorkspace.getSnapshot();
 
-      );
+      setProjectFields(snapshot.project);
 
-      setProjectFields(validation.project);
-
-      renderProject(validation);
+      renderProject(snapshot);
 
     });
 
     /* ========================================
-       TÉLÉCHARGEMENT JSON LOCAL
+       TÉLÉCHARGEMENT LOCAL
     ======================================== */
 
-    const downloadJSON = content => {
+    const downloadJSON = (
+      content,
+      fileName,
+      mimeType
+    ) => {
 
       const blob = new Blob(
 
@@ -2437,7 +2415,8 @@
 
         {
 
-          type: "application/json;charset=utf-8"
+          type: mimeType ||
+            "application/json;charset=utf-8"
 
         }
 
@@ -2449,7 +2428,7 @@
 
       link.href = objectURL;
 
-      link.download = "takoubakoy-network-project.json";
+      link.download = fileName;
 
       try {
 
@@ -2473,21 +2452,65 @@
 
     };
 
+    /* ========================================
+       EXPORTATION ATOMIQUE DU PROJET
+    ======================================== */
+
     exportButton.addEventListener(
 
       "click",
 
       () => {
 
-        if (!validatedProject) return;
+        if (!hasValidatedProject()) return;
 
         try {
 
-          const content = getProjectManager()
+          const activeWorkspace = getWorkspace();
 
-            .exportProject(validatedProject);
+          const prepared =
 
-          downloadJSON(content);
+            activeWorkspace.prepareExport();
+
+          if (
+
+            !activeWorkspace.isCurrentRevision(
+              prepared.revision
+            )
+
+          ) {
+
+            throw new Error(
+              "Le projet a été modifié. Relancez la sauvegarde."
+            );
+
+          }
+
+          downloadJSON(
+
+            prepared.content,
+
+            prepared.fileName,
+
+            prepared.mimeType
+
+          );
+
+          /*
+
+            Le fichier a été transmis
+            au mécanisme de téléchargement.
+
+            Le navigateur ne garantit pas
+            son enregistrement physique.
+
+          */
+
+          activeWorkspace.markSaved(
+            prepared.revision
+          );
+
+          syncWorkspaceState();
 
           setStatus(
 
@@ -2498,6 +2521,8 @@
           );
 
         } catch (error) {
+
+          syncWorkspaceState();
 
           setStatus(
 
@@ -2514,7 +2539,7 @@
     );
 
     /* ========================================
-       RESTAURATION DU PROJET
+       RESTAURATION TRANSACTIONNELLE
     ======================================== */
 
     importButton.addEventListener(
@@ -2536,7 +2561,6 @@
           );
 
           return;
-
         }
 
         if (file.size > MAX_FILE_BYTES) {
@@ -2550,18 +2574,13 @@
           );
 
           return;
-
         }
 
-        /*
-          Un résultat d'importation ancien
-          ne doit pas remplacer une saisie
-          ou un projet plus récent.
-        */
+        const revision = ++importRevision;
 
-        const revision = ++projectRevision;
+        importPending = true;
 
-        exportButton.disabled = true;
+        syncWorkspaceState();
 
         setStatus(
 
@@ -2575,25 +2594,48 @@
 
           const content = await file.text();
 
-          if (revision !== projectRevision) {
+          if (revision !== importRevision) {
 
             return;
-
           }
 
-          const restored = getProjectManager()
+          const activeWorkspace = getWorkspace();
 
-            .importProject(content);
+          /*
 
-          if (revision !== projectRevision) {
+            Le bouton Restaurer le projet
+            constitue une demande explicite
+            de remplacement du projet actif.
+
+            Workspace valide le fichier
+            avant de modifier son état.
+
+          */
+
+          activeWorkspace.importProject(
+
+            content,
+
+            {
+
+              discardChanges: true
+
+            }
+
+          );
+
+          if (revision !== importRevision) {
 
             return;
-
           }
 
-          setProjectFields(restored.project);
+          const snapshot =
 
-          renderProject(restored);
+            activeWorkspace.getSnapshot();
+
+          setProjectFields(snapshot.project);
+
+          renderProject(snapshot);
 
           fileInput.value = "";
 
@@ -2601,7 +2643,7 @@
 
             projectModule,
 
-            restored.analysis.isValid
+            snapshot.analysis.isValid
 
               ? "Projet restauré avec succès."
 
@@ -2611,15 +2653,240 @@
 
         } catch (error) {
 
-          if (revision !== projectRevision) {
+          if (revision !== importRevision) {
 
             return;
-
           }
 
-          exportButton.disabled =
+          importPending = false;
 
-            !validatedProject;
+          syncWorkspaceState();
+
+          setStatus(
+
+            projectModule,
+
+            getErrorMessage(error)
+
+          );
+
+        }
+
+      }
+
+    );
+
+    /* ========================================
+       CHANGEMENT DU FICHIER SÉLECTIONNÉ
+    ======================================== */
+
+    fileInput.addEventListener(
+
+      "change",
+
+      () => {
+
+        if (!importPending) return;
+
+        cancelPendingImport();
+
+        syncWorkspaceState();
+
+        setStatus(
+
+          projectModule,
+
+          "Sélection du fichier modifiée. Relancez l'importation."
+
+        );
+
+      }
+
+    );
+
+    /* ========================================
+       TRANSFERTS INTER-MODULES
+
+       Les transferts utilisent uniquement
+       une révision validée et actuelle.
+
+       Le module destinataire reçoit une copie
+       indépendante du projet.
+    ======================================== */
+
+    const transferProject = target => {
+
+      if (!hasValidatedProject()) {
+
+        throw new Error(
+
+          "Validez le projet avant de le transférer."
+
+        );
+
+      }
+
+      const activeWorkspace = getWorkspace();
+
+      const bridge = getWorkspaceBridge();
+
+      const transfer = bridge.createTransfer(
+
+        activeWorkspace,
+
+        target
+
+      );
+
+      bridge.requireCurrentTransfer(
+
+        activeWorkspace,
+
+        transfer,
+
+        target
+
+      );
+
+      const allocations = formatAllocations(
+
+        transfer.allocations
+
+      );
+
+      if (allocations.length > MAX_TEXT_LENGTH) {
+
+        throw new Error(
+
+          "Les allocations dépassent la limite de saisie du module destinataire."
+
+        );
+
+      }
+
+      let destination;
+
+      if (target === "address-space-manager") {
+
+        destination = spaceModule;
+
+        clearResults(spaceModule);
+
+        spaceParent.value = transfer.parentCidr;
+
+        spaceEntries.value = allocations;
+
+        spacePrefix.value = "";
+
+      } else if (
+
+        target === "network-conflict-analyzer"
+
+      ) {
+
+        destination = conflictModule;
+
+        clearResults(conflictModule);
+
+        conflictParent.value = transfer.parentCidr;
+
+        conflictEntries.value = allocations;
+
+      } else {
+
+        throw new Error(
+
+          "Module destinataire non pris en charge."
+
+        );
+
+      }
+
+      /*
+        Les données ont été copiées.
+
+        L'analyse est effectuée à partir
+        de cette copie et non d'une liaison
+        permanente vers le projet.
+      */
+
+      setStatus(
+
+        destination,
+
+        "Projet transféré. Analyse en cours."
+
+      );
+
+      destination.form.requestSubmit();
+
+      setStatus(
+
+        projectModule,
+
+        `Projet transféré vers ${
+
+          target === "address-space-manager"
+
+            ? "Address Space Manager"
+
+            : "Network Conflict Analyzer"
+
+        } — Révision ${transfer.revision}.`
+
+      );
+
+      destination.section.scrollIntoView({
+
+        behavior: "auto",
+
+        block: "start"
+
+      });
+
+    };
+
+    spaceTransferButton.addEventListener(
+
+      "click",
+
+      () => {
+
+        try {
+
+          transferProject(
+            "address-space-manager"
+          );
+
+        } catch (error) {
+
+          setStatus(
+
+            projectModule,
+
+            getErrorMessage(error)
+
+          );
+
+        }
+
+      }
+
+    );
+
+    conflictTransferButton.addEventListener(
+
+      "click",
+
+      () => {
+
+        try {
+
+          transferProject(
+            "network-conflict-analyzer"
+          );
+
+        } catch (error) {
 
           setStatus(
 
@@ -2641,13 +2908,27 @@
 
     const resetProject = () => {
 
-      currentProject = null;
+      cancelPendingImport();
 
-      invalidateProject();
+      if (workspace) {
+
+        workspace.clear({
+
+          discardChanges: true
+
+        });
+
+      }
+
+      validatedRevision = null;
+
+      draftDirty = false;
 
       projectModule.form.reset();
 
       clearResults(projectModule);
+
+      syncWorkspaceState();
 
       setStatus(
 
@@ -2665,7 +2946,25 @@
 
       "click",
 
-      resetProject
+      () => {
+
+        try {
+
+          resetProject();
+
+        } catch (error) {
+
+          setStatus(
+
+            projectModule,
+
+            getErrorMessage(error)
+
+          );
+
+        }
+
+      }
 
     );
 
@@ -2677,13 +2976,15 @@
 
       for (const module of modules) {
 
-        module.form.reset();
-
-        clearResults(module);
-
         if (module.onReset) {
 
           module.onReset();
+
+        } else {
+
+          module.form.reset();
+
+          clearResults(module);
 
         }
 
@@ -2715,15 +3016,27 @@
 
     /* ========================================
        INTERFACE PUBLIQUE
+
+       L'état interne du Workspace n'est
+       pas exposé en écriture.
+
+       Les consommateurs peuvent consulter
+       un instantané indépendant.
     ======================================== */
 
     globalThis.TAKOUBAKOY_NETWORK_IPAM_UI =
 
       Object.freeze({
 
-        version: VERSION
+        version: VERSION,
+
+        getWorkspaceSnapshot,
+
+        hasValidatedProject
 
       });
+
+    syncWorkspaceState();
 
   };
 
