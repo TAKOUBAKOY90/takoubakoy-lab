@@ -1,8 +1,12 @@
 /* ========================================
    TAKOUBAKOY LAB — Advanced IPAM Interface
 
-   Network Workspace Integration
+   Version : 1.0.0
    Development target : Network Inspector 0.9.0
+
+   Network Workspace Integration
+   VLSM Project Creation
+   Inter-Module Transfers
 
    IP Range Analyzer
    Range to CIDR
@@ -75,6 +79,7 @@
       }
 
       return element;
+
     };
 
     const append = (parent, ...children) => {
@@ -82,6 +87,7 @@
       parent.append(...children);
 
       return parent;
+
     };
 
     const createButton = (
@@ -98,17 +104,21 @@
       button.type = type;
 
       return button;
+
     };
 
     const setStatus = (module, message) => {
 
       module.status.textContent = message;
+
     };
 
     const getErrorMessage = error =>
 
       error instanceof Error
+
         ? error.message
+
         : "Une erreur est survenue.";
 
     /* ========================================
@@ -124,65 +134,94 @@
         !engine ||
 
         methods.some(
+
           method =>
             typeof engine[method] !== "function"
+
         )
 
       ) {
 
         throw new Error(
+
           "Le moteur correspondant n'est pas disponible. Actualisez la page."
+
         );
+
       }
 
       return engine;
+
     };
 
     const getIPAM = () =>
 
       getEngine(
+
         "TAKOUBAKOY_NETWORK_IPAM",
+
         [
           "analyzeRange",
           "rangeToCIDR",
           "excludeCIDR",
           "analyzeConflicts"
         ]
+
       );
 
     const getSpaceManager = () =>
 
       getEngine(
+
         "TAKOUBAKOY_NETWORK_ADDRESS_SPACE",
+
         [
           "analyzeSpace",
           "suggestAllocation"
         ]
+
       );
 
     const getWorkspaceEngine = () =>
 
       getEngine(
+
         "TAKOUBAKOY_NETWORK_WORKSPACE",
+
         ["createWorkspace"]
+
       );
 
     const getWorkspaceBridge = () =>
 
       getEngine(
+
         "TAKOUBAKOY_NETWORK_WORKSPACE_BRIDGE",
+
         [
           "createTransfer",
           "isTransferCurrent",
-          "requireCurrentTransfer"
+          "requireCurrentTransfer",
+          "importVLSM"
         ]
+
+      );
+
+    const getInspector = () =>
+
+      getEngine(
+
+        "TAKOUBAKOY_NETWORK_INSPECTOR",
+
+        [
+          "hasValidVLSMPlan",
+          "getVLSMPlan"
+        ]
+
       );
 
     /* ========================================
        NETWORK WORKSPACE
-
-       Instance unique pour le gestionnaire
-       de projets de la page actuelle.
     ======================================== */
 
     let workspace = null;
@@ -198,12 +237,15 @@
       }
 
       return workspace;
+
     };
 
     const getWorkspaceSnapshot = () =>
 
       workspace
+
         ? workspace.getSnapshot()
+
         : null;
 
     /* ========================================
@@ -229,7 +271,9 @@
       const field = createElement(
 
         options.multiline
+
           ? "textarea"
+
           : "input"
 
       );
@@ -257,14 +301,19 @@
       field.spellcheck = false;
 
       field.setAttribute(
+
         "autocapitalize",
+
         "none"
+
       );
 
       if (options.multiline) {
 
         field.classList.add(
+
           "planner-textarea"
+
         );
 
       }
@@ -276,39 +325,53 @@
       }
 
       append(
+
         module.form,
+
         label,
+
         field
+
       );
 
       module.fields.push(field);
 
       return field;
+
     };
 
     const addHelp = (module, message) => {
 
       const help = createElement(
+
         "p",
+
         "inspector-help",
+
         message
+
       );
 
       module.form.append(help);
 
       return help;
+
     };
 
     const createActions = module => {
 
       const actions = createElement(
+
         "div",
+
         "inspector-actions"
+
       );
 
       module.form.append(actions);
 
       return actions;
+
     };
 
     /* ========================================
@@ -324,31 +387,47 @@
     ) => {
 
       const section = createElement(
+
         "section",
+
         "inspector-section ipam-section"
+
       );
 
       section.id = id;
 
       const heading = createElement(
+
         "div",
+
         "section-heading"
+
       );
 
       append(
+
         heading,
+
         createElement("h2", "", title),
+
         createElement("p", "", description)
+
       );
 
       const panel = createElement(
+
         "div",
+
         "inspector-panel"
+
       );
 
       const form = createElement(
+
         "form",
+
         "inspector-form"
+
       );
 
       form.id = `ni-${id}-form`;
@@ -356,21 +435,31 @@
       form.autocomplete = "off";
 
       const status = createElement(
+
         "p",
+
         "inspector-status",
+
         initialStatus
+
       );
 
       status.id = `ni-${id}-status`;
 
       status.setAttribute(
+
         "role",
+
         "status"
+
       );
 
       const results = createElement(
+
         "div",
+
         "inspector-results"
+
       );
 
       results.id = `ni-${id}-results`;
@@ -378,16 +467,25 @@
       results.hidden = true;
 
       append(
+
         panel,
+
         form,
+
         status,
+
         results
+
       );
 
       append(
+
         section,
+
         heading,
+
         panel
+
       );
 
       if (reference) {
@@ -403,9 +501,13 @@
       if (navigation) {
 
         const link = createElement(
+
           "a",
+
           "",
+
           navigationTitle
+
         );
 
         link.href = "#" + id;
@@ -453,6 +555,7 @@
       modules.push(module);
 
       return module;
+
     };
 
     /* ========================================
@@ -464,6 +567,7 @@
       module.results.replaceChildren();
 
       module.results.hidden = true;
+
     };
 
     const bindModule = (module, handler) => {
@@ -489,8 +593,11 @@
             clearResults(module);
 
             setStatus(
+
               module,
+
               getErrorMessage(error)
+
             );
 
           }
@@ -516,8 +623,11 @@
             }
 
             setStatus(
+
               module,
+
               "Saisie modifiée. Relancez l'analyse."
+
             );
 
           }
@@ -539,14 +649,21 @@
     ) => {
 
       const heading = createElement(
+
         "h3",
+
         "",
+
         title
+
       );
 
       const grid = createElement(
+
         "dl",
+
         "inspector-result-grid"
+
       );
 
       for (const entry of entries) {
@@ -558,7 +675,9 @@
           "div",
 
           highlight
+
             ? "inspector-result inspector-result-highlight"
+
             : "inspector-result"
 
         );
@@ -570,9 +689,13 @@
           createElement("dt", "", label),
 
           createElement(
+
             "dd",
+
             "",
+
             value ?? "Non disponible"
+
           )
 
         );
@@ -582,10 +705,15 @@
       }
 
       append(
+
         target,
+
         heading,
+
         grid
+
       );
+
     };
 
     /* ========================================
@@ -600,12 +728,17 @@
     ) => {
 
       const group = createElement(
+
         "div",
+
         "subnet-group"
+
       );
 
       group.append(
+
         createElement("h4", "", title)
+
       );
 
       if (!entries.length) {
@@ -613,9 +746,13 @@
         group.append(
 
           createElement(
+
             "p",
+
             "inspector-help",
+
             "Aucun élément."
+
           )
 
         );
@@ -623,56 +760,85 @@
         target.append(group);
 
         return;
+
       }
 
       const info = createElement(
+
         "p",
+
         "inspector-help"
+
       );
 
       info.setAttribute(
+
         "role",
+
         "status"
+
       );
 
       const list = createElement(
+
         "ul",
+
         "inspector-plan-list"
+
       );
 
       const controls = createElement(
+
         "div",
+
         "planner-pagination"
+
       );
 
       controls.setAttribute(
+
         "role",
+
         "group"
+
       );
 
       controls.setAttribute(
+
         "aria-label",
+
         `Pagination — ${title}`
+
       );
 
       const previous = createButton(
+
         "← Précédent"
+
       );
 
       const next = createButton(
+
         "Suivant →"
+
       );
 
       append(
+
         controls,
+
         previous,
+
         next
+
       );
 
       let page = 0;
 
       const pageCount = Math.ceil(
+
         entries.length / PAGE_SIZE
+
       );
 
       const renderPage = () => {
@@ -680,8 +846,11 @@
         const start = page * PAGE_SIZE;
 
         const end = Math.min(
+
           start + PAGE_SIZE,
+
           entries.length
+
         );
 
         list.replaceChildren();
@@ -689,34 +858,51 @@
         const fragment = document.createDocumentFragment();
 
         for (
+
           let index = start;
+
           index < end;
+
           index++
+
         ) {
 
           const entry = transform(
+
             entries[index],
+
             index
+
           );
 
           const item = createElement(
+
             "li",
+
             "inspector-plan-row"
+
           );
 
           item.append(
 
             createElement(
+
               "strong",
+
               "",
+
               entry.title
+
             )
 
           );
 
           const details = createElement(
+
             "dl",
+
             "inspector-plan-details"
+
           );
 
           for (const [label, value] of entry.fields) {
@@ -728,9 +914,13 @@
               createElement("dt", "", label),
 
               createElement(
+
                 "dd",
+
                 "",
+
                 value ?? "Non disponible"
+
               )
 
             );
@@ -792,10 +982,15 @@
       );
 
       append(
+
         group,
+
         info,
+
         controls,
+
         list
+
       );
 
       controls.hidden = pageCount <= 1;
@@ -803,6 +998,7 @@
       target.append(group);
 
       renderPage();
+
     };
 
     const renderBlocks = (
@@ -848,7 +1044,9 @@
       if (value.length > MAX_TEXT_LENGTH) {
 
         throw new Error(
+
           "La limite de saisie est dépassée."
+
         );
 
       }
@@ -1142,20 +1340,31 @@
       );
 
       renderBlocks(
+
         target,
+
         "Union des blocs alloués",
+
         analysis.allocatedBlocks
+
       );
 
       renderBlocks(
+
         target,
+
         "Blocs libres",
+
         analysis.freeBlocks
+
       );
 
       renderDiagnostics(
+
         target,
+
         analysis
+
       );
 
     };
@@ -1219,8 +1428,11 @@
     bindModule(rangeModule, () => {
 
       const result = getIPAM().analyzeRange(
+
         rangeFirst.value,
+
         rangeLast.value
+
       );
 
       renderSummary(
@@ -1254,8 +1466,11 @@
       );
 
       setStatus(
+
         rangeModule,
+
         "Analyse de la plage terminée."
+
       );
 
     });
@@ -1305,8 +1520,11 @@
     createActions(conversionModule).append(
 
       createButton(
+
         "Convertir en blocs CIDR",
+
         "submit"
+
       )
 
     );
@@ -1314,8 +1532,11 @@
     bindModule(conversionModule, () => {
 
       const result = getIPAM().rangeToCIDR(
+
         conversionFirst.value,
+
         conversionLast.value
+
       );
 
       renderSummary(
@@ -1353,8 +1574,11 @@
       );
 
       setStatus(
+
         conversionModule,
+
         "Conversion exacte terminée."
+
       );
 
     });
@@ -1422,8 +1646,11 @@
     createActions(exclusionModule).append(
 
       createButton(
+
         "Calculer les exclusions",
+
         "submit"
+
       )
 
     );
@@ -1487,8 +1714,11 @@
       );
 
       setStatus(
+
         exclusionModule,
+
         "Soustraction CIDR terminée."
+
       );
 
     });
@@ -1556,8 +1786,11 @@
     createActions(conflictModule).append(
 
       createButton(
+
         "Analyser les conflits",
+
         "submit"
+
       )
 
     );
@@ -1605,8 +1838,11 @@
       );
 
       renderDiagnostics(
+
         conflictModule.results,
+
         result
+
       );
 
       setStatus(
@@ -1708,8 +1944,11 @@
     createActions(spaceModule).append(
 
       createButton(
+
         "Analyser l'espace d'adressage",
+
         "submit"
+
       )
 
     );
@@ -1719,7 +1958,9 @@
       const manager = getSpaceManager();
 
       const entries = readAllocations(
+
         spaceEntries.value
+
       );
 
       const result = manager.analyzeSpace(
@@ -1749,15 +1990,21 @@
       }
 
       renderSpace(
+
         spaceModule.results,
+
         result
+
       );
 
       if (suggestion) {
 
         const group = createElement(
+
           "div",
+
           "subnet-group"
+
         );
 
         renderSummary(
@@ -1942,7 +2189,9 @@
     ======================================== */
 
     const projectActions = createActions(
+
       projectModule
+
     );
 
     const validateButton = createButton(
@@ -1954,7 +2203,9 @@
     );
 
     const exportButton = createButton(
+
       "Sauvegarder le projet JSON"
+
     );
 
     exportButton.id = "ni-project-export";
@@ -1962,7 +2213,9 @@
     exportButton.disabled = true;
 
     const newButton = createButton(
+
       "Nouveau projet"
+
     );
 
     newButton.id = "ni-project-new";
@@ -2006,7 +2259,9 @@
     );
 
     projectModule.form.append(
+
       workspaceStatus
+
     );
 
     /* ========================================
@@ -2014,7 +2269,9 @@
     ======================================== */
 
     const transferActions = createActions(
+
       projectModule
+
     );
 
     const spaceTransferButton = createButton(
@@ -2078,7 +2335,9 @@
       "ni-project-file-input";
 
     const fileInput = createElement(
+
       "input"
+
     );
 
     fileInput.type = "file";
@@ -2123,15 +2382,6 @@
 
     /* ========================================
        ÉTAT DE L'INTERFACE
-
-       Le projet actif et son analyse sont
-       gérés exclusivement par Workspace.
-
-       L'interface conserve seulement :
-
-       - la révision actuellement validée ;
-       - l'état du formulaire ;
-       - le contrôle des importations.
     ======================================== */
 
     let validatedRevision = null;
@@ -2185,6 +2435,7 @@
           "Importation du projet en cours.";
 
         return;
+
       }
 
       if (draftDirty) {
@@ -2194,6 +2445,7 @@
           "Modifications du formulaire non validées. Validez le projet avant de le sauvegarder ou de le transférer.";
 
         return;
+
       }
 
       if (!snapshot?.hasProject) {
@@ -2203,6 +2455,7 @@
           "Aucun projet actif dans Network Workspace.";
 
         return;
+
       }
 
       const saveState = snapshot.dirty
@@ -2250,7 +2503,9 @@
       parentCidr: projectParent.value,
 
       allocations: readAllocations(
+
         projectEntries.value
+
       )
 
     });
@@ -2264,7 +2519,9 @@
       projectParent.value = project.parentCidr;
 
       projectEntries.value = formatAllocations(
+
         project.allocations
+
       );
 
     };
@@ -2278,7 +2535,9 @@
       if (!snapshot?.hasProject) {
 
         throw new Error(
+
           "Aucun projet actif."
+
         );
 
       }
@@ -2328,8 +2587,11 @@
       );
 
       renderSpace(
+
         group,
+
         analysis
+
       );
 
       projectModule.results.append(group);
@@ -2360,9 +2622,6 @@
 
     /* ========================================
        VALIDATION ET MODIFICATION
-
-       Les transactions et révisions sont
-       contrôlées par Network Workspace.
     ======================================== */
 
     projectModule.onInvalidate =
@@ -2416,6 +2675,7 @@
         {
 
           type: mimeType ||
+
             "application/json;charset=utf-8"
 
         }
@@ -2453,7 +2713,7 @@
     };
 
     /* ========================================
-       EXPORTATION ATOMIQUE DU PROJET
+       EXPORTATION DU PROJET
     ======================================== */
 
     exportButton.addEventListener(
@@ -2475,13 +2735,17 @@
           if (
 
             !activeWorkspace.isCurrentRevision(
+
               prepared.revision
+
             )
 
           ) {
 
             throw new Error(
+
               "Le projet a été modifié. Relancez la sauvegarde."
+
             );
 
           }
@@ -2496,18 +2760,10 @@
 
           );
 
-          /*
-
-            Le fichier a été transmis
-            au mécanisme de téléchargement.
-
-            Le navigateur ne garantit pas
-            son enregistrement physique.
-
-          */
-
           activeWorkspace.markSaved(
+
             prepared.revision
+
           );
 
           syncWorkspaceState();
@@ -2561,6 +2817,7 @@
           );
 
           return;
+
         }
 
         if (file.size > MAX_FILE_BYTES) {
@@ -2574,6 +2831,7 @@
           );
 
           return;
+
         }
 
         const revision = ++importRevision;
@@ -2597,20 +2855,10 @@
           if (revision !== importRevision) {
 
             return;
+
           }
 
           const activeWorkspace = getWorkspace();
-
-          /*
-
-            Le bouton Restaurer le projet
-            constitue une demande explicite
-            de remplacement du projet actif.
-
-            Workspace valide le fichier
-            avant de modifier son état.
-
-          */
 
           activeWorkspace.importProject(
 
@@ -2627,6 +2875,7 @@
           if (revision !== importRevision) {
 
             return;
+
           }
 
           const snapshot =
@@ -2656,6 +2905,7 @@
           if (revision !== importRevision) {
 
             return;
+
           }
 
           importPending = false;
@@ -2675,10 +2925,6 @@
       }
 
     );
-
-    /* ========================================
-       CHANGEMENT DU FICHIER SÉLECTIONNÉ
-    ======================================== */
 
     fileInput.addEventListener(
 
@@ -2706,12 +2952,6 @@
 
     /* ========================================
        TRANSFERTS INTER-MODULES
-
-       Les transferts utilisent uniquement
-       une révision validée et actuelle.
-
-       Le module destinataire reçoit une copie
-       indépendante du projet.
     ======================================== */
 
     const transferProject = target => {
@@ -2802,14 +3042,6 @@
 
       }
 
-      /*
-        Les données ont été copiées.
-
-        L'analyse est effectuée à partir
-        de cette copie et non d'une liaison
-        permanente vers le projet.
-      */
-
       setStatus(
 
         destination,
@@ -2855,7 +3087,9 @@
         try {
 
           transferProject(
+
             "address-space-manager"
+
           );
 
         } catch (error) {
@@ -2883,7 +3117,9 @@
         try {
 
           transferProject(
+
             "network-conflict-analyzer"
+
           );
 
         } catch (error) {
@@ -2901,6 +3137,391 @@
       }
 
     );
+
+    /* ========================================
+       VLSM TO NETWORK WORKSPACE
+
+       Création d'un projet à partir du
+       résultat structuré du planificateur.
+
+       Aucun recalcul du plan VLSM.
+       Aucune extraction des résultats HTML.
+       Aucune fusion automatique.
+    ======================================== */
+
+    const createProjectFromVLSM = () => {
+
+      if (importPending) {
+
+        throw new Error(
+
+          "Une importation JSON est en cours. Attendez sa fin avant de créer un projet VLSM."
+
+        );
+
+      }
+
+      const inspector = getInspector();
+
+      const plan = inspector.getVLSMPlan();
+
+      if (!plan) {
+
+        throw new Error(
+
+          "Aucun plan VLSM valide. Générez ou actualisez le plan."
+
+        );
+
+      }
+
+      const before = getWorkspaceSnapshot();
+
+      const hasExistingProject = Boolean(
+
+        before?.hasProject
+
+      );
+
+      const hasUnsavedChanges = Boolean(
+
+        before?.dirty || draftDirty
+
+      );
+
+      let discardChanges = false;
+
+      if (
+
+        hasExistingProject ||
+
+        hasUnsavedChanges
+
+      ) {
+
+        const message = hasUnsavedChanges
+
+          ? "Le projet ou le brouillon actuel contient des modifications non sauvegardées. Créer un projet depuis ce plan VLSM remplacera son contenu. Continuer sans sauvegarder ?"
+
+          : "Créer un projet depuis ce plan VLSM remplacera le projet actif. Continuer ?";
+
+        const confirmed = window.confirm(message);
+
+        if (!confirmed) {
+
+          return null;
+
+        }
+
+        discardChanges = true;
+
+      }
+
+      /*
+        Vérification supplémentaire de la
+        disponibilité du résultat après
+        la confirmation de remplacement.
+      */
+
+      const currentPlan = inspector.getVLSMPlan();
+
+      if (!currentPlan) {
+
+        throw new Error(
+
+          "Le plan VLSM n'est plus valide. Relancez la planification."
+
+        );
+
+      }
+
+      const activeWorkspace = getWorkspace();
+
+      const bridge = getWorkspaceBridge();
+
+      /*
+        Network Workspace Bridge transforme
+        le plan VLSM en projet normalisé.
+
+        L'ancien projet reste intact si
+        la validation de la transaction échoue.
+      */
+
+      bridge.importVLSM(
+
+        activeWorkspace,
+
+        currentPlan,
+
+        {
+
+          name: `Plan VLSM — ${currentPlan.parent.cidr}`,
+
+          description:
+
+            "Projet réseau créé depuis VLSM Planner."
+
+        },
+
+        {
+
+          discardChanges
+
+        }
+
+      );
+
+      const snapshot =
+
+        activeWorkspace.getSnapshot();
+
+      cancelPendingImport();
+
+      setProjectFields(snapshot.project);
+
+      renderProject(snapshot);
+
+      fileInput.value = "";
+
+      setStatus(
+
+        projectModule,
+
+        "Projet réseau créé depuis le plan VLSM. Sauvegardez-le au format JSON."
+
+      );
+
+      return snapshot;
+
+    };
+
+    /* ========================================
+       COMMANDE VLSM DANS L'INTERFACE
+    ======================================== */
+
+    const installVLSMProjectAction = () => {
+
+      const results = root.querySelector(
+
+        "#ni-vlsm-results"
+
+      );
+
+      if (!results) return;
+
+      if (
+
+        root.querySelector("#ni-vlsm-create-project")
+
+      ) return;
+
+      const group = createElement(
+
+        "div",
+
+        "subnet-group"
+
+      );
+
+      group.append(
+
+        createElement(
+
+          "h4",
+
+          "",
+
+          "Projet réseau"
+
+        )
+
+      );
+
+      const help = createElement(
+
+        "p",
+
+        "inspector-help",
+
+        "Transformez les allocations de ce plan VLSM en projet réseau modifiable et sauvegardable."
+
+      );
+
+      const actions = createElement(
+
+        "div",
+
+        "inspector-actions"
+
+      );
+
+      const button = createButton(
+
+        "Créer un projet réseau depuis ce plan VLSM"
+
+      );
+
+      button.id =
+
+        "ni-vlsm-create-project";
+
+      button.disabled = true;
+
+      const status = createElement(
+
+        "p",
+
+        "inspector-help"
+
+      );
+
+      status.id =
+
+        "ni-vlsm-project-status";
+
+      status.setAttribute(
+
+        "role",
+
+        "status"
+
+      );
+
+      status.hidden = true;
+
+      actions.append(button);
+
+      append(
+
+        group,
+
+        help,
+
+        actions,
+
+        status
+
+      );
+
+      results.append(group);
+
+      const syncVLSMControl = () => {
+
+        try {
+
+          button.disabled =
+
+            !getInspector().hasValidVLSMPlan();
+
+        } catch {
+
+          button.disabled = true;
+
+        }
+
+        status.textContent = "";
+
+        status.hidden = true;
+
+      };
+
+      button.addEventListener(
+
+        "click",
+
+        () => {
+
+          try {
+
+            const snapshot = createProjectFromVLSM();
+
+            status.hidden = false;
+
+            if (!snapshot) {
+
+              status.textContent =
+
+                "Création annulée. Le projet actuel est conservé.";
+
+              return;
+
+            }
+
+            status.textContent =
+
+              "Projet réseau créé avec succès.";
+
+            projectModule.section.scrollIntoView({
+
+              behavior: "auto",
+
+              block: "start"
+
+            });
+
+          } catch (error) {
+
+            status.hidden = false;
+
+            status.textContent =
+
+              getErrorMessage(error);
+
+          }
+
+        }
+
+      );
+
+      root.querySelector(
+
+        "#ni-vlsm-form"
+
+      )?.addEventListener(
+
+        "submit",
+
+        syncVLSMControl
+
+      );
+
+      for (const id of [
+
+        "ni-vlsm-cidr-input",
+
+        "ni-vlsm-requests-input"
+
+      ]) {
+
+        root.querySelector(
+
+          "#" + id
+
+        )?.addEventListener(
+
+          "input",
+
+          syncVLSMControl
+
+        );
+
+      }
+
+      root.querySelector(
+
+        "#ni-reset"
+
+      )?.addEventListener(
+
+        "click",
+
+        syncVLSMControl
+
+      );
+
+      syncVLSMControl();
+
+    };
 
     /* ========================================
        NOUVEAU PROJET
@@ -2969,7 +3590,7 @@
     );
 
     /* ========================================
-       RÉINITIALISATION GÉNÉRALE IPAM
+       RÉINITIALISATION GÉNÉRALE
     ======================================== */
 
     const resetIPAM = () => {
@@ -3016,12 +3637,6 @@
 
     /* ========================================
        INTERFACE PUBLIQUE
-
-       L'état interne du Workspace n'est
-       pas exposé en écriture.
-
-       Les consommateurs peuvent consulter
-       un instantané indépendant.
     ======================================== */
 
     globalThis.TAKOUBAKOY_NETWORK_IPAM_UI =
@@ -3036,7 +3651,13 @@
 
       });
 
+    /* ========================================
+       INITIALISATION DES INTÉGRATIONS
+    ======================================== */
+
     syncWorkspaceState();
+
+    installVLSMProjectAction();
 
   };
 
