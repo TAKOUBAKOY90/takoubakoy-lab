@@ -1,0 +1,2289 @@
+name: Network Workspace UI — Tests automatiques
+
+on:
+  push:
+    branches:
+      - lab-dev
+    paths:
+      - 'network-inspector/**'
+      - 'assets/js/modules/network-*.js'
+      - 'assets/js/modules/subnet-analyzer.js'
+      - 'assets/js/main.js'
+      - 'assets/css/style.css'
+      - '.github/workflows/network-workspace-ui-tests.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  workspace-ui-tests:
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    steps:
+
+      - name: Récupération du dépôt
+        uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Configuration de Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Vérification syntaxique JavaScript
+        run: |
+          node --check assets/js/modules/network-workspace.js
+          node --check assets/js/modules/network-workspace-bridge.js
+          node --check assets/js/modules/network-ipam-ui.js
+
+      - name: Installation de Playwright
+        run: |
+          npm install \
+            --prefix "$RUNNER_TEMP/workspace-ui-tests" \
+            --no-save \
+            --package-lock=false \
+            playwright@1.66.1
+
+      - name: Installation de Chromium
+        run: |
+          "$RUNNER_TEMP/workspace-ui-tests/node_modules/.bin/playwright" install --with-deps chromium
+
+      - name: Validation Network Workspace UI
+        run: |
+
+          export NODE_PATH="$RUNNER_TEMP/workspace-ui-tests/node_modules"
+
+          python3 -m http.server 8765 \
+            --bind 127.0.0.1 \
+            > /tmp/workspace-ui-server.log 2>&1 &
+
+          SERVER_PID=$!
+
+          trap 'kill "$SERVER_PID" 2>/dev/null || true' EXIT
+
+          for attempt in $(seq 1 30); do
+
+            if curl --fail --silent \
+              http://127.0.0.1:8765/network-inspector/ \
+              > /dev/null; then
+
+              break
+
+            fi
+
+            sleep 1
+
+          done
+
+          curl --fail --silent \
+            http://127.0.0.1:8765/network-inspector/ \
+            > /dev/null
+
+          node --input-type=commonjs <<'NODE'
+
+          "use strict";
+
+          const assert = require("node:assert/strict");
+
+          const fs = require("node:fs/promises");
+
+          const { chromium } = require("playwright");
+
+          const BASE_URL =
+            "http://127.0.0.1:8765/network-inspector/";
+
+          const MAX_IPV6 =
+            "340282366920938463463374607431768211456";
+
+          let browser;
+
+          let passed = 0;
+
+          /* ========================================
+             SÉLECTEURS
+          ======================================== */
+
+          const SELECTORS = Object.freeze({
+
+            project:
+
+              "#network-project-manager",
+
+            name:
+
+              "#ni-project-name-input",
+
+            description:
+
+              "#ni-project-description-input",
+
+            parent:
+
+              "#ni-project-parent-input",
+
+            allocations:
+
+              "#ni-project-entries-input",
+
+            form:
+
+              "#ni-network-project-manager-form",
+
+            status:
+
+              "#ni-network-project-manager-status",
+
+            results:
+
+              "#ni-network-project-manager-results",
+
+            workspaceStatus:
+
+              "#ni-project-workspace-status",
+
+            export:
+
+              "#ni-project-export",
+
+            newProject:
+
+              "#ni-project-new",
+
+            file:
+
+              "#ni-project-file-input",
+
+            import:
+
+              "#ni-project-import",
+
+            transferSpace:
+
+              "#ni-project-transfer-space",
+
+            transferConflicts:
+
+              "#ni-project-transfer-conflicts",
+
+            spaceParent:
+
+              "#ni-space-parent-input",
+
+            spaceEntries:
+
+              "#ni-space-entries-input",
+
+            spacePrefix:
+
+              "#ni-space-prefix-input",
+
+            spaceResults:
+
+              "#ni-address-space-manager-results",
+
+            conflictParent:
+
+              "#ni-conflict-parent-input",
+
+            conflictEntries:
+
+              "#ni-conflict-entries-input",
+
+            conflictResults:
+
+              "#ni-network-conflict-analyzer-results",
+
+            reset:
+
+              "#ni-reset"
+
+          });
+
+          /* ========================================
+             OUTILS DE VALIDATION
+          ======================================== */
+
+          const snapshot = page =>
+
+            page.evaluate(() =>
+
+              globalThis.TAKOUBAKOY_NETWORK_IPAM_UI
+
+                .getWorkspaceSnapshot()
+
+            );
+
+          const hasValidatedProject = page =>
+
+            page.evaluate(() =>
+
+              globalThis.TAKOUBAKOY_NETWORK_IPAM_UI
+
+                .hasValidatedProject()
+
+            );
+
+          const waitForStatus = async (
+
+            page,
+
+            message
+
+          ) => {
+
+            await page.waitForFunction(
+
+              ({ selector, message }) =>
+
+                document.querySelector(selector)
+
+                  ?.textContent.includes(message),
+
+              {
+
+                selector: SELECTORS.status,
+
+                message
+
+              }
+
+            );
+
+          };
+
+          const validateProject = async page => {
+
+            await page.locator(
+
+              `${SELECTORS.form} button[type="submit"]`
+
+            ).click();
+
+            await page.locator(
+
+              SELECTORS.results
+
+            ).waitFor({
+
+              state: "visible"
+
+            });
+
+          };
+
+          const fillProject = async (
+
+            page,
+
+            options = {}
+
+          ) => {
+
+            await page.locator(
+
+              SELECTORS.name
+
+            ).fill(
+
+              options.name ??
+
+                "Infrastructure TAKOUBAKOY LAB"
+
+            );
+
+            await page.locator(
+
+              SELECTORS.description
+
+            ).fill(
+
+              options.description ??
+
+                "Projet Network Workspace"
+
+            );
+
+            await page.locator(
+
+              SELECTORS.parent
+
+            ).fill(
+
+              options.parentCidr ??
+
+                "192.168.10.0/24"
+
+            );
+
+            await page.locator(
+
+              SELECTORS.allocations
+
+            ).fill(
+
+              options.allocations ??
+
+                [
+
+                  "Serveurs;192.168.10.0/26",
+
+                  "Administration;192.168.10.64/26",
+
+                  "Laboratoire;192.168.10.128/27"
+
+                ].join("\n")
+
+            );
+
+          };
+
+          const createProject = async (
+
+            page,
+
+            options = {}
+
+          ) => {
+
+            await fillProject(
+
+              page,
+
+              options
+
+            );
+
+            await validateProject(page);
+
+            const result = await snapshot(page);
+
+            assert.equal(result.hasProject, true);
+
+            assert.equal(
+
+              await hasValidatedProject(page),
+
+              true
+
+            );
+
+            return result;
+
+          };
+
+          const importContent = async (
+
+            page,
+
+            content
+
+          ) => {
+
+            await page.locator(
+
+              SELECTORS.file
+
+            ).setInputFiles({
+
+              name: "takoubakoy-network-project.json",
+
+              mimeType: "application/json",
+
+              buffer: Buffer.from(content, "utf8")
+
+            });
+
+            await page.locator(
+
+              SELECTORS.import
+
+            ).click();
+
+          };
+
+          const checkButtons = async (
+
+            page,
+
+            enabled
+
+          ) => {
+
+            for (const selector of [
+
+              SELECTORS.export,
+
+              SELECTORS.transferSpace,
+
+              SELECTORS.transferConflicts
+
+            ]) {
+
+              assert.equal(
+
+                await page.locator(selector).isEnabled(),
+
+                enabled,
+
+                selector
+
+              );
+
+            }
+
+          };
+
+          /* ========================================
+             CONTRÔLE INDÉPENDANT DES CAPACITÉS
+          ======================================== */
+
+          const checkCapacity = analysis => {
+
+            assert.equal(
+
+              BigInt(analysis.capacity.allocated) +
+
+              BigInt(analysis.capacity.free),
+
+              BigInt(analysis.capacity.total)
+
+            );
+
+            assert.equal(
+
+              BigInt(analysis.capacity.declared) -
+
+              BigInt(analysis.capacity.allocated),
+
+              BigInt(analysis.capacity.redundantClaims)
+
+            );
+
+            assert.equal(
+
+              analysis.exact,
+
+              true
+
+            );
+
+          };
+
+          /* ========================================
+             IMPORTATION ASYNCHRONE CONTRÔLÉE
+
+             Retarde volontairement File.text()
+             pour tester l'invalidation des
+             anciennes demandes d'importation.
+          ======================================== */
+
+          const holdFileReading = async page => {
+
+            await page.evaluate(() => {
+
+              const original = File.prototype.text;
+
+              File.prototype.text = function () {
+
+                const file = this;
+
+                return new Promise(
+
+                  (resolve, reject) => {
+
+                    globalThis.__releaseWorkspaceImport =
+
+                      () => {
+
+                        File.prototype.text = original;
+
+                        return original.call(file).then(
+
+                          resolve,
+
+                          reject
+
+                        );
+
+                      };
+
+                  }
+
+                );
+
+              };
+
+            });
+
+          };
+
+          const waitForHeldImport = async page => {
+
+            await page.waitForFunction(
+
+              () =>
+
+                typeof globalThis
+
+                  .__releaseWorkspaceImport === "function"
+
+            );
+
+          };
+
+          const releaseFileReading = async page => {
+
+            await page.evaluate(async () => {
+
+              await globalThis
+
+                .__releaseWorkspaceImport();
+
+              delete globalThis
+
+                .__releaseWorkspaceImport;
+
+            });
+
+            await page.evaluate(
+
+              () => new Promise(resolve =>
+
+                setTimeout(resolve, 0)
+
+              )
+
+            );
+
+          };
+
+          /* ========================================
+             EXÉCUTION ISOLÉE DES SCÉNARIOS
+          ======================================== */
+
+          const check = async (name, task) => {
+
+            console.log("");
+
+            console.log("TEST — " + name);
+
+            const context = await browser.newContext({
+
+              viewport: {
+
+                width: 390,
+
+                height: 844
+
+              },
+
+              acceptDownloads: true
+
+            });
+
+            const page = await context.newPage();
+
+            page.setDefaultTimeout(10000);
+
+            const errors = [];
+
+            page.on(
+
+              "pageerror",
+
+              error => errors.push(error.message)
+
+            );
+
+            try {
+
+              await page.goto(BASE_URL, {
+
+                waitUntil: "domcontentloaded"
+
+              });
+
+              await page.waitForFunction(
+
+                () =>
+
+                  Boolean(
+
+                    globalThis
+
+                      .TAKOUBAKOY_NETWORK_IPAM_UI
+
+                  )
+
+              );
+
+              await task(page);
+
+              assert.deepEqual(
+
+                errors,
+
+                [],
+
+                "Erreurs JavaScript non interceptées"
+
+              );
+
+              passed++;
+
+              console.log("OK — " + name);
+
+            } finally {
+
+              await context.close();
+
+            }
+
+          };
+
+          /* ========================================
+             CAMPAGNE PRINCIPALE
+          ======================================== */
+
+          const main = async () => {
+
+            browser = await chromium.launch({
+
+              headless: true
+
+            });
+
+            try {
+
+              /* ========================================
+                 01 — INITIALISATION
+              ======================================== */
+
+              await check(
+
+                "Initialisation de Network Workspace UI",
+
+                async page => {
+
+                  const engines = await page.evaluate(
+
+                    () => ({
+
+                      workspace:
+
+                        globalThis
+
+                          .TAKOUBAKOY_NETWORK_WORKSPACE
+
+                          ?.version,
+
+                      bridge:
+
+                        globalThis
+
+                          .TAKOUBAKOY_NETWORK_WORKSPACE_BRIDGE
+
+                          ?.version,
+
+                      interface:
+
+                        globalThis
+
+                          .TAKOUBAKOY_NETWORK_IPAM_UI
+
+                          ?.version
+
+                    })
+
+                  );
+
+                  assert.equal(
+
+                    engines.workspace,
+
+                    "1.0.0"
+
+                  );
+
+                  assert.equal(
+
+                    engines.bridge,
+
+                    "1.0.0"
+
+                  );
+
+                  assert.equal(
+
+                    engines.interface,
+
+                    "1.0.0"
+
+                  );
+
+                  assert.equal(
+
+                    await snapshot(page),
+
+                    null
+
+                  );
+
+                  assert.equal(
+
+                    await hasValidatedProject(page),
+
+                    false
+
+                  );
+
+                  await checkButtons(page, false);
+
+                  assert.equal(
+
+                    await page.locator(
+
+                      SELECTORS.workspaceStatus
+
+                    ).textContent(),
+
+                    "Aucun projet actif dans Network Workspace."
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 02 — CRÉATION DU PROJET
+              ======================================== */
+
+              await check(
+
+                "Création et activation du projet",
+
+                async page => {
+
+                  const result = await createProject(page);
+
+                  assert.equal(result.hasProject, true);
+
+                  assert.equal(result.dirty, true);
+
+                  assert.equal(result.revision, 1);
+
+                  assert.equal(
+
+                    result.project.name,
+
+                    "Infrastructure TAKOUBAKOY LAB"
+
+                  );
+
+                  assert.equal(
+
+                    result.project.parentCidr,
+
+                    "192.168.10.0/24"
+
+                  );
+
+                  assert.equal(
+
+                    result.project.allocations.length,
+
+                    3
+
+                  );
+
+                  assert.equal(
+
+                    result.analysis.capacity.total,
+
+                    "256"
+
+                  );
+
+                  assert.equal(
+
+                    result.analysis.capacity.allocated,
+
+                    "160"
+
+                  );
+
+                  assert.equal(
+
+                    result.analysis.capacity.free,
+
+                    "96"
+
+                  );
+
+                  checkCapacity(result.analysis);
+
+                  await checkButtons(page, true);
+
+                }
+
+              );
+
+              /* ========================================
+                 03 — INVALIDATION DU FORMULAIRE
+              ======================================== */
+
+              await check(
+
+                "Modification non validée du formulaire",
+
+                async page => {
+
+                  const original = await createProject(page);
+
+                  await page.locator(
+
+                    SELECTORS.name
+
+                  ).fill("Projet modifié");
+
+                  assert.equal(
+
+                    await hasValidatedProject(page),
+
+                    false
+
+                  );
+
+                  assert.equal(
+
+                    await page.locator(
+
+                      SELECTORS.results
+
+                    ).isHidden(),
+
+                    true
+
+                  );
+
+                  await checkButtons(page, false);
+
+                  assert.deepEqual(
+
+                    await snapshot(page),
+
+                    original
+
+                  );
+
+                  assert.match(
+
+                    await page.locator(
+
+                      SELECTORS.workspaceStatus
+
+                    ).textContent(),
+
+                    /non validées/
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 04 — NOUVELLE RÉVISION
+              ======================================== */
+
+              await check(
+
+                "Modification et incrément de révision",
+
+                async page => {
+
+                  const original = await createProject(page);
+
+                  await page.locator(
+
+                    SELECTORS.name
+
+                  ).fill("Infrastructure actualisée");
+
+                  await validateProject(page);
+
+                  const updated = await snapshot(page);
+
+                  assert.equal(
+
+                    updated.revision,
+
+                    original.revision + 1
+
+                  );
+
+                  assert.equal(
+
+                    updated.project.name,
+
+                    "Infrastructure actualisée"
+
+                  );
+
+                  assert.equal(
+
+                    updated.project.createdAt,
+
+                    original.project.createdAt
+
+                  );
+
+                  assert.equal(updated.dirty, true);
+
+                  await checkButtons(page, true);
+
+                }
+
+              );
+
+              /* ========================================
+                 05 — VALIDATION SANS MODIFICATION
+              ======================================== */
+
+              await check(
+
+                "Conservation de la révision sans modification",
+
+                async page => {
+
+                  const original = await createProject(page);
+
+                  await validateProject(page);
+
+                  const updated = await snapshot(page);
+
+                  assert.equal(
+
+                    updated.revision,
+
+                    original.revision
+
+                  );
+
+                  assert.deepEqual(
+
+                    updated.project,
+
+                    original.project
+
+                  );
+
+                  assert.equal(
+
+                    updated.dirty,
+
+                    original.dirty
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 06 — EXPORTATION JSON
+              ======================================== */
+
+              await check(
+
+                "Exportation JSON et suivi de sauvegarde",
+
+                async page => {
+
+                  const original = await createProject(page);
+
+                  const downloadPromise =
+
+                    page.waitForEvent("download");
+
+                  await page.locator(
+
+                    SELECTORS.export
+
+                  ).click();
+
+                  const download = await downloadPromise;
+
+                  assert.equal(
+
+                    download.suggestedFilename(),
+
+                    "takoubakoy-network-project.json"
+
+                  );
+
+                  assert.equal(
+
+                    await download.failure(),
+
+                    null
+
+                  );
+
+                  const content = await fs.readFile(
+
+                    await download.path(),
+
+                    "utf8"
+
+                  );
+
+                  const exported = JSON.parse(content);
+
+                  assert.deepEqual(
+
+                    exported,
+
+                    original.project
+
+                  );
+
+                  const saved = await snapshot(page);
+
+                  assert.equal(saved.dirty, false);
+
+                  assert.equal(
+
+                    saved.revision,
+
+                    original.revision
+
+                  );
+
+                  await waitForStatus(
+
+                    page,
+
+                    "Fichier JSON généré localement."
+
+                  );
+
+                  await checkButtons(page, true);
+
+                }
+
+              );
+
+              /* ========================================
+                 07 — RESTAURATION JSON
+              ======================================== */
+
+              await check(
+
+                "Restauration et état du projet importé",
+
+                async page => {
+
+                  const original = await createProject(page);
+
+                  await page.locator(
+
+                    SELECTORS.name
+
+                  ).fill("Autre projet");
+
+                  await validateProject(page);
+
+                  await importContent(
+
+                    page,
+
+                    JSON.stringify(original.project)
+
+                  );
+
+                  await waitForStatus(
+
+                    page,
+
+                    "Projet restauré avec succès."
+
+                  );
+
+                  const restored = await snapshot(page);
+
+                  assert.deepEqual(
+
+                    restored.project,
+
+                    original.project
+
+                  );
+
+                  assert.equal(restored.dirty, false);
+
+                  assert.equal(
+
+                    await page.locator(
+
+                      SELECTORS.name
+
+                    ).inputValue(),
+
+                    original.project.name
+
+                  );
+
+                  await checkButtons(page, true);
+
+                }
+
+              );
+
+              /* ========================================
+                 08 — SCHÉMA INCOMPATIBLE
+              ======================================== */
+
+              await check(
+
+                "Rejet du schéma incompatible sans perte du projet",
+
+                async page => {
+
+                  const original = await createProject(page);
+
+                  const incompatible = {
+
+                    ...original.project,
+
+                    schemaVersion: "99.0.0"
+
+                  };
+
+                  await importContent(
+
+                    page,
+
+                    JSON.stringify(incompatible)
+
+                  );
+
+                  await waitForStatus(
+
+                    page,
+
+                    "Version du schéma"
+
+                  );
+
+                  assert.deepEqual(
+
+                    await snapshot(page),
+
+                    original
+
+                  );
+
+                  assert.equal(
+
+                    await hasValidatedProject(page),
+
+                    true
+
+                  );
+
+                  await checkButtons(page, true);
+
+                }
+
+              );
+
+              /* ========================================
+                 09 — JSON INVALIDE
+              ======================================== */
+
+              await check(
+
+                "Rejet d'un fichier JSON invalide",
+
+                async page => {
+
+                  const original = await createProject(page);
+
+                  await importContent(
+
+                    page,
+
+                    "{ invalid json"
+
+                  );
+
+                  await waitForStatus(
+
+                    page,
+
+                    "format JSON invalide"
+
+                  );
+
+                  assert.deepEqual(
+
+                    await snapshot(page),
+
+                    original
+
+                  );
+
+                  assert.equal(
+
+                    await page.locator(
+
+                      SELECTORS.results
+
+                    ).isVisible(),
+
+                    true
+
+                  );
+
+                  await checkButtons(page, true);
+
+                }
+
+              );
+
+              /* ========================================
+                 10 — TRANSFERT ADDRESS SPACE MANAGER
+              ======================================== */
+
+              await check(
+
+                "Transfert vers Address Space Manager",
+
+                async page => {
+
+                  const original = await createProject(page);
+
+                  await page.locator(
+
+                    SELECTORS.spacePrefix
+
+                  ).fill("28");
+
+                  await page.locator(
+
+                    SELECTORS.transferSpace
+
+                  ).click();
+
+                  await page.locator(
+
+                    SELECTORS.spaceResults
+
+                  ).waitFor({
+
+                    state: "visible"
+
+                  });
+
+                  assert.equal(
+
+                    await page.locator(
+
+                      SELECTORS.spaceParent
+
+                    ).inputValue(),
+
+                    original.project.parentCidr
+
+                  );
+
+                  assert.equal(
+
+                    await page.locator(
+
+                      SELECTORS.spaceEntries
+
+                    ).inputValue(),
+
+                    original.project.allocations
+
+                      .map(allocation =>
+
+                        `${allocation.label};${allocation.cidr}`
+
+                      )
+
+                      .join("\n")
+
+                  );
+
+                  assert.equal(
+
+                    await page.locator(
+
+                      SELECTORS.spacePrefix
+
+                    ).inputValue(),
+
+                    ""
+
+                  );
+
+                  assert.match(
+
+                    await page.locator(
+
+                      SELECTORS.spaceResults
+
+                    ).textContent(),
+
+                    /160/
+
+                  );
+
+                  assert.match(
+
+                    await page.locator(
+
+                      SELECTORS.spaceResults
+
+                    ).textContent(),
+
+                    /96/
+
+                  );
+
+                  assert.deepEqual(
+
+                    await snapshot(page),
+
+                    original
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 11 — TRANSFERT CONFLICT ANALYZER
+              ======================================== */
+
+              await check(
+
+                "Transfert vers Network Conflict Analyzer",
+
+                async page => {
+
+                  const original = await createProject(page);
+
+                  await page.locator(
+
+                    SELECTORS.transferConflicts
+
+                  ).click();
+
+                  await page.locator(
+
+                    SELECTORS.conflictResults
+
+                  ).waitFor({
+
+                    state: "visible"
+
+                  });
+
+                  assert.equal(
+
+                    await page.locator(
+
+                      SELECTORS.conflictParent
+
+                    ).inputValue(),
+
+                    original.project.parentCidr
+
+                  );
+
+                  assert.equal(
+
+                    await page.locator(
+
+                      SELECTORS.conflictEntries
+
+                    ).inputValue(),
+
+                    original.project.allocations
+
+                      .map(allocation =>
+
+                        `${allocation.label};${allocation.cidr}`
+
+                      )
+
+                      .join("\n")
+
+                  );
+
+                  assert.match(
+
+                    await page.locator(
+
+                      "#ni-network-conflict-analyzer-status"
+
+                    ).textContent(),
+
+                    /Aucun conflit/
+
+                  );
+
+                  assert.deepEqual(
+
+                    await snapshot(page),
+
+                    original
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 12 — INDÉPENDANCE DES DONNÉES
+              ======================================== */
+
+              await check(
+
+                "Indépendance du module destinataire",
+
+                async page => {
+
+                  const original = await createProject(page);
+
+                  await page.locator(
+
+                    SELECTORS.transferSpace
+
+                  ).click();
+
+                  await page.locator(
+
+                    SELECTORS.spaceEntries
+
+                  ).fill(
+
+                    "Autre allocation;192.168.10.0/25"
+
+                  );
+
+                  assert.deepEqual(
+
+                    await snapshot(page),
+
+                    original
+
+                  );
+
+                  assert.equal(
+
+                    await page.locator(
+
+                      SELECTORS.spaceResults
+
+                    ).isHidden(),
+
+                    true
+
+                  );
+
+                  assert.equal(
+
+                    await hasValidatedProject(page),
+
+                    true
+
+                  );
+
+                  await checkButtons(page, true);
+
+                }
+
+              );
+
+              /* ========================================
+                 13 — PROJET CONFLICTUEL
+              ======================================== */
+
+              await check(
+
+                "Transfert d'un projet conflictuel",
+
+                async page => {
+
+                  const original = await createProject(
+
+                    page,
+
+                    {
+
+                      allocations: [
+
+                        "Bloc A;192.168.10.0/25",
+
+                        "Bloc B;192.168.10.64/26",
+
+                        "Bloc C;192.168.10.64/26"
+
+                      ].join("\n")
+
+                    }
+
+                  );
+
+                  assert.equal(
+
+                    original.analysis.isValid,
+
+                    false
+
+                  );
+
+                  assert.equal(
+
+                    original.analysis.conflictCount,
+
+                    3
+
+                  );
+
+                  await checkButtons(page, true);
+
+                  await page.locator(
+
+                    SELECTORS.transferConflicts
+
+                  ).click();
+
+                  await page.locator(
+
+                    SELECTORS.conflictResults
+
+                  ).waitFor({
+
+                    state: "visible"
+
+                  });
+
+                  assert.match(
+
+                    await page.locator(
+
+                      "#ni-network-conflict-analyzer-status"
+
+                    ).textContent(),
+
+                    /anomalies/
+
+                  );
+
+                  await page.locator(
+
+                    SELECTORS.transferSpace
+
+                  ).click();
+
+                  await page.locator(
+
+                    SELECTORS.spaceResults
+
+                  ).waitFor({
+
+                    state: "visible"
+
+                  });
+
+                  assert.match(
+
+                    await page.locator(
+
+                      SELECTORS.spaceResults
+
+                    ).textContent(),
+
+                    /Conflits détectés/
+
+                  );
+
+                  assert.deepEqual(
+
+                    await snapshot(page),
+
+                    original
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 14 — PRÉCISION IPV6
+              ======================================== */
+
+              await check(
+
+                "Projet IPv6 et capacités exactes",
+
+                async page => {
+
+                  const original = await createProject(
+
+                    page,
+
+                    {
+
+                      name: "Infrastructure IPv6",
+
+                      parentCidr: "::/0",
+
+                      allocations:
+
+                        "Dernière adresse;ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff/128"
+
+                    }
+
+                  );
+
+                  assert.equal(
+
+                    original.analysis.family,
+
+                    "IPv6"
+
+                  );
+
+                  assert.equal(
+
+                    original.analysis.capacity.total,
+
+                    MAX_IPV6
+
+                  );
+
+                  assert.equal(
+
+                    original.analysis.capacity.allocated,
+
+                    "1"
+
+                  );
+
+                  assert.equal(
+
+                    original.analysis.capacity.free,
+
+                    "340282366920938463463374607431768211455"
+
+                  );
+
+                  await page.locator(
+
+                    SELECTORS.transferSpace
+
+                  ).click();
+
+                  await page.locator(
+
+                    SELECTORS.spaceResults
+
+                  ).waitFor({
+
+                    state: "visible"
+
+                  });
+
+                  assert.match(
+
+                    await page.locator(
+
+                      SELECTORS.spaceResults
+
+                    ).textContent(),
+
+                    new RegExp(MAX_IPV6)
+
+                  );
+
+                  checkCapacity(original.analysis);
+
+                }
+
+              );
+
+              /* ========================================
+                 15 — NOUVEAU PROJET
+              ======================================== */
+
+              await check(
+
+                "Fermeture du projet et nouveau brouillon",
+
+                async page => {
+
+                  const original = await createProject(page);
+
+                  await page.locator(
+
+                    SELECTORS.newProject
+
+                  ).click();
+
+                  const cleared = await snapshot(page);
+
+                  assert.equal(
+
+                    cleared.hasProject,
+
+                    false
+
+                  );
+
+                  assert.equal(
+
+                    cleared.project,
+
+                    null
+
+                  );
+
+                  assert.equal(
+
+                    cleared.dirty,
+
+                    false
+
+                  );
+
+                  assert(
+
+                    cleared.revision > original.revision
+
+                  );
+
+                  assert.equal(
+
+                    await page.locator(
+
+                      SELECTORS.name
+
+                    ).inputValue(),
+
+                    ""
+
+                  );
+
+                  assert.equal(
+
+                    await page.locator(
+
+                      SELECTORS.results
+
+                    ).isHidden(),
+
+                    true
+
+                  );
+
+                  await checkButtons(page, false);
+
+                }
+
+              );
+
+              /* ========================================
+                 16 — RÉINITIALISATION GÉNÉRALE
+              ======================================== */
+
+              await check(
+
+                "Réinitialisation générale de Network Workspace",
+
+                async page => {
+
+                  await createProject(page);
+
+                  await page.locator(
+
+                    SELECTORS.transferSpace
+
+                  ).click();
+
+                  await page.locator(
+
+                    SELECTORS.transferConflicts
+
+                  ).click();
+
+                  await page.locator(
+
+                    SELECTORS.reset
+
+                  ).click();
+
+                  const cleared = await snapshot(page);
+
+                  assert.equal(
+
+                    cleared.hasProject,
+
+                    false
+
+                  );
+
+                  for (const selector of [
+
+                    SELECTORS.results,
+
+                    SELECTORS.spaceResults,
+
+                    SELECTORS.conflictResults
+
+                  ]) {
+
+                    assert.equal(
+
+                      await page.locator(selector).isHidden(),
+
+                      true
+
+                    );
+
+                  }
+
+                  for (const selector of [
+
+                    SELECTORS.name,
+
+                    SELECTORS.parent,
+
+                    SELECTORS.allocations,
+
+                    SELECTORS.spaceParent,
+
+                    SELECTORS.spaceEntries,
+
+                    SELECTORS.conflictParent,
+
+                    SELECTORS.conflictEntries
+
+                  ]) {
+
+                    assert.equal(
+
+                      await page.locator(selector).inputValue(),
+
+                      ""
+
+                    );
+
+                  }
+
+                  await checkButtons(page, false);
+
+                }
+
+              );
+
+              /* ========================================
+                 17 — MODIFICATION INVALIDE
+              ======================================== */
+
+              await check(
+
+                "Conservation du projet après une modification invalide",
+
+                async page => {
+
+                  const original = await createProject(page);
+
+                  await page.locator(
+
+                    SELECTORS.parent
+
+                  ).fill("192.168.10.0/99");
+
+                  await page.locator(
+
+                    `${SELECTORS.form} button[type="submit"]`
+
+                  ).click();
+
+                  assert.deepEqual(
+
+                    await snapshot(page),
+
+                    original
+
+                  );
+
+                  assert.equal(
+
+                    await hasValidatedProject(page),
+
+                    false
+
+                  );
+
+                  assert.equal(
+
+                    await page.locator(
+
+                      SELECTORS.results
+
+                    ).isHidden(),
+
+                    true
+
+                  );
+
+                  await checkButtons(page, false);
+
+                  await page.locator(
+
+                    SELECTORS.parent
+
+                  ).fill(
+
+                    original.project.parentCidr
+
+                  );
+
+                  await validateProject(page);
+
+                  await checkButtons(page, true);
+
+                  assert.deepEqual(
+
+                    await snapshot(page),
+
+                    original
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 18 — IMPORTATION OBSOLÈTE
+                 APRÈS MODIFICATION DU FORMULAIRE
+              ======================================== */
+
+              await check(
+
+                "Importation obsolète après une nouvelle saisie",
+
+                async page => {
+
+                  const original = await createProject(page);
+
+                  const incoming = {
+
+                    ...original.project,
+
+                    name: "Projet provenant du fichier"
+
+                  };
+
+                  await holdFileReading(page);
+
+                  await importContent(
+
+                    page,
+
+                    JSON.stringify(incoming)
+
+                  );
+
+                  await waitForHeldImport(page);
+
+                  await checkButtons(page, false);
+
+                  await page.locator(
+
+                    SELECTORS.name
+
+                  ).fill("Brouillon plus récent");
+
+                  await releaseFileReading(page);
+
+                  assert.equal(
+
+                    await page.locator(
+
+                      SELECTORS.name
+
+                    ).inputValue(),
+
+                    "Brouillon plus récent"
+
+                  );
+
+                  assert.deepEqual(
+
+                    await snapshot(page),
+
+                    original
+
+                  );
+
+                  await checkButtons(page, false);
+
+                  await validateProject(page);
+
+                  const updated = await snapshot(page);
+
+                  assert.equal(
+
+                    updated.project.name,
+
+                    "Brouillon plus récent"
+
+                  );
+
+                  assert.equal(
+
+                    updated.revision,
+
+                    original.revision + 1
+
+                  );
+
+                }
+
+              );
+
+              /* ========================================
+                 19 — IMPORTATION OBSOLÈTE
+                 APRÈS RÉINITIALISATION
+              ======================================== */
+
+              await check(
+
+                "Importation obsolète après fermeture du projet",
+
+                async page => {
+
+                  const original = await createProject(page);
+
+                  await holdFileReading(page);
+
+                  await importContent(
+
+                    page,
+
+                    JSON.stringify(original.project)
+
+                  );
+
+                  await waitForHeldImport(page);
+
+                  await page.locator(
+
+                    SELECTORS.newProject
+
+                  ).click();
+
+                  await releaseFileReading(page);
+
+                  const cleared = await snapshot(page);
+
+                  assert.equal(
+
+                    cleared.hasProject,
+
+                    false
+
+                  );
+
+                  assert.equal(
+
+                    cleared.project,
+
+                    null
+
+                  );
+
+                  assert.equal(
+
+                    await page.locator(
+
+                      SELECTORS.name
+
+                    ).inputValue(),
+
+                    ""
+
+                  );
+
+                  await checkButtons(page, false);
+
+                }
+
+              );
+
+              /* ========================================
+                 20 — LIMITE DE TAILLE DES FICHIERS
+              ======================================== */
+
+              await check(
+
+                "Rejet d'un fichier dépassant la taille maximale",
+
+                async page => {
+
+                  const original = await createProject(page);
+
+                  await page.locator(
+
+                    SELECTORS.file
+
+                  ).setInputFiles({
+
+                    name: "large-project.json",
+
+                    mimeType: "application/json",
+
+                    buffer: Buffer.alloc(
+
+                      1048577,
+
+                      120
+
+                    )
+
+                  });
+
+                  await page.locator(
+
+                    SELECTORS.import
+
+                  ).click();
+
+                  await waitForStatus(
+
+                    page,
+
+                    "Le fichier sélectionné dépasse la limite de taille."
+
+                  );
+
+                  assert.deepEqual(
+
+                    await snapshot(page),
+
+                    original
+
+                  );
+
+                  await checkButtons(page, true);
+
+                }
+
+              );
+
+              /* ========================================
+                 RAPPORT FINAL
+              ======================================== */
+
+              assert.equal(
+
+                passed,
+
+                20
+
+              );
+
+              console.log("");
+
+              console.log(
+
+                "========================================"
+
+              );
+
+              console.log(
+
+                "TAKOUBAKOY LAB — Network Workspace UI"
+
+              );
+
+              console.log(
+
+                "Navigateur : Chromium"
+
+              );
+
+              console.log(
+
+                "Interface : Advanced IPAM"
+
+              );
+
+              console.log(
+
+                "Scénarios réussis : " + passed + " / 20"
+
+              );
+
+              console.log(
+
+                "Résultat : SUCCESS"
+
+              );
+
+              console.log(
+
+                "========================================"
+
+              );
+
+            } finally {
+
+              if (browser) {
+
+                await browser.close();
+
+              }
+
+            }
+
+          };
+
+          main().catch(error => {
+
+            console.error(error);
+
+            process.exitCode = 1;
+
+          });
+
+          NODE
+
+      - name: Journal du serveur en cas d'échec
+        if: failure()
+        run: |
+          if [ -f /tmp/workspace-ui-server.log ]; then
+            cat /tmp/workspace-ui-server.log
+          fi
