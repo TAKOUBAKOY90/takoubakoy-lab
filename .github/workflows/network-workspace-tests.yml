@@ -1,0 +1,2357 @@
+name: Network Workspace — Tests automatiques
+
+on:
+  push:
+    branches:
+      - lab-dev
+    paths:
+      - 'assets/js/modules/network-ipam.js'
+      - 'assets/js/modules/network-address-space.js'
+      - 'assets/js/modules/network-project-manager.js'
+      - 'assets/js/modules/network-workspace.js'
+      - '.github/workflows/network-workspace-tests.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  workspace-tests:
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    steps:
+
+      - name: Récupération du dépôt
+        uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Configuration de Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Vérification syntaxique JavaScript
+        run: |
+          node --check assets/js/modules/network-ipam.js
+          node --check assets/js/modules/network-address-space.js
+          node --check assets/js/modules/network-project-manager.js
+          node --check assets/js/modules/network-workspace.js
+
+      - name: Validation Network Workspace
+        run: |
+          node --input-type=commonjs <<'NODE'
+
+          "use strict";
+
+          const assert = require("node:assert/strict");
+
+          require("./assets/js/modules/network-ipam.js");
+          require("./assets/js/modules/network-address-space.js");
+          require("./assets/js/modules/network-project-manager.js");
+          require("./assets/js/modules/network-workspace.js");
+
+          const ipam =
+            globalThis.TAKOUBAKOY_NETWORK_IPAM;
+
+          const spaceManager =
+            globalThis.TAKOUBAKOY_NETWORK_ADDRESS_SPACE;
+
+          const projectManager =
+            globalThis.TAKOUBAKOY_NETWORK_PROJECT_MANAGER;
+
+          const engine =
+            globalThis.TAKOUBAKOY_NETWORK_WORKSPACE;
+
+          const MAX_IPV6 =
+            "340282366920938463463374607431768211456";
+
+          let passed = 0;
+
+          /* ========================================
+             OUTILS DE VALIDATION
+          ======================================== */
+
+          const check = (name, task) => {
+
+            console.log("");
+            console.log("TEST — " + name);
+
+            task();
+
+            passed++;
+
+            console.log("OK — " + name);
+
+          };
+
+          const exampleInput = () => ({
+
+            name: "Infrastructure TAKOUBAKOY LAB",
+
+            description: "Projet Network Workspace",
+
+            parentCidr: "192.168.10.0/24",
+
+            allocations: [
+
+              {
+
+                label: "Serveurs",
+
+                cidr: "192.168.10.0/26"
+
+              },
+
+              {
+
+                label: "Administration",
+
+                cidr: "192.168.10.64/26"
+
+              },
+
+              {
+
+                label: "Laboratoire Docker",
+
+                cidr: "192.168.10.128/27"
+
+              }
+
+            ]
+
+          });
+
+          const createEmpty = () =>
+
+            engine.createWorkspace();
+
+          const createExample = () => {
+
+            const workspace = createEmpty();
+
+            workspace.createProject(exampleInput());
+
+            return workspace;
+
+          };
+
+          const savedExample = () => {
+
+            const workspace = createExample();
+
+            const exported = workspace.prepareExport();
+
+            workspace.markSaved(exported.revision);
+
+            return workspace;
+
+          };
+
+          const createPortableProject = () =>
+
+            projectManager.createProject({
+
+              name: "Projet portable",
+
+              description: "Projet provenant de la version 0.8.0",
+
+              parentCidr: "192.0.2.0/24",
+
+              allocations: [
+
+                {
+
+                  label: "Infrastructure",
+
+                  cidr: "192.0.2.0/26"
+
+                }
+
+              ]
+
+            });
+
+          const checkCapacity = analysis => {
+
+            assert.equal(
+
+              BigInt(analysis.capacity.allocated) +
+
+              BigInt(analysis.capacity.free),
+
+              BigInt(analysis.capacity.total)
+
+            );
+
+            assert.equal(
+
+              BigInt(analysis.capacity.declared) -
+
+              BigInt(analysis.capacity.allocated),
+
+              BigInt(analysis.capacity.redundantClaims)
+
+            );
+
+            assert.equal(analysis.exact, true);
+
+          };
+
+          /* ========================================
+             01 — VERSIONS ET INTERFACE PUBLIQUE
+          ======================================== */
+
+          check("Versions et interface publique", () => {
+
+            assert(ipam);
+
+            assert(spaceManager);
+
+            assert(projectManager);
+
+            assert(engine);
+
+            assert.equal(ipam.version, "1.0.0");
+
+            assert.equal(spaceManager.version, "1.0.0");
+
+            assert.equal(projectManager.version, "1.0.0");
+
+            assert.equal(engine.version, "1.0.0");
+
+            assert.equal(engine.projectSchemaVersion, "1.0.0");
+
+            assert.equal(
+
+              engine.projectSchemaVersion,
+
+              projectManager.schemaVersion
+
+            );
+
+            assert.equal(
+
+              typeof engine.createWorkspace,
+
+              "function"
+
+            );
+
+            assert(Object.isFrozen(engine));
+
+            const workspace = createEmpty();
+
+            for (const method of [
+
+              "getSnapshot",
+
+              "createProject",
+
+              "importProject",
+
+              "loadProject",
+
+              "updateProject",
+
+              "addAllocation",
+
+              "updateAllocation",
+
+              "removeAllocation",
+
+              "prepareExport",
+
+              "markSaved",
+
+              "isCurrentRevision",
+
+              "clear"
+
+            ]) {
+
+              assert.equal(
+
+                typeof workspace[method],
+
+                "function",
+
+                method
+
+              );
+
+            }
+
+            assert(Object.isFrozen(workspace));
+
+          });
+
+          /* ========================================
+             02 — WORKSPACE INITIAL
+          ======================================== */
+
+          check("Initialisation d'un workspace vide", () => {
+
+            const workspace = createEmpty();
+
+            const snapshot = workspace.getSnapshot();
+
+            assert.deepEqual(snapshot, {
+
+              version: "1.0.0",
+
+              revision: 0,
+
+              hasProject: false,
+
+              dirty: false,
+
+              summary: null,
+
+              project: null,
+
+              analysis: null
+
+            });
+
+            assert.equal(
+
+              workspace.isCurrentRevision(0),
+
+              false
+
+            );
+
+            assert.deepEqual(
+
+              workspace.clear(),
+
+              snapshot
+
+            );
+
+            for (const operation of [
+
+              () => workspace.updateProject({ name: "Projet" }),
+
+              () => workspace.addAllocation("192.0.2.0/26"),
+
+              () => workspace.updateAllocation(0, "192.0.2.0/26"),
+
+              () => workspace.removeAllocation(0),
+
+              () => workspace.prepareExport(),
+
+              () => workspace.markSaved(0)
+
+            ]) {
+
+              assert.throws(
+
+                operation,
+
+                /Aucun projet réseau actif/
+
+              );
+
+            }
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              snapshot
+
+            );
+
+          });
+
+          /* ========================================
+             03 — DÉPENDANCE PROJECT MANAGER
+          ======================================== */
+
+          check("Contrôle de disponibilité de Project Manager", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const original =
+
+              globalThis.TAKOUBAKOY_NETWORK_PROJECT_MANAGER;
+
+            try {
+
+              delete globalThis.TAKOUBAKOY_NETWORK_PROJECT_MANAGER;
+
+              assert.throws(
+
+                () => workspace.updateProject({
+
+                  name: "Modification impossible"
+
+                }),
+
+                /Network Project Manager n'est pas disponible/
+
+              );
+
+              assert.throws(
+
+                () => createEmpty().createProject(exampleInput()),
+
+                /Network Project Manager n'est pas disponible/
+
+              );
+
+              assert.deepEqual(
+
+                workspace.getSnapshot(),
+
+                before
+
+              );
+
+            } finally {
+
+              globalThis.TAKOUBAKOY_NETWORK_PROJECT_MANAGER =
+
+                original;
+
+            }
+
+          });
+
+          /* ========================================
+             04 — COMPATIBILITÉ DU SCHÉMA
+          ======================================== */
+
+          check("Rejet d'un moteur de projet incompatible", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const original =
+
+              globalThis.TAKOUBAKOY_NETWORK_PROJECT_MANAGER;
+
+            try {
+
+              globalThis.TAKOUBAKOY_NETWORK_PROJECT_MANAGER = {
+
+                ...original,
+
+                schemaVersion: "2.0.0"
+
+              };
+
+              assert.throws(
+
+                () => workspace.updateProject({
+
+                  name: "Projet incompatible"
+
+                }),
+
+                /schéma de projet.*n'est pas compatible/
+
+              );
+
+              assert.deepEqual(
+
+                workspace.getSnapshot(),
+
+                before
+
+              );
+
+            } finally {
+
+              globalThis.TAKOUBAKOY_NETWORK_PROJECT_MANAGER =
+
+                original;
+
+            }
+
+          });
+
+          /* ========================================
+             05 — CRÉATION ET NORMALISATION
+          ======================================== */
+
+          check("Création et normalisation d'un projet", () => {
+
+            const workspace = createEmpty();
+
+            const result = workspace.createProject({
+
+              name: " Projet normalisé ",
+
+              description: " Description technique ",
+
+              parentCidr: "192.168.1.42/24",
+
+              allocations: [
+
+                {
+
+                  label: " Administration ",
+
+                  cidr: "192.168.1.50/26"
+
+                }
+
+              ]
+
+            });
+
+            assert.equal(result.revision, 1);
+
+            assert.equal(result.hasProject, true);
+
+            assert.equal(result.dirty, true);
+
+            assert.equal(
+
+              result.project.application,
+
+              "TAKOUBAKOY Network Project"
+
+            );
+
+            assert.equal(result.project.schemaVersion, "1.0.0");
+
+            assert.equal(result.project.name, "Projet normalisé");
+
+            assert.equal(
+
+              result.project.description,
+
+              "Description technique"
+
+            );
+
+            assert.equal(
+
+              result.project.parentCidr,
+
+              "192.168.1.0/24"
+
+            );
+
+            assert.deepEqual(result.project.allocations, [
+
+              {
+
+                label: "Administration",
+
+                cidr: "192.168.1.0/26"
+
+              }
+
+            ]);
+
+            assert.equal(
+
+              result.project.createdAt,
+
+              result.project.updatedAt
+
+            );
+
+            assert.equal(result.analysis.capacity.allocated, "64");
+
+            assert.equal(result.analysis.capacity.free, "192");
+
+            assert.equal(
+
+              workspace.isCurrentRevision(1),
+
+              true
+
+            );
+
+            checkCapacity(result.analysis);
+
+          });
+
+          /* ========================================
+             06 — SYNTHÈSE ET ANALYSE
+          ======================================== */
+
+          check("Synthèse du projet et capacités réseau", () => {
+
+            const workspace = createExample();
+
+            const result = workspace.getSnapshot();
+
+            assert.deepEqual(result.summary, {
+
+              name: result.project.name,
+
+              description: result.project.description,
+
+              schemaVersion: "1.0.0",
+
+              parentCidr: "192.168.10.0/24",
+
+              allocationCount: 3,
+
+              createdAt: result.project.createdAt,
+
+              updatedAt: result.project.updatedAt
+
+            });
+
+            assert.equal(result.analysis.isValid, true);
+
+            assert.equal(result.analysis.conflictCount, 0);
+
+            assert.equal(result.analysis.issueCount, 0);
+
+            assert.equal(result.analysis.capacity.total, "256");
+
+            assert.equal(result.analysis.capacity.allocated, "160");
+
+            assert.equal(result.analysis.capacity.free, "96");
+
+            assert.equal(
+
+              result.analysis.utilization.allocatedPercent,
+
+              "62.5000"
+
+            );
+
+            checkCapacity(result.analysis);
+
+          });
+
+          /* ========================================
+             07 — INDÉPENDANCE DES WORKSPACES
+          ======================================== */
+
+          check("Indépendance de plusieurs instances", () => {
+
+            const first = createExample();
+
+            const second = createEmpty();
+
+            assert.equal(second.getSnapshot().hasProject, false);
+
+            second.createProject({
+
+              name: "Projet indépendant",
+
+              parentCidr: "2001:db8::/64"
+
+            });
+
+            first.updateProject({
+
+              name: "Premier projet modifié"
+
+            });
+
+            assert.equal(
+
+              first.getSnapshot().project.name,
+
+              "Premier projet modifié"
+
+            );
+
+            assert.equal(
+
+              second.getSnapshot().project.name,
+
+              "Projet indépendant"
+
+            );
+
+            assert.equal(first.getSnapshot().revision, 2);
+
+            assert.equal(second.getSnapshot().revision, 1);
+
+            first.clear({ discardChanges: true });
+
+            assert.equal(first.getSnapshot().hasProject, false);
+
+            assert.equal(second.getSnapshot().hasProject, true);
+
+          });
+
+          /* ========================================
+             08 — ISOLATION DES DONNÉES SOURCES
+          ======================================== */
+
+          check("Isolation des données fournies au workspace", () => {
+
+            const input = exampleInput();
+
+            const workspace = createEmpty();
+
+            workspace.createProject(input);
+
+            const before = workspace.getSnapshot();
+
+            input.name = "Modification externe";
+
+            input.allocations[0].label = "Nom externe";
+
+            input.allocations.push({
+
+              label: "Allocation externe",
+
+              cidr: "192.168.10.192/26"
+
+            });
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+            const allocation = {
+
+              label: "Nouvelle allocation",
+
+              cidr: "192.168.10.192/26"
+
+            };
+
+            workspace.addAllocation(allocation);
+
+            const updated = workspace.getSnapshot();
+
+            allocation.label = "Modification externe";
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              updated
+
+            );
+
+          });
+
+          /* ========================================
+             09 — ISOLATION DES SNAPSHOTS
+          ======================================== */
+
+          check("Isolation des objets retournés", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const snapshot = workspace.getSnapshot();
+
+            snapshot.project.name = "Projet altéré";
+
+            snapshot.project.allocations[0].label = "Nom altéré";
+
+            snapshot.summary.name = "Résumé altéré";
+
+            snapshot.analysis.capacity.allocated = "999999";
+
+            snapshot.revision = 100;
+
+            snapshot.dirty = false;
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+            const updated = workspace.updateProject({
+
+              name: "Modification contrôlée"
+
+            });
+
+            updated.project.name = "Altération du retour";
+
+            assert.equal(
+
+              workspace.getSnapshot().project.name,
+
+              "Modification contrôlée"
+
+            );
+
+          });
+
+          /* ========================================
+             10 — MODIFICATION DU PROJET
+          ======================================== */
+
+          check("Modification du projet et nouvelle révision", () => {
+
+            const workspace = savedExample();
+
+            const before = workspace.getSnapshot();
+
+            const exported = workspace.prepareExport();
+
+            const updated = workspace.updateProject({
+
+              name: "Projet actualisé",
+
+              description: "Documentation actualisée"
+
+            });
+
+            assert.equal(updated.revision, before.revision + 1);
+
+            assert.equal(updated.dirty, true);
+
+            assert.equal(updated.project.name, "Projet actualisé");
+
+            assert.equal(
+
+              updated.project.description,
+
+              "Documentation actualisée"
+
+            );
+
+            assert.equal(
+
+              updated.project.createdAt,
+
+              before.project.createdAt
+
+            );
+
+            assert(
+
+              Date.parse(updated.project.updatedAt) >=
+
+              Date.parse(before.project.updatedAt)
+
+            );
+
+            assert.deepEqual(
+
+              updated.project.allocations,
+
+              before.project.allocations
+
+            );
+
+            assert.equal(
+
+              workspace.isCurrentRevision(exported.revision),
+
+              false
+
+            );
+
+            assert.equal(
+
+              workspace.isCurrentRevision(updated.revision),
+
+              true
+
+            );
+
+          });
+
+          /* ========================================
+             11 — MODIFICATION SANS CHANGEMENT
+          ======================================== */
+
+          check("Conservation de la révision après une modification identique", () => {
+
+            const workspace = savedExample();
+
+            const before = workspace.getSnapshot();
+
+            const exported = workspace.prepareExport();
+
+            const updated = workspace.updateProject({
+
+              name: before.project.name,
+
+              parentCidr: "192.168.10.42/24"
+
+            });
+
+            assert.deepEqual(updated, before);
+
+            assert.equal(updated.dirty, false);
+
+            assert.equal(updated.revision, before.revision);
+
+            assert.deepEqual(
+
+              workspace.updateProject({}),
+
+              before
+
+            );
+
+            const allocation = before.project.allocations[0];
+
+            assert.deepEqual(
+
+              workspace.updateAllocation(0, allocation),
+
+              before
+
+            );
+
+            /*
+              Une modification identique conserve
+              également l'exportation préparée.
+            */
+
+            assert.deepEqual(
+
+              workspace.markSaved(exported.revision),
+
+              before
+
+            );
+
+          });
+
+          /* ========================================
+             12 — AJOUT D'UNE ALLOCATION
+          ======================================== */
+
+          check("Ajout d'une allocation au projet actif", () => {
+
+            const workspace = savedExample();
+
+            const before = workspace.getSnapshot();
+
+            const updated = workspace.addAllocation({
+
+              label: "Invités",
+
+              cidr: "192.168.10.200/26"
+
+            });
+
+            assert.equal(updated.revision, before.revision + 1);
+
+            assert.equal(updated.dirty, true);
+
+            assert.equal(updated.summary.allocationCount, 4);
+
+            assert.deepEqual(updated.project.allocations[3], {
+
+              label: "Invités",
+
+              cidr: "192.168.10.192/26"
+
+            });
+
+            assert.equal(updated.analysis.capacity.allocated, "224");
+
+            assert.equal(updated.analysis.capacity.free, "32");
+
+            assert.equal(updated.analysis.isValid, true);
+
+            assert.equal(before.project.allocations.length, 3);
+
+            checkCapacity(updated.analysis);
+
+          });
+
+          /* ========================================
+             13 — MODIFICATION D'UNE ALLOCATION
+          ======================================== */
+
+          check("Modification d'une allocation existante", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const updated = workspace.updateAllocation(
+
+              1,
+
+              {
+
+                label: "Administration étendue",
+
+                cidr: "192.168.10.192/26"
+
+              }
+
+            );
+
+            assert.equal(updated.revision, before.revision + 1);
+
+            assert.equal(updated.dirty, true);
+
+            assert.equal(updated.summary.allocationCount, 3);
+
+            assert.deepEqual(updated.project.allocations[1], {
+
+              label: "Administration étendue",
+
+              cidr: "192.168.10.192/26"
+
+            });
+
+            assert.equal(
+
+              before.project.allocations[1].cidr,
+
+              "192.168.10.64/26"
+
+            );
+
+            assert.equal(updated.analysis.capacity.allocated, "160");
+
+            assert.equal(updated.analysis.isValid, true);
+
+            checkCapacity(updated.analysis);
+
+          });
+
+          /* ========================================
+             14 — SUPPRESSION D'UNE ALLOCATION
+          ======================================== */
+
+          check("Suppression d'une allocation existante", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const updated = workspace.removeAllocation(0);
+
+            assert.equal(updated.revision, before.revision + 1);
+
+            assert.equal(updated.dirty, true);
+
+            assert.equal(updated.summary.allocationCount, 2);
+
+            assert.equal(
+
+              updated.project.allocations[0].label,
+
+              "Administration"
+
+            );
+
+            assert.equal(updated.analysis.capacity.allocated, "96");
+
+            assert.equal(updated.analysis.capacity.free, "160");
+
+            assert.equal(updated.analysis.isValid, true);
+
+            assert.equal(before.project.allocations.length, 3);
+
+            checkCapacity(updated.analysis);
+
+          });
+
+          /* ========================================
+             15 — MODIFICATIONS INVALIDES
+          ======================================== */
+
+          check("Conservation transactionnelle après une modification invalide", () => {
+
+            const workspace = savedExample();
+
+            const before = workspace.getSnapshot();
+
+            for (const operation of [
+
+              () => workspace.updateProject({ name: "" }),
+
+              () => workspace.updateProject({ schemaVersion: "2.0.0" }),
+
+              () => workspace.updateProject({
+
+                parentCidr: "192.168.1.0/33"
+
+              }),
+
+              () => workspace.addAllocation("999.1.1.1/24"),
+
+              () => workspace.addAllocation(null),
+
+              () => workspace.updateAllocation(-1, "192.0.2.0/26"),
+
+              () => workspace.updateAllocation(0, {}),
+
+              () => workspace.removeAllocation(100),
+
+              () => workspace.removeAllocation("0")
+
+            ]) {
+
+              assert.throws(operation, Error);
+
+              assert.deepEqual(
+
+                workspace.getSnapshot(),
+
+                before
+
+              );
+
+            }
+
+            assert.equal(
+
+              workspace.isCurrentRevision(before.revision),
+
+              true
+
+            );
+
+          });
+
+          /* ========================================
+             16 — PROTECTION LORS DE LA CRÉATION
+          ======================================== */
+
+          check("Protection contre le remplacement d'un projet modifié", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            assert.throws(
+
+              () => workspace.createProject({
+
+                name: "Nouveau projet",
+
+                parentCidr: "192.0.2.0/24"
+
+              }),
+
+              /modifications non sauvegardées/
+
+            );
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+            const replaced = workspace.createProject(
+
+              {
+
+                name: "Nouveau projet",
+
+                parentCidr: "192.0.2.0/24"
+
+              },
+
+              {
+
+                discardChanges: true
+
+              }
+
+            );
+
+            assert.equal(replaced.revision, before.revision + 1);
+
+            assert.equal(replaced.dirty, true);
+
+            assert.equal(replaced.project.name, "Nouveau projet");
+
+            assert.equal(replaced.summary.allocationCount, 0);
+
+          });
+
+          /* ========================================
+             17 — PROTECTION LORS DE L'IMPORT
+          ======================================== */
+
+          check("Protection contre une réimportation involontaire", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const project = createPortableProject();
+
+            const json = projectManager.exportProject(project);
+
+            assert.throws(
+
+              () => workspace.importProject(json),
+
+              /modifications non sauvegardées/
+
+            );
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+            const imported = workspace.importProject(
+
+              json,
+
+              { discardChanges: true }
+
+            );
+
+            assert.equal(imported.revision, before.revision + 1);
+
+            assert.equal(imported.dirty, false);
+
+            assert.deepEqual(imported.project, project);
+
+          });
+
+          /* ========================================
+             18 — PROTECTION LORS DU CHARGEMENT
+          ======================================== */
+
+          check("Protection contre le chargement involontaire d'un objet projet", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const incoming = createPortableProject();
+
+            assert.throws(
+
+              () => workspace.loadProject(incoming),
+
+              /modifications non sauvegardées/
+
+            );
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+            const loaded = workspace.loadProject(
+
+              incoming,
+
+              { discardChanges: true }
+
+            );
+
+            assert.equal(loaded.revision, before.revision + 1);
+
+            assert.equal(loaded.dirty, true);
+
+            assert.deepEqual(loaded.project, incoming);
+
+          });
+
+          /* ========================================
+             19 — REMPLACEMENT INVALIDE
+          ======================================== */
+
+          check("Conservation du projet après un remplacement invalide", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const incompatible = {
+
+              ...createPortableProject(),
+
+              schemaVersion: "2.0.0"
+
+            };
+
+            for (const operation of [
+
+              () => workspace.importProject(
+
+                "{",
+
+                { discardChanges: true }
+
+              ),
+
+              () => workspace.importProject(
+
+                JSON.stringify(incompatible),
+
+                { discardChanges: true }
+
+              ),
+
+              () => workspace.loadProject(
+
+                incompatible,
+
+                { discardChanges: true }
+
+              ),
+
+              () => workspace.createProject(
+
+                {
+
+                  name: "",
+
+                  parentCidr: "192.0.2.0/24"
+
+                },
+
+                { discardChanges: true }
+
+              )
+
+            ]) {
+
+              assert.throws(operation, Error);
+
+              assert.deepEqual(
+
+                workspace.getSnapshot(),
+
+                before
+
+              );
+
+            }
+
+          });
+
+          /* ========================================
+             20 — PRÉPARATION DE L'EXPORT
+          ======================================== */
+
+          check("Préparation d'une exportation compatible avec le schéma historique", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const exported = workspace.prepareExport();
+
+            assert.equal(exported.revision, before.revision);
+
+            assert.equal(
+
+              exported.fileName,
+
+              "takoubakoy-network-project.json"
+
+            );
+
+            assert.equal(exported.mimeType, "application/json");
+
+            assert.equal(exported.schemaVersion, "1.0.0");
+
+            assert.equal(typeof exported.content, "string");
+
+            const parsed = JSON.parse(exported.content);
+
+            assert.deepEqual(parsed, before.project);
+
+            assert.deepEqual(
+
+              Object.keys(parsed).sort(),
+
+              [
+
+                "application",
+
+                "schemaVersion",
+
+                "name",
+
+                "description",
+
+                "parentCidr",
+
+                "allocations",
+
+                "createdAt",
+
+                "updatedAt"
+
+              ].sort()
+
+            );
+
+            assert(!Object.hasOwn(parsed, "revision"));
+
+            assert(!Object.hasOwn(parsed, "dirty"));
+
+            assert(!Object.hasOwn(parsed, "analysis"));
+
+            assert(!Object.hasOwn(parsed, "summary"));
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+            assert.equal(workspace.getSnapshot().dirty, true);
+
+          });
+
+          /* ========================================
+             21 — CONFIRMATION SANS EXPORT
+          ======================================== */
+
+          check("Rejet d'une confirmation de sauvegarde sans exportation préparée", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            assert.throws(
+
+              () => workspace.markSaved(before.revision),
+
+              /Aucune exportation préparée/
+
+            );
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+            assert.equal(workspace.getSnapshot().dirty, true);
+
+          });
+
+          /* ========================================
+             22 — CONFIRMATION DE SAUVEGARDE
+          ======================================== */
+
+          check("Confirmation explicite d'une sauvegarde", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const exported = workspace.prepareExport();
+
+            const saved = workspace.markSaved(exported.revision);
+
+            assert.equal(saved.dirty, false);
+
+            assert.equal(saved.revision, before.revision);
+
+            assert.deepEqual(saved.project, before.project);
+
+            assert.deepEqual(saved.analysis, before.analysis);
+
+            assert.deepEqual(saved.summary, before.summary);
+
+            assert.equal(
+
+              workspace.isCurrentRevision(saved.revision),
+
+              true
+
+            );
+
+            assert.throws(
+
+              () => workspace.markSaved(exported.revision),
+
+              /Aucune exportation préparée/
+
+            );
+
+            assert.equal(workspace.getSnapshot().dirty, false);
+
+          });
+
+          /* ========================================
+             23 — EXPORTATION OBSOLÈTE
+          ======================================== */
+
+          check("Rejet d'une sauvegarde correspondant à une ancienne révision", () => {
+
+            const workspace = createExample();
+
+            const exported = workspace.prepareExport();
+
+            workspace.updateProject({
+
+              name: "Projet modifié après exportation"
+
+            });
+
+            const before = workspace.getSnapshot();
+
+            assert.equal(
+
+              workspace.isCurrentRevision(exported.revision),
+
+              false
+
+            );
+
+            const latest = workspace.prepareExport();
+
+            assert.throws(
+
+              () => workspace.markSaved(exported.revision),
+
+              /exportation est obsolète/
+
+            );
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+            assert.equal(workspace.getSnapshot().dirty, true);
+
+            const saved = workspace.markSaved(latest.revision);
+
+            assert.equal(saved.dirty, false);
+
+            assert.equal(saved.revision, before.revision);
+
+          });
+
+          /* ========================================
+             24 — RÉVISIONS INVALIDES
+          ======================================== */
+
+          check("Contrôle strict des numéros de révision", () => {
+
+            const workspace = createExample();
+
+            workspace.prepareExport();
+
+            const before = workspace.getSnapshot();
+
+            for (const revision of [
+
+              -1,
+
+              1.5,
+
+              NaN,
+
+              Infinity,
+
+              Number.MAX_SAFE_INTEGER + 1,
+
+              "1",
+
+              null,
+
+              undefined,
+
+              true,
+
+              {}
+
+            ]) {
+
+              assert.throws(
+
+                () => workspace.markSaved(revision),
+
+                /Révision de sauvegarde invalide/
+
+              );
+
+              assert.equal(
+
+                workspace.isCurrentRevision(revision),
+
+                false
+
+              );
+
+              assert.deepEqual(
+
+                workspace.getSnapshot(),
+
+                before
+
+              );
+
+            }
+
+            assert.throws(
+
+              () => workspace.markSaved(999),
+
+              /exportation est obsolète/
+
+            );
+
+            assert.equal(
+
+              workspace.markSaved(before.revision).dirty,
+
+              false
+
+            );
+
+          });
+
+          /* ========================================
+             25 — EXPORTATION ET RÉIMPORTATION
+          ======================================== */
+
+          check("Compatibilité des projets JSON avec Network Project Manager", () => {
+
+            const first = createExample();
+
+            const original = first.getSnapshot();
+
+            const exported = first.prepareExport();
+
+            const managerImport = projectManager.importProject(
+
+              exported.content
+
+            );
+
+            assert.deepEqual(
+
+              managerImport.project,
+
+              original.project
+
+            );
+
+            const second = createEmpty();
+
+            const restored = second.importProject(
+
+              "\uFEFF\n" + exported.content + "\n"
+
+            );
+
+            assert.equal(restored.revision, 1);
+
+            assert.equal(restored.dirty, false);
+
+            assert.deepEqual(restored.project, original.project);
+
+            assert.deepEqual(restored.analysis, original.analysis);
+
+            assert.equal(
+
+              second.prepareExport().content,
+
+              exported.content
+
+            );
+
+            /*
+              Le workspace peut également importer
+              un projet produit directement par le
+              moteur historique Project Manager.
+            */
+
+            const portable = createPortableProject();
+
+            const portableJSON = projectManager.exportProject(portable);
+
+            const imported = second.importProject(portableJSON);
+
+            assert.deepEqual(imported.project, portable);
+
+            assert.equal(imported.dirty, false);
+
+            assert.equal(imported.revision, 2);
+
+            checkCapacity(imported.analysis);
+
+          });
+
+          /* ========================================
+             26 — CHARGEMENT D'UN PROJET
+          ======================================== */
+
+          check("Chargement d'un objet projet comme document de travail", () => {
+
+            const original = createPortableProject();
+
+            const workspace = createEmpty();
+
+            const loaded = workspace.loadProject(original);
+
+            assert.equal(loaded.hasProject, true);
+
+            assert.equal(loaded.dirty, true);
+
+            assert.equal(loaded.revision, 1);
+
+            assert.deepEqual(loaded.project, original);
+
+            original.name = "Modification externe";
+
+            original.allocations[0].label = "Modification externe";
+
+            assert.equal(
+
+              workspace.getSnapshot().project.name,
+
+              "Projet portable"
+
+            );
+
+            assert.equal(
+
+              workspace.getSnapshot().project.allocations[0].label,
+
+              "Infrastructure"
+
+            );
+
+          });
+
+          /* ========================================
+             27 — FERMETURE ET RÉINITIALISATION
+          ======================================== */
+
+          check("Fermeture contrôlée et invalidation des anciennes révisions", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const exported = workspace.prepareExport();
+
+            assert.throws(
+
+              () => workspace.clear(),
+
+              /modifications non sauvegardées/
+
+            );
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+            const cleared = workspace.clear({
+
+              discardChanges: true
+
+            });
+
+            assert.deepEqual(cleared, {
+
+              version: "1.0.0",
+
+              revision: before.revision + 1,
+
+              hasProject: false,
+
+              dirty: false,
+
+              summary: null,
+
+              project: null,
+
+              analysis: null
+
+            });
+
+            assert.equal(
+
+              workspace.isCurrentRevision(exported.revision),
+
+              false
+
+            );
+
+            assert.deepEqual(
+
+              workspace.clear(),
+
+              cleared
+
+            );
+
+            assert.throws(
+
+              () => workspace.markSaved(exported.revision),
+
+              /Aucun projet réseau actif/
+
+            );
+
+            const recreated = workspace.createProject(exampleInput());
+
+            assert.equal(recreated.revision, cleared.revision + 1);
+
+            assert.equal(recreated.dirty, true);
+
+            const prepared = workspace.prepareExport();
+
+            workspace.markSaved(prepared.revision);
+
+            const closed = workspace.clear();
+
+            assert.equal(closed.hasProject, false);
+
+            assert.equal(closed.dirty, false);
+
+            assert.equal(closed.revision, recreated.revision + 1);
+
+          });
+
+          /* ========================================
+             28 — VALIDATION DES OPTIONS
+          ======================================== */
+
+          check("Validation stricte des autorisations d'abandon", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            for (const options of [
+
+              null,
+
+              [],
+
+              true,
+
+              "discard",
+
+              { discardChanges: "true" },
+
+              { discardChanges: 1 },
+
+              { discardChanges: null },
+
+              { discardChanges: undefined },
+
+              { unexpected: true }
+
+            ]) {
+
+              assert.throws(
+
+                () => workspace.clear(options),
+
+                Error
+
+              );
+
+              assert.deepEqual(
+
+                workspace.getSnapshot(),
+
+                before
+
+              );
+
+            }
+
+            assert.throws(
+
+              () => workspace.clear({
+
+                discardChanges: false
+
+              }),
+
+              /modifications non sauvegardées/
+
+            );
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+          });
+
+          /* ========================================
+             29 — PROJETS CONFLICTUELS
+          ======================================== */
+
+          check("Conservation des conflits dans les projets de travail", () => {
+
+            const workspace = createEmpty();
+
+            const created = workspace.createProject({
+
+              name: "Projet en cours de correction",
+
+              parentCidr: "192.168.1.0/24",
+
+              allocations: [
+
+                "192.168.1.0/25",
+
+                "192.168.1.64/26",
+
+                "192.168.1.64/26"
+
+              ]
+
+            });
+
+            assert.equal(created.hasProject, true);
+
+            assert.equal(created.dirty, true);
+
+            assert.equal(created.analysis.isValid, false);
+
+            assert.equal(created.analysis.conflictCount, 3);
+
+            assert.equal(created.analysis.duplicateCount, 1);
+
+            assert.equal(created.analysis.inclusionCount, 2);
+
+            assert.equal(created.analysis.capacity.allocated, "128");
+
+            const exported = workspace.prepareExport();
+
+            const restored = createEmpty().importProject(
+
+              exported.content
+
+            );
+
+            assert.deepEqual(restored.project, created.project);
+
+            assert.deepEqual(restored.analysis, created.analysis);
+
+            assert.equal(restored.dirty, false);
+
+            const firstCorrection = workspace.removeAllocation(2);
+
+            assert.equal(firstCorrection.analysis.isValid, false);
+
+            assert.equal(firstCorrection.analysis.conflictCount, 1);
+
+            const corrected = workspace.removeAllocation(1);
+
+            assert.equal(corrected.analysis.isValid, true);
+
+            assert.equal(corrected.analysis.conflictCount, 0);
+
+            assert.equal(corrected.summary.allocationCount, 1);
+
+            assert.equal(corrected.dirty, true);
+
+            checkCapacity(corrected.analysis);
+
+          });
+
+          /* ========================================
+             30 — PRÉCISION IPV6
+          ======================================== */
+
+          check("Workspace IPv6 et conservation de la précision sur 128 bits", () => {
+
+            const workspace = createEmpty();
+
+            const created = workspace.createProject({
+
+              name: "Infrastructure IPv6 maximale",
+
+              parentCidr: "::/0",
+
+              allocations: [
+
+                {
+
+                  label: "Dernière adresse",
+
+                  cidr: "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff/128"
+
+                }
+
+              ]
+
+            });
+
+            assert.equal(created.analysis.family, "IPv6");
+
+            assert.equal(created.analysis.bits, 128);
+
+            assert.equal(created.analysis.capacity.total, MAX_IPV6);
+
+            assert.equal(created.analysis.capacity.allocated, "1");
+
+            assert.equal(
+
+              created.analysis.capacity.free,
+
+              "340282366920938463463374607431768211455"
+
+            );
+
+            assert.equal(created.analysis.freeBlockCount, 128);
+
+            checkCapacity(created.analysis);
+
+            const updated = workspace.addAllocation({
+
+              label: "Première adresse",
+
+              cidr: "::/128"
+
+            });
+
+            assert.equal(updated.analysis.capacity.total, MAX_IPV6);
+
+            assert.equal(updated.analysis.capacity.allocated, "2");
+
+            assert.equal(
+
+              updated.analysis.capacity.free,
+
+              "340282366920938463463374607431768211454"
+
+            );
+
+            assert.equal(updated.analysis.isValid, true);
+
+            checkCapacity(updated.analysis);
+
+            const exported = workspace.prepareExport();
+
+            const restored = createEmpty().importProject(
+
+              exported.content
+
+            );
+
+            assert.deepEqual(restored.project, updated.project);
+
+            assert.equal(restored.analysis.capacity.total, MAX_IPV6);
+
+            assert.equal(restored.analysis.capacity.allocated, "2");
+
+            checkCapacity(restored.analysis);
+
+          });
+
+          /* ========================================
+             31 — LIMITE DE 128 ALLOCATIONS
+          ======================================== */
+
+          check("Capacité maximale du workspace et rejet des dépassements", () => {
+
+            const workspace = createEmpty();
+
+            const allocations = Array.from(
+
+              { length: 128 },
+
+              (_, index) => ({
+
+                label: "Allocation " + index,
+
+                cidr: `192.168.1.${index}/32`
+
+              })
+
+            );
+
+            const created = workspace.createProject({
+
+              name: "Projet maximal",
+
+              parentCidr: "192.168.1.0/24",
+
+              allocations
+
+            });
+
+            assert.equal(created.summary.allocationCount, 128);
+
+            assert.equal(created.analysis.capacity.allocated, "128");
+
+            assert.equal(created.analysis.capacity.free, "128");
+
+            assert.equal(created.analysis.isValid, true);
+
+            assert.throws(
+
+              () => workspace.addAllocation({
+
+                label: "Dépassement",
+
+                cidr: "192.168.1.128/32"
+
+              }),
+
+              /128/
+
+            );
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              created
+
+            );
+
+            const exported = workspace.prepareExport();
+
+            const restored = createEmpty().importProject(
+
+              exported.content
+
+            );
+
+            assert.equal(restored.summary.allocationCount, 128);
+
+            assert.deepEqual(restored.project, created.project);
+
+            checkCapacity(restored.analysis);
+
+            const removed = workspace.removeAllocation(0);
+
+            assert.equal(removed.summary.allocationCount, 127);
+
+            const added = workspace.addAllocation({
+
+              label: "Nouvelle allocation",
+
+              cidr: "192.168.1.128/32"
+
+            });
+
+            assert.equal(added.summary.allocationCount, 128);
+
+            assert.equal(added.analysis.capacity.allocated, "128");
+
+            assert.equal(added.analysis.isValid, true);
+
+            checkCapacity(added.analysis);
+
+          });
+
+          /* ========================================
+             32 — INTÉGRITÉ DE L'EXPORT APRÈS ERREUR
+          ======================================== */
+
+          check("Conservation de l'exportation préparée après des opérations invalides", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const exported = workspace.prepareExport();
+
+            assert.throws(
+
+              () => workspace.updateProject({
+
+                name: ""
+
+              }),
+
+              Error
+
+            );
+
+            assert.throws(
+
+              () => workspace.removeAllocation(-1),
+
+              /Indice d'allocation invalide/
+
+            );
+
+            assert.throws(
+
+              () => workspace.importProject(
+
+                "{",
+
+                { discardChanges: true }
+
+              ),
+
+              Error
+
+            );
+
+            assert.throws(
+
+              () => workspace.clear(),
+
+              /modifications non sauvegardées/
+
+            );
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+            /*
+              Les erreurs précédentes ne doivent
+              modifier ni la révision du projet
+              ni l'exportation déjà préparée.
+            */
+
+            const saved = workspace.markSaved(exported.revision);
+
+            assert.equal(saved.dirty, false);
+
+            assert.equal(saved.revision, before.revision);
+
+            assert.deepEqual(saved.project, before.project);
+
+            assert.deepEqual(saved.analysis, before.analysis);
+
+            assert.equal(
+
+              workspace.prepareExport().content,
+
+              exported.content
+
+            );
+
+          });
+
+          /* ========================================
+             RAPPORT FINAL
+          ======================================== */
+
+          assert.equal(passed, 32);
+
+          console.log("");
+
+          console.log(
+
+            "========================================"
+
+          );
+
+          console.log(
+
+            "TAKOUBAKOY LAB — Network Workspace"
+
+          );
+
+          console.log(
+
+            "Version : " + engine.version
+
+          );
+
+          console.log(
+
+            "Project Schema : " + engine.projectSchemaVersion
+
+          );
+
+          console.log(
+
+            "Project Manager : " + projectManager.version
+
+          );
+
+          console.log(
+
+            "Scénarios réussis : " + passed + " / 32"
+
+          );
+
+          console.log(
+
+            "Validation du cycle de vie : SUCCESS"
+
+          );
+
+          console.log(
+
+            "Validation des révisions : SUCCESS"
+
+          );
+
+          console.log(
+
+            "Validation transactionnelle : SUCCESS"
+
+          );
+
+          console.log(
+
+            "Validation des sauvegardes : SUCCESS"
+
+          );
+
+          console.log(
+
+            "Compatibilité IPv4 et IPv6 : SUCCESS"
+
+          );
+
+          console.log(
+
+            "Résultat : SUCCESS"
+
+          );
+
+          console.log(
+
+            "========================================"
+
+          );
+
+          NODE
