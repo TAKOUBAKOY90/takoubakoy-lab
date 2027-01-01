@@ -58,6 +58,26 @@ jobs:
 
           const assert = require("node:assert/strict");
 
+          /* ========================================
+             COMPATIBILITÉ NODE.JS
+
+             Les moteurs historiques Subnet Analyzer
+             et Network Planner peuvent utiliser
+             window pour exposer leur interface.
+
+             Node.js ne possède pas cet objet
+             par défaut.
+
+             Cet alias est limité à l'environnement
+             de validation.
+          ======================================== */
+
+          globalThis.window = globalThis;
+
+          /* ========================================
+             CHARGEMENT DES MOTEURS
+          ======================================== */
+
           require("./assets/js/modules/subnet-analyzer.js");
           require("./assets/js/modules/network-planner.js");
           require("./assets/js/modules/network-ipam.js");
@@ -122,19 +142,13 @@ jobs:
               allocations: [
 
                 {
-
                   label: "Serveurs",
-
                   cidr: "192.168.10.0/26"
-
                 },
 
                 {
-
                   label: "Administration",
-
                   cidr: "192.168.10.64/26"
-
                 }
 
               ]
@@ -166,35 +180,23 @@ jobs:
               [
 
                 {
-
                   name: "Administration",
-
                   hosts: "100"
-
                 },
 
                 {
-
                   name: "Développement",
-
                   hosts: "50"
-
                 },
 
                 {
-
                   name: "Invités",
-
                   hosts: "20"
-
                 },
 
                 {
-
                   name: "Maintenance",
-
                   hosts: "10"
-
                 }
 
               ]
@@ -214,19 +216,13 @@ jobs:
               allocations: [
 
                 {
-
                   label: "Administration",
-
                   cidr: "192.168.1.0/25"
-
                 },
 
                 {
-
                   label: "Développement",
-
                   cidr: "192.168.1.64/26"
-
                 }
 
               ]
@@ -260,15 +256,10 @@ jobs:
           check("Versions et interface publique", () => {
 
             assert(planner);
-
             assert(ipam);
-
             assert(spaceManager);
-
             assert(projectManager);
-
             assert(workspaceEngine);
-
             assert(bridge);
 
             assert.equal(planner.version, "1.0.0");
@@ -616,19 +607,13 @@ jobs:
               allocations: [
 
                 {
-
                   label: "Serveurs",
-
                   cidr: "192.168.10.0/26"
-
                 },
 
                 {
-
                   label: "Administration",
-
                   cidr: "192.168.10.64/26"
-
                 }
 
               ],
@@ -840,27 +825,18 @@ jobs:
               allocations: [
 
                 {
-
                   label: "Allocation compatible",
-
                   cidr: "192.168.1.0/26"
-
                 },
 
                 {
-
                   label: "Allocation extérieure",
-
                   cidr: "192.168.2.0/24"
-
                 },
 
                 {
-
                   label: "Famille différente",
-
                   cidr: "2001:db8::/64"
-
                 }
 
               ]
@@ -1462,35 +1438,23 @@ jobs:
             assert.deepEqual(project.allocations, [
 
               {
-
                 label: "Administration",
-
                 cidr: "192.168.1.0/25"
-
               },
 
               {
-
                 label: "Développement",
-
                 cidr: "192.168.1.128/26"
-
               },
 
               {
-
                 label: "Invités",
-
                 cidr: "192.168.1.192/27"
-
               },
 
               {
-
                 label: "Maintenance",
-
                 cidr: "192.168.1.224/28"
-
               }
 
             ]);
@@ -1664,11 +1628,8 @@ jobs:
                 subnets: [
 
                   {
-
                     name: "",
-
                     cidr: "192.168.1.0/26"
-
                   }
 
                 ]
@@ -1682,11 +1643,8 @@ jobs:
                 subnets: [
 
                   {
-
                     name: "Allocation",
-
                     cidr: ""
-
                   }
 
                 ]
@@ -1744,19 +1702,13 @@ jobs:
                 subnets: [
 
                   {
-
                     name: "Administration",
-
                     cidr: "192.168.1.0/25"
-
                   },
 
                   {
-
                     name: "Développement",
-
                     cidr: "192.168.1.64/26"
-
                   }
 
                 ]
@@ -1772,11 +1724,8 @@ jobs:
                 subnets: [
 
                   {
-
                     name: "Réseau extérieur",
-
                     cidr: "192.168.2.0/24"
-
                   }
 
                 ]
@@ -1792,11 +1741,8 @@ jobs:
                 subnets: [
 
                   {
-
                     name: "Famille différente",
-
                     cidr: "2001:db8::/64"
-
                   }
 
                 ]
@@ -1812,11 +1758,8 @@ jobs:
                 subnets: [
 
                   {
-
                     name: "Allocation IPv6",
-
                     cidr: "2001:db8::/80"
-
                   }
 
                 ]
@@ -1832,11 +1775,8 @@ jobs:
                 subnets: [
 
                   {
-
                     name: "CIDR invalide",
-
                     cidr: "192.168.1.0/33"
-
                   }
 
                 ]
@@ -2130,19 +2070,13 @@ jobs:
               subnets: [
 
                 {
-
                   name: "Bloc A",
-
                   cidr: "192.168.1.0/25"
-
                 },
 
                 {
-
                   name: "Bloc B",
-
                   cidr: "192.168.1.64/26"
-
                 }
 
               ]
@@ -2258,6 +2192,12 @@ jobs:
           console.log(
 
             "Scénarios réussis : " + passed + " / 24"
+
+          );
+
+          console.log(
+
+            "Validation Node.js : SUCCESS"
 
           );
 
