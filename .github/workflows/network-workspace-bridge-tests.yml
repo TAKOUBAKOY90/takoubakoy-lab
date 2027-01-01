@@ -1,0 +1,2312 @@
+name: Network Workspace Bridge — Tests automatiques
+
+on:
+  push:
+    branches:
+      - lab-dev
+    paths:
+      - 'assets/js/modules/subnet-analyzer.js'
+      - 'assets/js/modules/network-planner.js'
+      - 'assets/js/modules/network-ipam.js'
+      - 'assets/js/modules/network-address-space.js'
+      - 'assets/js/modules/network-project-manager.js'
+      - 'assets/js/modules/network-workspace.js'
+      - 'assets/js/modules/network-workspace-bridge.js'
+      - '.github/workflows/network-workspace-bridge-tests.yml'
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+
+  workspace-bridge-tests:
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    steps:
+
+      - name: Récupération du dépôt
+        uses: actions/checkout@v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Configuration de Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Vérification syntaxique JavaScript
+        run: |
+          node --check assets/js/modules/subnet-analyzer.js
+          node --check assets/js/modules/network-planner.js
+          node --check assets/js/modules/network-ipam.js
+          node --check assets/js/modules/network-address-space.js
+          node --check assets/js/modules/network-project-manager.js
+          node --check assets/js/modules/network-workspace.js
+          node --check assets/js/modules/network-workspace-bridge.js
+
+      - name: Validation Network Workspace Bridge
+        run: |
+          node --input-type=commonjs <<'NODE'
+
+          "use strict";
+
+          const assert = require("node:assert/strict");
+
+          require("./assets/js/modules/subnet-analyzer.js");
+          require("./assets/js/modules/network-planner.js");
+          require("./assets/js/modules/network-ipam.js");
+          require("./assets/js/modules/network-address-space.js");
+          require("./assets/js/modules/network-project-manager.js");
+          require("./assets/js/modules/network-workspace.js");
+          require("./assets/js/modules/network-workspace-bridge.js");
+
+          const planner =
+            globalThis.TAKOUBAKOY_NETWORK_PLANNER;
+
+          const ipam =
+            globalThis.TAKOUBAKOY_NETWORK_IPAM;
+
+          const spaceManager =
+            globalThis.TAKOUBAKOY_NETWORK_ADDRESS_SPACE;
+
+          const projectManager =
+            globalThis.TAKOUBAKOY_NETWORK_PROJECT_MANAGER;
+
+          const workspaceEngine =
+            globalThis.TAKOUBAKOY_NETWORK_WORKSPACE;
+
+          const bridge =
+            globalThis.TAKOUBAKOY_NETWORK_WORKSPACE_BRIDGE;
+
+          let passed = 0;
+
+          /* ========================================
+             OUTILS DE VALIDATION
+          ======================================== */
+
+          const check = (name, task) => {
+
+            console.log("");
+            console.log("TEST — " + name);
+
+            task();
+
+            passed++;
+
+            console.log("OK — " + name);
+
+          };
+
+          const createEmpty = () =>
+
+            workspaceEngine.createWorkspace();
+
+          const createExample = () => {
+
+            const workspace = createEmpty();
+
+            workspace.createProject({
+
+              name: "Infrastructure TAKOUBAKOY LAB",
+
+              description: "Projet de validation du Bridge",
+
+              parentCidr: "192.168.10.0/24",
+
+              allocations: [
+
+                {
+
+                  label: "Serveurs",
+
+                  cidr: "192.168.10.0/26"
+
+                },
+
+                {
+
+                  label: "Administration",
+
+                  cidr: "192.168.10.64/26"
+
+                }
+
+              ]
+
+            });
+
+            return workspace;
+
+          };
+
+          const createSavedExample = () => {
+
+            const workspace = createExample();
+
+            const exported = workspace.prepareExport();
+
+            workspace.markSaved(exported.revision);
+
+            return workspace;
+
+          };
+
+          const createVLSMPlan = () =>
+
+            planner.planVLSM(
+
+              "192.168.1.0/24",
+
+              [
+
+                {
+
+                  name: "Administration",
+
+                  hosts: "100"
+
+                },
+
+                {
+
+                  name: "Développement",
+
+                  hosts: "50"
+
+                },
+
+                {
+
+                  name: "Invités",
+
+                  hosts: "20"
+
+                },
+
+                {
+
+                  name: "Maintenance",
+
+                  hosts: "10"
+
+                }
+
+              ]
+
+            );
+
+          const createConflictingProject = () => {
+
+            const workspace = createEmpty();
+
+            workspace.createProject({
+
+              name: "Projet conflictuel",
+
+              parentCidr: "192.168.1.0/24",
+
+              allocations: [
+
+                {
+
+                  label: "Administration",
+
+                  cidr: "192.168.1.0/25"
+
+                },
+
+                {
+
+                  label: "Développement",
+
+                  cidr: "192.168.1.64/26"
+
+                }
+
+              ]
+
+            });
+
+            return workspace;
+
+          };
+
+          const checkCapacity = analysis => {
+
+            assert.equal(
+
+              BigInt(analysis.capacity.allocated) +
+
+              BigInt(analysis.capacity.free),
+
+              BigInt(analysis.capacity.total)
+
+            );
+
+            assert.equal(analysis.exact, true);
+
+          };
+
+          /* ========================================
+             01 — VERSIONS ET INTERFACE PUBLIQUE
+          ======================================== */
+
+          check("Versions et interface publique", () => {
+
+            assert(planner);
+
+            assert(ipam);
+
+            assert(spaceManager);
+
+            assert(projectManager);
+
+            assert(workspaceEngine);
+
+            assert(bridge);
+
+            assert.equal(planner.version, "1.0.0");
+
+            assert.equal(workspaceEngine.version, "1.0.0");
+
+            assert.equal(bridge.version, "1.0.0");
+
+            assert.equal(bridge.workspaceVersion, "1.0.0");
+
+            assert.equal(bridge.projectSchemaVersion, "1.0.0");
+
+            assert.equal(
+
+              bridge.projectSchemaVersion,
+
+              projectManager.schemaVersion
+
+            );
+
+            for (const method of [
+
+              "createTransfer",
+
+              "isTransferCurrent",
+
+              "requireCurrentTransfer",
+
+              "prepareVLSMProject",
+
+              "importVLSM"
+
+            ]) {
+
+              assert.equal(
+
+                typeof bridge[method],
+
+                "function",
+
+                method
+
+              );
+
+            }
+
+            assert(Object.isFrozen(bridge));
+
+          });
+
+          /* ========================================
+             02 — DÉPENDANCES DU BRIDGE
+          ======================================== */
+
+          check("Contrôle des dépendances et des versions compatibles", () => {
+
+            const workspace = createExample();
+
+            const plan = createVLSMPlan();
+
+            const workspaceOriginal =
+
+              globalThis.TAKOUBAKOY_NETWORK_WORKSPACE;
+
+            const managerOriginal =
+
+              globalThis.TAKOUBAKOY_NETWORK_PROJECT_MANAGER;
+
+            const before = workspace.getSnapshot();
+
+            try {
+
+              delete globalThis.TAKOUBAKOY_NETWORK_WORKSPACE;
+
+              assert.throws(
+
+                () => bridge.createTransfer(
+
+                  workspace,
+
+                  "address-space-manager"
+
+                ),
+
+                /Network Workspace n'est pas disponible/
+
+              );
+
+              globalThis.TAKOUBAKOY_NETWORK_WORKSPACE = {
+
+                ...workspaceOriginal,
+
+                version: "2.0.0"
+
+              };
+
+              assert.throws(
+
+                () => bridge.createTransfer(
+
+                  workspace,
+
+                  "address-space-manager"
+
+                ),
+
+                /version de Network Workspace.*n'est pas compatible/
+
+              );
+
+              globalThis.TAKOUBAKOY_NETWORK_WORKSPACE = {
+
+                ...workspaceOriginal,
+
+                projectSchemaVersion: "2.0.0"
+
+              };
+
+              assert.throws(
+
+                () => bridge.createTransfer(
+
+                  workspace,
+
+                  "address-space-manager"
+
+                ),
+
+                /schéma de projet de Network Workspace/
+
+              );
+
+              globalThis.TAKOUBAKOY_NETWORK_WORKSPACE =
+
+                workspaceOriginal;
+
+              delete globalThis.TAKOUBAKOY_NETWORK_PROJECT_MANAGER;
+
+              assert.throws(
+
+                () => bridge.prepareVLSMProject(plan),
+
+                /Network Project Manager n'est pas disponible/
+
+              );
+
+              globalThis.TAKOUBAKOY_NETWORK_PROJECT_MANAGER = {
+
+                ...managerOriginal,
+
+                schemaVersion: "2.0.0"
+
+              };
+
+              assert.throws(
+
+                () => bridge.prepareVLSMProject(plan),
+
+                /schéma de Network Project Manager/
+
+              );
+
+              assert.deepEqual(
+
+                workspace.getSnapshot(),
+
+                before
+
+              );
+
+            } finally {
+
+              globalThis.TAKOUBAKOY_NETWORK_WORKSPACE =
+
+                workspaceOriginal;
+
+              globalThis.TAKOUBAKOY_NETWORK_PROJECT_MANAGER =
+
+                managerOriginal;
+
+            }
+
+          });
+
+          /* ========================================
+             03 — DESTINATIONS COMPATIBLES
+          ======================================== */
+
+          check("Liste des destinations autorisées", () => {
+
+            assert.deepEqual(bridge.targets, [
+
+              "address-space-manager",
+
+              "network-conflict-analyzer",
+
+              "network-visualizer"
+
+            ]);
+
+            assert(Object.isFrozen(bridge.targets));
+
+            assert.throws(
+
+              () => bridge.targets.push("invalid-target"),
+
+              TypeError
+
+            );
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            for (const target of [
+
+              "",
+
+              "network-exporter",
+
+              "unknown",
+
+              null,
+
+              undefined,
+
+              true,
+
+              123,
+
+              {}
+
+            ]) {
+
+              assert.throws(
+
+                () => bridge.createTransfer(workspace, target),
+
+                /destination du transfert réseau/
+
+              );
+
+            }
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+          });
+
+          /* ========================================
+             04 — WORKSPACE ABSENT OU VIDE
+          ======================================== */
+
+          check("Rejet des workspaces dépourvus de projet actif", () => {
+
+            for (const invalid of [
+
+              null,
+
+              undefined,
+
+              "",
+
+              123,
+
+              {},
+
+              []
+
+            ]) {
+
+              assert.throws(
+
+                () => bridge.createTransfer(
+
+                  invalid,
+
+                  "address-space-manager"
+
+                ),
+
+                /instance Network Workspace valide/
+
+              );
+
+            }
+
+            const empty = createEmpty();
+
+            assert.throws(
+
+              () => bridge.createTransfer(
+
+                empty,
+
+                "address-space-manager"
+
+              ),
+
+              /Aucun projet réseau actif/
+
+            );
+
+            assert.equal(empty.getSnapshot().revision, 0);
+
+            assert.equal(empty.getSnapshot().hasProject, false);
+
+          });
+
+          /* ========================================
+             05 — TRANSFERT ADDRESS SPACE MANAGER
+          ======================================== */
+
+          check("Transfert et analyse réelle dans Address Space Manager", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const transfer = bridge.createTransfer(
+
+              workspace,
+
+              "address-space-manager"
+
+            );
+
+            assert.deepEqual(transfer, {
+
+              source: "network-workspace",
+
+              target: "address-space-manager",
+
+              revision: before.revision,
+
+              projectName: before.project.name,
+
+              parentCidr: "192.168.10.0/24",
+
+              allocations: [
+
+                {
+
+                  label: "Serveurs",
+
+                  cidr: "192.168.10.0/26"
+
+                },
+
+                {
+
+                  label: "Administration",
+
+                  cidr: "192.168.10.64/26"
+
+                }
+
+              ],
+
+              isValid: true
+
+            });
+
+            const analysis = spaceManager.analyzeSpace(
+
+              transfer.parentCidr,
+
+              transfer.allocations
+
+            );
+
+            assert.equal(analysis.isValid, true);
+
+            assert.equal(analysis.capacity.total, "256");
+
+            assert.equal(analysis.capacity.allocated, "128");
+
+            assert.equal(analysis.capacity.free, "128");
+
+            assert.deepEqual(
+
+              analysis.capacity,
+
+              before.analysis.capacity
+
+            );
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+            checkCapacity(analysis);
+
+          });
+
+          /* ========================================
+             06 — TRANSFERT CONFLICT ANALYZER
+          ======================================== */
+
+          check("Transfert des conflits vers le véritable moteur IPAM", () => {
+
+            const workspace = createConflictingProject();
+
+            const before = workspace.getSnapshot();
+
+            assert.equal(before.analysis.isValid, false);
+
+            const transfer = bridge.createTransfer(
+
+              workspace,
+
+              "network-conflict-analyzer"
+
+            );
+
+            assert.equal(transfer.isValid, false);
+
+            const analysis = ipam.analyzeConflicts(
+
+              transfer.parentCidr,
+
+              transfer.allocations
+
+            );
+
+            assert.equal(analysis.isValid, false);
+
+            assert.equal(analysis.conflictCount, 1);
+
+            assert.equal(analysis.inclusionCount, 1);
+
+            assert.equal(analysis.duplicateCount, 0);
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+          });
+
+          /* ========================================
+             07 — TRANSFERT VISUALIZER VALIDE
+          ======================================== */
+
+          check("Préparation d'un transfert valide vers Network Visualizer", () => {
+
+            const workspace = createExample();
+
+            const snapshot = workspace.getSnapshot();
+
+            const transfer = bridge.createTransfer(
+
+              workspace,
+
+              "network-visualizer"
+
+            );
+
+            assert.equal(transfer.target, "network-visualizer");
+
+            assert.equal(transfer.isValid, true);
+
+            assert.equal(
+
+              transfer.parentCidr,
+
+              snapshot.project.parentCidr
+
+            );
+
+            assert.deepEqual(
+
+              transfer.allocations,
+
+              snapshot.project.allocations
+
+            );
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, transfer),
+
+              true
+
+            );
+
+          });
+
+          /* ========================================
+             08 — VISUALIZER ET PROJET CONFLICTUEL
+          ======================================== */
+
+          check("Rejet des projets conflictuels pour Network Visualizer", () => {
+
+            const workspace = createConflictingProject();
+
+            const before = workspace.getSnapshot();
+
+            assert.throws(
+
+              () => bridge.createTransfer(
+
+                workspace,
+
+                "network-visualizer"
+
+              ),
+
+              /conflits ou des allocations incompatibles/
+
+            );
+
+            const spaceTransfer = bridge.createTransfer(
+
+              workspace,
+
+              "address-space-manager"
+
+            );
+
+            const conflictTransfer = bridge.createTransfer(
+
+              workspace,
+
+              "network-conflict-analyzer"
+
+            );
+
+            assert.equal(spaceTransfer.isValid, false);
+
+            assert.equal(conflictTransfer.isValid, false);
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+          });
+
+          /* ========================================
+             09 — ALLOCATIONS INCOMPATIBLES
+          ======================================== */
+
+          check("Conservation des diagnostics d'allocations incompatibles", () => {
+
+            const workspace = createEmpty();
+
+            workspace.createProject({
+
+              name: "Projet incompatible",
+
+              parentCidr: "192.168.1.0/24",
+
+              allocations: [
+
+                {
+
+                  label: "Allocation compatible",
+
+                  cidr: "192.168.1.0/26"
+
+                },
+
+                {
+
+                  label: "Allocation extérieure",
+
+                  cidr: "192.168.2.0/24"
+
+                },
+
+                {
+
+                  label: "Famille différente",
+
+                  cidr: "2001:db8::/64"
+
+                }
+
+              ]
+
+            });
+
+            const transfer = bridge.createTransfer(
+
+              workspace,
+
+              "address-space-manager"
+
+            );
+
+            assert.equal(transfer.isValid, false);
+
+            assert.equal(transfer.allocations.length, 3);
+
+            const analysis = spaceManager.analyzeSpace(
+
+              transfer.parentCidr,
+
+              transfer.allocations
+
+            );
+
+            assert.equal(analysis.issueCount, 2);
+
+            assert.equal(analysis.validAllocationCount, 1);
+
+            assert.equal(analysis.capacity.allocated, "64");
+
+            assert.throws(
+
+              () => bridge.createTransfer(
+
+                workspace,
+
+                "network-visualizer"
+
+              ),
+
+              /conflits ou des allocations incompatibles/
+
+            );
+
+            checkCapacity(analysis);
+
+          });
+
+          /* ========================================
+             10 — ISOLATION DES TRANSFERTS
+          ======================================== */
+
+          check("Isolation et protection des données transférées", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const transfer = bridge.createTransfer(
+
+              workspace,
+
+              "address-space-manager"
+
+            );
+
+            assert(Object.isFrozen(transfer));
+
+            assert(Object.isFrozen(transfer.allocations));
+
+            assert(Object.isFrozen(transfer.allocations[0]));
+
+            assert.throws(
+
+              () => {
+
+                transfer.projectName = "Projet altéré";
+
+              },
+
+              TypeError
+
+            );
+
+            assert.throws(
+
+              () => {
+
+                transfer.allocations[0].label = "Nom altéré";
+
+              },
+
+              TypeError
+
+            );
+
+            assert.throws(
+
+              () => transfer.allocations.push({
+
+                label: "Allocation non autorisée",
+
+                cidr: "192.168.10.192/26"
+
+              }),
+
+              TypeError
+
+            );
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+          });
+
+          /* ========================================
+             11 — INDÉPENDANCE DES WORKSPACES
+          ======================================== */
+
+          check("Rejet d'un transfert appartenant à une autre instance", () => {
+
+            const first = createExample();
+
+            const second = createExample();
+
+            assert.equal(
+
+              first.getSnapshot().revision,
+
+              second.getSnapshot().revision
+
+            );
+
+            const transfer = bridge.createTransfer(
+
+              first,
+
+              "address-space-manager"
+
+            );
+
+            assert.equal(
+
+              bridge.isTransferCurrent(first, transfer),
+
+              true
+
+            );
+
+            assert.equal(
+
+              bridge.isTransferCurrent(second, transfer),
+
+              false
+
+            );
+
+            assert.throws(
+
+              () => bridge.requireCurrentTransfer(second, transfer),
+
+              /autre workspace/
+
+            );
+
+          });
+
+          /* ========================================
+             12 — TRANSFERTS NON ENREGISTRÉS
+          ======================================== */
+
+          check("Rejet des transferts inconnus ou reconstruits", () => {
+
+            const workspace = createExample();
+
+            const original = bridge.createTransfer(
+
+              workspace,
+
+              "address-space-manager"
+
+            );
+
+            const copied = { ...original };
+
+            const restored = JSON.parse(
+
+              JSON.stringify(original)
+
+            );
+
+            for (const transfer of [
+
+              null,
+
+              undefined,
+
+              "",
+
+              123,
+
+              {},
+
+              copied,
+
+              restored
+
+            ]) {
+
+              assert.equal(
+
+                bridge.isTransferCurrent(workspace, transfer),
+
+                false
+
+              );
+
+              assert.throws(
+
+                () => bridge.requireCurrentTransfer(
+
+                  workspace,
+
+                  transfer
+
+                ),
+
+                /transfert réseau est obsolète, inconnu/
+
+              );
+
+            }
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, original),
+
+              true
+
+            );
+
+          });
+
+          /* ========================================
+             13 — INVALIDATION APRÈS MODIFICATION
+          ======================================== */
+
+          check("Invalidation d'un transfert après modification du projet", () => {
+
+            const workspace = createExample();
+
+            const oldTransfer = bridge.createTransfer(
+
+              workspace,
+
+              "address-space-manager"
+
+            );
+
+            workspace.addAllocation({
+
+              label: "Invités",
+
+              cidr: "192.168.10.128/26"
+
+            });
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, oldTransfer),
+
+              false
+
+            );
+
+            assert.throws(
+
+              () => bridge.requireCurrentTransfer(
+
+                workspace,
+
+                oldTransfer
+
+              ),
+
+              /transfert réseau est obsolète/
+
+            );
+
+            const latest = bridge.createTransfer(
+
+              workspace,
+
+              "address-space-manager"
+
+            );
+
+            assert.equal(latest.revision, oldTransfer.revision + 1);
+
+            assert.equal(latest.allocations.length, 3);
+
+            assert.equal(oldTransfer.allocations.length, 2);
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, latest),
+
+              true
+
+            );
+
+          });
+
+          /* ========================================
+             14 — STABILITÉ DES RÉVISIONS
+          ======================================== */
+
+          check("Conservation des transferts après une opération sans changement", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const transfer = bridge.createTransfer(
+
+              workspace,
+
+              "address-space-manager"
+
+            );
+
+            workspace.updateProject({
+
+              name: before.project.name,
+
+              parentCidr: "192.168.10.42/24"
+
+            });
+
+            assert.equal(
+
+              workspace.getSnapshot().revision,
+
+              before.revision
+
+            );
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, transfer),
+
+              true
+
+            );
+
+            const exported = workspace.prepareExport();
+
+            workspace.markSaved(exported.revision);
+
+            assert.equal(workspace.getSnapshot().dirty, false);
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, transfer),
+
+              true
+
+            );
+
+          });
+
+          /* ========================================
+             15 — CONTRÔLE DE LA DESTINATION
+          ======================================== */
+
+          check("Vérification de la destination avant utilisation", () => {
+
+            const workspace = createExample();
+
+            const transfer = bridge.createTransfer(
+
+              workspace,
+
+              "address-space-manager"
+
+            );
+
+            assert.equal(
+
+              bridge.requireCurrentTransfer(
+
+                workspace,
+
+                transfer,
+
+                "address-space-manager"
+
+              ),
+
+              transfer
+
+            );
+
+            assert.equal(
+
+              bridge.requireCurrentTransfer(
+
+                workspace,
+
+                transfer
+
+              ),
+
+              transfer
+
+            );
+
+            assert.throws(
+
+              () => bridge.requireCurrentTransfer(
+
+                workspace,
+
+                transfer,
+
+                "network-conflict-analyzer"
+
+              ),
+
+              /destination du transfert ne correspond pas/
+
+            );
+
+            assert.throws(
+
+              () => bridge.requireCurrentTransfer(
+
+                workspace,
+
+                transfer,
+
+                "invalid-target"
+
+              ),
+
+              /destination du transfert réseau/
+
+            );
+
+          });
+
+          /* ========================================
+             16 — FERMETURE ET REMPLACEMENT
+          ======================================== */
+
+          check("Invalidation des transferts après fermeture ou changement de projet", () => {
+
+            const workspace = createExample();
+
+            const first = bridge.createTransfer(
+
+              workspace,
+
+              "address-space-manager"
+
+            );
+
+            workspace.clear({
+
+              discardChanges: true
+
+            });
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, first),
+
+              false
+
+            );
+
+            workspace.createProject({
+
+              name: "Deuxième projet",
+
+              parentCidr: "192.0.2.0/24"
+
+            });
+
+            const second = bridge.createTransfer(
+
+              workspace,
+
+              "network-conflict-analyzer"
+
+            );
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, first),
+
+              false
+
+            );
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, second),
+
+              true
+
+            );
+
+            workspace.createProject(
+
+              {
+
+                name: "Troisième projet",
+
+                parentCidr: "2001:db8::/64"
+
+              },
+
+              {
+
+                discardChanges: true
+
+              }
+
+            );
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, second),
+
+              false
+
+            );
+
+          });
+
+          /* ========================================
+             17 — PROJET VLSM RÉEL
+          ======================================== */
+
+          check("Transformation d'un véritable plan Network Planner en projet", () => {
+
+            const plan = createVLSMPlan();
+
+            const original = structuredClone(plan);
+
+            const project = bridge.prepareVLSMProject(
+
+              plan,
+
+              {
+
+                name: "Projet VLSM du laboratoire",
+
+                description: "Plan produit par Network Planner"
+
+              }
+
+            );
+
+            assert.equal(project.schemaVersion, "1.0.0");
+
+            assert.equal(
+
+              project.application,
+
+              "TAKOUBAKOY Network Project"
+
+            );
+
+            assert.equal(
+
+              project.name,
+
+              "Projet VLSM du laboratoire"
+
+            );
+
+            assert.equal(
+
+              project.parentCidr,
+
+              "192.168.1.0/24"
+
+            );
+
+            assert.deepEqual(project.allocations, [
+
+              {
+
+                label: "Administration",
+
+                cidr: "192.168.1.0/25"
+
+              },
+
+              {
+
+                label: "Développement",
+
+                cidr: "192.168.1.128/26"
+
+              },
+
+              {
+
+                label: "Invités",
+
+                cidr: "192.168.1.192/27"
+
+              },
+
+              {
+
+                label: "Maintenance",
+
+                cidr: "192.168.1.224/28"
+
+              }
+
+            ]);
+
+            const validated = projectManager.validateProject(project);
+
+            assert.equal(validated.analysis.isValid, true);
+
+            assert.equal(validated.analysis.capacity.total, "256");
+
+            assert.equal(validated.analysis.capacity.allocated, "240");
+
+            assert.equal(validated.analysis.capacity.free, "16");
+
+            assert.deepEqual(plan, original);
+
+            checkCapacity(validated.analysis);
+
+          });
+
+          /* ========================================
+             18 — MÉTADONNÉES DU PROJET VLSM
+          ======================================== */
+
+          check("Valeurs par défaut et validation des informations du projet", () => {
+
+            const plan = createVLSMPlan();
+
+            const project = bridge.prepareVLSMProject(plan);
+
+            assert.equal(project.name, "Plan VLSM");
+
+            assert.equal(
+
+              project.description,
+
+              "Projet créé à partir d'un plan VLSM de Network Inspector."
+
+            );
+
+            const customized = bridge.prepareVLSMProject(
+
+              plan,
+
+              {
+
+                name: " Plan personnalisé ",
+
+                description: " Description personnalisée "
+
+              }
+
+            );
+
+            assert.equal(customized.name, "Plan personnalisé");
+
+            assert.equal(
+
+              customized.description,
+
+              "Description personnalisée"
+
+            );
+
+            for (const metadata of [
+
+              null,
+
+              [],
+
+              "Nom",
+
+              123,
+
+              { name: "" },
+
+              { name: null },
+
+              { name: "x".repeat(129) },
+
+              { description: "x".repeat(4097) },
+
+              { parentCidr: "192.0.2.0/24" }
+
+            ]) {
+
+              assert.throws(
+
+                () => bridge.prepareVLSMProject(plan, metadata),
+
+                Error
+
+              );
+
+            }
+
+          });
+
+          /* ========================================
+             19 — RÉSULTATS VLSM INVALIDES
+          ======================================== */
+
+          check("Contrôle de la structure des résultats VLSM", () => {
+
+            const plan = createVLSMPlan();
+
+            for (const candidate of [
+
+              null,
+
+              undefined,
+
+              [],
+
+              123,
+
+              {},
+
+              {
+
+                ...plan,
+
+                family: "IPv6"
+
+              },
+
+              {
+
+                ...plan,
+
+                parent: null
+
+              },
+
+              {
+
+                ...plan,
+
+                parent: { cidr: "" }
+
+              },
+
+              {
+
+                ...plan,
+
+                subnets: []
+
+              },
+
+              {
+
+                ...plan,
+
+                subnets: null
+
+              },
+
+              {
+
+                ...plan,
+
+                subnets: [null]
+
+              },
+
+              {
+
+                ...plan,
+
+                subnets: [
+
+                  {
+
+                    name: "",
+
+                    cidr: "192.168.1.0/26"
+
+                  }
+
+                ]
+
+              },
+
+              {
+
+                ...plan,
+
+                subnets: [
+
+                  {
+
+                    name: "Allocation",
+
+                    cidr: ""
+
+                  }
+
+                ]
+
+              },
+
+              {
+
+                ...plan,
+
+                subnets: Array.from(
+
+                  { length: 129 },
+
+                  (_, index) => ({
+
+                    name: "Allocation " + index,
+
+                    cidr: "192.168.1.0/32"
+
+                  })
+
+                )
+
+              }
+
+            ]) {
+
+              assert.throws(
+
+                () => bridge.prepareVLSMProject(candidate),
+
+                Error
+
+              );
+
+            }
+
+          });
+
+          /* ========================================
+             20 — COHÉRENCE MATHÉMATIQUE VLSM
+          ======================================== */
+
+          check("Rejet des plans VLSM incompatibles ou conflictuels", () => {
+
+            const invalidPlans = [
+
+              {
+
+                family: "IPv4",
+
+                parent: { cidr: "192.168.1.0/24" },
+
+                subnets: [
+
+                  {
+
+                    name: "Administration",
+
+                    cidr: "192.168.1.0/25"
+
+                  },
+
+                  {
+
+                    name: "Développement",
+
+                    cidr: "192.168.1.64/26"
+
+                  }
+
+                ]
+
+              },
+
+              {
+
+                family: "IPv4",
+
+                parent: { cidr: "192.168.1.0/24" },
+
+                subnets: [
+
+                  {
+
+                    name: "Réseau extérieur",
+
+                    cidr: "192.168.2.0/24"
+
+                  }
+
+                ]
+
+              },
+
+              {
+
+                family: "IPv4",
+
+                parent: { cidr: "192.168.1.0/24" },
+
+                subnets: [
+
+                  {
+
+                    name: "Famille différente",
+
+                    cidr: "2001:db8::/64"
+
+                  }
+
+                ]
+
+              },
+
+              {
+
+                family: "IPv4",
+
+                parent: { cidr: "2001:db8::/64" },
+
+                subnets: [
+
+                  {
+
+                    name: "Allocation IPv6",
+
+                    cidr: "2001:db8::/80"
+
+                  }
+
+                ]
+
+              },
+
+              {
+
+                family: "IPv4",
+
+                parent: { cidr: "192.168.1.0/24" },
+
+                subnets: [
+
+                  {
+
+                    name: "CIDR invalide",
+
+                    cidr: "192.168.1.0/33"
+
+                  }
+
+                ]
+
+              }
+
+            ];
+
+            for (const plan of invalidPlans) {
+
+              assert.throws(
+
+                () => bridge.prepareVLSMProject(plan),
+
+                Error
+
+              );
+
+            }
+
+          });
+
+          /* ========================================
+             21 — IMPORTATION VLSM
+          ======================================== */
+
+          check("Importation d'un plan VLSM dans un workspace vide", () => {
+
+            const workspace = createEmpty();
+
+            const plan = createVLSMPlan();
+
+            const result = bridge.importVLSM(
+
+              workspace,
+
+              plan,
+
+              {
+
+                name: "Infrastructure VLSM"
+
+              }
+
+            );
+
+            assert.equal(result.hasProject, true);
+
+            assert.equal(result.dirty, true);
+
+            assert.equal(result.revision, 1);
+
+            assert.equal(
+
+              result.project.name,
+
+              "Infrastructure VLSM"
+
+            );
+
+            assert.equal(result.summary.allocationCount, 4);
+
+            assert.equal(result.analysis.capacity.allocated, "240");
+
+            assert.equal(result.analysis.capacity.free, "16");
+
+            assert.equal(result.analysis.isValid, true);
+
+            const exported = workspace.prepareExport();
+
+            const restored = projectManager.importProject(
+
+              exported.content
+
+            );
+
+            assert.deepEqual(restored.project, result.project);
+
+            assert.equal(restored.analysis.capacity.allocated, "240");
+
+            const transfer = bridge.createTransfer(
+
+              workspace,
+
+              "address-space-manager"
+
+            );
+
+            const analysis = spaceManager.analyzeSpace(
+
+              transfer.parentCidr,
+
+              transfer.allocations
+
+            );
+
+            assert.equal(analysis.capacity.allocated, "240");
+
+            assert.equal(analysis.capacity.free, "16");
+
+            checkCapacity(analysis);
+
+          });
+
+          /* ========================================
+             22 — PROTECTION DU PROJET ACTIF
+          ======================================== */
+
+          check("Refus du remplacement d'un projet non sauvegardé par VLSM", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const plan = createVLSMPlan();
+
+            const transfer = bridge.createTransfer(
+
+              workspace,
+
+              "address-space-manager"
+
+            );
+
+            assert.throws(
+
+              () => bridge.importVLSM(workspace, plan),
+
+              /modifications non sauvegardées/
+
+            );
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, transfer),
+
+              true
+
+            );
+
+            const imported = bridge.importVLSM(
+
+              workspace,
+
+              plan,
+
+              {
+
+                name: "Nouveau projet VLSM"
+
+              },
+
+              {
+
+                discardChanges: true
+
+              }
+
+            );
+
+            assert.equal(imported.revision, before.revision + 1);
+
+            assert.equal(imported.dirty, true);
+
+            assert.equal(
+
+              imported.project.name,
+
+              "Nouveau projet VLSM"
+
+            );
+
+            assert.equal(imported.summary.allocationCount, 4);
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, transfer),
+
+              false
+
+            );
+
+          });
+
+          /* ========================================
+             23 — REMPLACEMENT D'UN PROJET SAUVEGARDÉ
+          ======================================== */
+
+          check("Importation VLSM après sauvegarde du projet précédent", () => {
+
+            const workspace = createSavedExample();
+
+            const before = workspace.getSnapshot();
+
+            assert.equal(before.dirty, false);
+
+            const transfer = bridge.createTransfer(
+
+              workspace,
+
+              "network-visualizer"
+
+            );
+
+            const imported = bridge.importVLSM(
+
+              workspace,
+
+              createVLSMPlan(),
+
+              {
+
+                name: "Nouveau plan"
+
+              }
+
+            );
+
+            assert.equal(imported.revision, before.revision + 1);
+
+            assert.equal(imported.dirty, true);
+
+            assert.equal(imported.project.name, "Nouveau plan");
+
+            assert.equal(imported.analysis.capacity.allocated, "240");
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, transfer),
+
+              false
+
+            );
+
+            const current = bridge.createTransfer(
+
+              workspace,
+
+              "network-visualizer"
+
+            );
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, current),
+
+              true
+
+            );
+
+          });
+
+          /* ========================================
+             24 — INTÉGRITÉ TRANSACTIONNELLE
+          ======================================== */
+
+          check("Conservation du projet et des transferts après une importation VLSM invalide", () => {
+
+            const workspace = createExample();
+
+            const before = workspace.getSnapshot();
+
+            const transfer = bridge.createTransfer(
+
+              workspace,
+
+              "address-space-manager"
+
+            );
+
+            const exported = workspace.prepareExport();
+
+            const invalid = {
+
+              family: "IPv4",
+
+              parent: {
+
+                cidr: "192.168.1.0/24"
+
+              },
+
+              subnets: [
+
+                {
+
+                  name: "Bloc A",
+
+                  cidr: "192.168.1.0/25"
+
+                },
+
+                {
+
+                  name: "Bloc B",
+
+                  cidr: "192.168.1.64/26"
+
+                }
+
+              ]
+
+            };
+
+            assert.throws(
+
+              () => bridge.importVLSM(
+
+                workspace,
+
+                invalid,
+
+                {
+
+                  name: "Projet incompatible"
+
+                },
+
+                {
+
+                  discardChanges: true
+
+                }
+
+              ),
+
+              /conflits ou des allocations incompatibles/
+
+            );
+
+            assert.deepEqual(
+
+              workspace.getSnapshot(),
+
+              before
+
+            );
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, transfer),
+
+              true
+
+            );
+
+            const saved = workspace.markSaved(exported.revision);
+
+            assert.equal(saved.dirty, false);
+
+            assert.equal(saved.revision, before.revision);
+
+            assert.deepEqual(saved.project, before.project);
+
+            assert.equal(
+
+              bridge.isTransferCurrent(workspace, transfer),
+
+              true
+
+            );
+
+            assert.equal(
+
+              workspace.prepareExport().content,
+
+              exported.content
+
+            );
+
+          });
+
+          /* ========================================
+             RAPPORT FINAL
+          ======================================== */
+
+          assert.equal(passed, 24);
+
+          console.log("");
+
+          console.log(
+
+            "========================================"
+
+          );
+
+          console.log(
+
+            "TAKOUBAKOY LAB — Network Workspace Bridge"
+
+          );
+
+          console.log(
+
+            "Version : " + bridge.version
+
+          );
+
+          console.log(
+
+            "Network Workspace : " + workspaceEngine.version
+
+          );
+
+          console.log(
+
+            "Project Schema : " + bridge.projectSchemaVersion
+
+          );
+
+          console.log(
+
+            "Scénarios réussis : " + passed + " / 24"
+
+          );
+
+          console.log(
+
+            "Transferts intermodules : SUCCESS"
+
+          );
+
+          console.log(
+
+            "Validation des révisions : SUCCESS"
+
+          );
+
+          console.log(
+
+            "Isolation des transferts : SUCCESS"
+
+          );
+
+          console.log(
+
+            "Intégration Network Planner : SUCCESS"
+
+          );
+
+          console.log(
+
+            "Importation des plans VLSM : SUCCESS"
+
+          );
+
+          console.log(
+
+            "Protection du projet actif : SUCCESS"
+
+          );
+
+          console.log(
+
+            "Résultat : SUCCESS"
+
+          );
+
+          console.log(
+
+            "========================================"
+
+          );
+
+          NODE
