@@ -2,32 +2,56 @@
    TAKOUBAKOY LAB — Network Visualizer UI
 
    Version : 1.0.0
+   Development target : Network Inspector 0.9.0
 
    Network Layout
    CIDR Tree
-   VLSM Visualization
+   Structured VLSM Visualization
+   Network Workspace Integration
+
+   Digital Independence
 ======================================== */
 
 (() => {
+
   "use strict";
+
+  const VERSION = "1.0.0";
+
+  const MAX_ENTRIES = 128;
+
+  const MAX_TEXT_LENGTH = 32768;
+
+  const MAX_LABEL_LENGTH = 128;
+
+  const MAX_CIDR_LENGTH = 132;
 
   const init = () => {
 
     const root = document.getElementById(
+
       "network-inspector"
+
     );
 
     const anchor = document.getElementById(
+
       "url-codec"
+
     );
 
     if (
+
       !root ||
+
       !anchor ||
+
       root.querySelector("#network-visualizer")
+
     ) return;
 
     const byId = id =>
+
       document.getElementById(id);
 
     const make = (tag, text, className) => {
@@ -35,15 +59,28 @@
       const el = document.createElement(tag);
 
       if (text !== undefined) {
+
         el.textContent = text;
+
       }
 
       if (className) {
+
         el.className = className;
+
       }
 
       return el;
+
     };
+
+    const getErrorMessage = error =>
+
+      error instanceof Error
+
+        ? error.message
+
+        : "Une erreur est survenue.";
 
     /* ========================================
        DESIGN SYSTEM
@@ -175,6 +212,11 @@
         margin-top: 12px;
       }
 
+      #network-visualizer .nv-source {
+        margin-top: 18px;
+        overflow-wrap: anywhere;
+      }
+
     `;
 
     document.head.append(style);
@@ -184,9 +226,13 @@
     ======================================== */
 
     const section = make(
+
       "section",
+
       undefined,
+
       "inspector-section"
+
     );
 
     section.id = "network-visualizer";
@@ -309,6 +355,12 @@
             Résultats de la visualisation
           </h3>
 
+          <p
+            id="ni-visualizer-source"
+            class="subnet-note nv-source"
+            hidden>
+          </p>
+
           <dl class="inspector-result-grid">
 
             <div class="inspector-result inspector-result-wide converter-value">
@@ -403,20 +455,27 @@
     ======================================== */
 
     const nav = root.querySelector(
+
       ".inspector-navigation"
+
     );
 
     if (nav) {
 
       const link = make(
+
         "a",
+
         "Visualisation réseau"
+
       );
 
       link.href = "#network-visualizer";
 
       const codecLink = nav.querySelector(
+
         'a[href="#url-codec"]'
+
       );
 
       if (codecLink) {
@@ -426,7 +485,9 @@
       } else {
 
         nav.append(link);
+
       }
+
     }
 
     /* ========================================
@@ -434,11 +495,40 @@
     ======================================== */
 
     const get = name =>
+
       byId("ni-visualizer-" + name);
 
     const form = get("form");
 
     const status = get("status");
+
+    const getVisualizerEngine = () => {
+
+      const engine =
+
+        globalThis.TAKOUBAKOY_NETWORK_VISUALIZER;
+
+      if (
+
+        !engine ||
+
+        typeof engine.buildLayout !== "function" ||
+
+        typeof engine.buildTree !== "function"
+
+      ) {
+
+        throw new Error(
+
+          "Moteur de visualisation indisponible."
+
+        );
+
+      }
+
+      return engine;
+
+    };
 
     const clear = message => {
 
@@ -447,6 +537,10 @@
       get("layout").hidden = true;
 
       get("tree").hidden = true;
+
+      get("source").hidden = true;
+
+      get("source").textContent = "";
 
       for (const name of [
 
@@ -459,6 +553,7 @@
       ]) {
 
         get(name).replaceChildren();
+
       }
 
       for (const name of [
@@ -474,9 +569,11 @@
       ]) {
 
         get(name).textContent = "";
+
       }
 
       status.textContent = message;
+
     };
 
     /* ========================================
@@ -485,60 +582,84 @@
 
     const parseEntries = value => {
 
-      if (value.length > 32768) {
+      if (value.length > MAX_TEXT_LENGTH) {
 
         throw new Error(
+
           "Liste trop longue."
+
         );
+
       }
 
       const lines = value
 
-        .split(/\r?\n/)
+        .split(/\r\n|\n|\r/)
 
         .map(line => line.trim())
 
         .filter(Boolean);
 
-      if (lines.length > 128) {
+      if (lines.length > MAX_ENTRIES) {
 
         throw new Error(
+
           "128 blocs maximum."
+
         );
+
       }
 
       return lines.map((line, index) => {
 
-        const separator = line.indexOf(";");
+        /*
+          Le dernier séparateur délimite le CIDR.
+
+          Cette convention permet de conserver
+          les noms de projets comportant eux-mêmes
+          des points-virgules.
+        */
+
+        const separator = line.lastIndexOf(";");
 
         if (separator < 0) {
 
           return {
+
             cidr: line
+
           };
+
         }
 
         const label = line
+
           .slice(0, separator)
+
           .trim();
 
         const cidr = line
+
           .slice(separator + 1)
+
           .trim();
 
         if (
+
           !label ||
 
-          label.length > 128 ||
+          label.length > MAX_LABEL_LENGTH ||
 
-          !cidr ||
+          !cidr
 
-          cidr.includes(";")
         ) {
 
           throw new Error(
+
             `Ligne ${index + 1} invalide : utilisez Nom;CIDR.`
+
           );
+
         }
 
         return {
@@ -546,8 +667,159 @@
           label,
 
           cidr
+
         };
+
       });
+
+    };
+
+    /* ========================================
+       VALIDATION DES DONNÉES TRANSFÉRÉES
+    ======================================== */
+
+    const validateParent = parent => {
+
+      if (
+
+        typeof parent !== "string" ||
+
+        !parent.trim() ||
+
+        parent.length > MAX_CIDR_LENGTH
+
+      ) {
+
+        throw new Error(
+
+          "Bloc CIDR parent invalide."
+
+        );
+
+      }
+
+      return parent.trim();
+
+    };
+
+    const normalizeEntries = entries => {
+
+      if (!Array.isArray(entries)) {
+
+        throw new Error(
+
+          "Les allocations transférées doivent constituer un tableau."
+
+        );
+
+      }
+
+      if (entries.length > MAX_ENTRIES) {
+
+        throw new Error(
+
+          "128 blocs maximum."
+
+        );
+
+      }
+
+      return entries.map((entry, index) => {
+
+        if (
+
+          !entry ||
+
+          typeof entry !== "object" ||
+
+          Array.isArray(entry) ||
+
+          typeof entry.cidr !== "string"
+
+        ) {
+
+          throw new Error(
+
+            `Allocation transférée ${index + 1} invalide.`
+
+          );
+
+        }
+
+        const cidr = entry.cidr.trim();
+
+        const rawLabel = entry.label ?? "";
+
+        if (typeof rawLabel !== "string") {
+
+          throw new Error(
+
+            `Nom de l'allocation ${index + 1} invalide.`
+
+          );
+
+        }
+
+        const label = rawLabel.trim();
+
+        if (
+
+          !cidr ||
+
+          cidr.length > MAX_CIDR_LENGTH ||
+
+          /[;\s]/.test(cidr) ||
+
+          label.length > MAX_LABEL_LENGTH ||
+
+          /[\u0000-\u001f\u007f]/.test(rawLabel)
+
+        ) {
+
+          throw new Error(
+
+            `Allocation transférée ${index + 1} invalide.`
+
+          );
+
+        }
+
+        return {
+
+          label: label || cidr,
+
+          cidr
+
+        };
+
+      });
+
+    };
+
+    const formatEntries = entries => {
+
+      const text = entries
+
+        .map(entry =>
+
+          `${entry.label};${entry.cidr}`
+
+        )
+
+        .join("\n");
+
+      if (text.length > MAX_TEXT_LENGTH) {
+
+        throw new Error(
+
+          "Liste trop longue."
+
+        );
+
+      }
+
+      return text;
+
     };
 
     /* ========================================
@@ -557,9 +829,11 @@
     const renderLayout = result => {
 
       get("allocated").textContent =
+
         result.allocated;
 
       get("free").textContent =
+
         result.unallocated;
 
       get("allocated-card").hidden = false;
@@ -569,6 +843,7 @@
       for (const segment of result.segments) {
 
         const isFree =
+
           segment.kind === "free";
 
         const mark = make(
@@ -584,13 +859,17 @@
         );
 
         mark.style.left =
+
           segment.startPercent + "%";
 
         mark.style.width =
 
           (
+
             segment.endPercent -
+
             segment.startPercent
+
           ) + "%";
 
         get("chart").append(mark);
@@ -610,6 +889,7 @@
         const label =
 
           segment.cidr &&
+
           segment.label !== segment.cidr
 
             ? segment.label + " — " + segment.cidr
@@ -617,24 +897,31 @@
             : segment.label;
 
         row.append(
+
           make("strong", label)
+
         );
 
         row.append(
+
           make(
 
             "p",
 
             segment.first +
+
             " → " +
+
             segment.last,
 
             "nv-meta"
 
           )
+
         );
 
         row.append(
+
           make(
 
             "p",
@@ -644,12 +931,15 @@
             "nv-meta"
 
           )
+
         );
 
         get("list").append(row);
+
       }
 
       get("layout").hidden = false;
+
     };
 
     /* ========================================
@@ -667,11 +957,13 @@
         "nv-tree-level" +
 
         (
+
           depth > 0 && depth <= 4
 
             ? " nv-tree-indent"
 
             : ""
+
         )
 
       );
@@ -683,7 +975,9 @@
         undefined,
 
         depth > 4
+
           ? "nv-deep"
+
           : undefined
 
       );
@@ -701,10 +995,13 @@
       details.open = depth === 0;
 
       details.append(
+
         make("summary", label)
+
       );
 
       details.append(
+
         make(
 
           "p",
@@ -714,9 +1011,11 @@
           "nv-meta"
 
         )
+
       );
 
       details.append(
+
         make(
 
           "p",
@@ -726,13 +1025,17 @@
           "nv-meta"
 
         )
+
       );
 
       for (const child of node.children) {
 
         details.append(
+
           treeList(child, depth + 1)
+
         );
+
       }
 
       row.append(details);
@@ -740,10 +1043,138 @@
       list.append(row);
 
       return list;
+
     };
 
     /* ========================================
-       COMMANDE DE VISUALISATION
+       CALCUL DE LA VISUALISATION
+    ======================================== */
+
+    const calculateVisualization = (
+      parent,
+      entries,
+      mode
+    ) => {
+
+      const engine = getVisualizerEngine();
+
+      if (mode === "tree") {
+
+        return {
+
+          mode,
+
+          result: engine.buildTree(
+
+            parent,
+
+            entries
+
+          )
+
+        };
+
+      }
+
+      if (mode !== "layout") {
+
+        throw new Error(
+
+          "Mode de visualisation invalide."
+
+        );
+
+      }
+
+      return {
+
+        mode,
+
+        result: engine.buildLayout(
+
+          parent,
+
+          entries
+
+        )
+
+      };
+
+    };
+
+    /* ========================================
+       AFFICHAGE DU RÉSULTAT CALCULÉ
+    ======================================== */
+
+    const displayVisualization = (
+      calculated,
+      source = ""
+    ) => {
+
+      clear("Calcul en cours…");
+
+      const {
+
+        mode,
+
+        result
+
+      } = calculated;
+
+      if (mode === "tree") {
+
+        get("parent").textContent =
+
+          result.cidr;
+
+        get("total").textContent =
+
+          result.total;
+
+        get("allocated-card").hidden = true;
+
+        get("free-card").hidden = true;
+
+        get("tree").append(
+
+          treeList(result)
+
+        );
+
+        get("tree").hidden = false;
+
+      } else {
+
+        get("parent").textContent =
+
+          result.parent.cidr;
+
+        get("total").textContent =
+
+          result.parent.total;
+
+        renderLayout(result);
+
+      }
+
+      if (source) {
+
+        get("source").textContent = source;
+
+        get("source").hidden = false;
+
+      }
+
+      get("results").hidden = false;
+
+      status.textContent =
+
+        "Visualisation terminée.";
+
+    };
+
+    /* ========================================
+       COMMANDE DE VISUALISATION MANUELLE
     ======================================== */
 
     const run = () => {
@@ -752,79 +1183,104 @@
 
       try {
 
-        const engine =
-          window.TAKOUBAKOY_NETWORK_VISUALIZER;
-
-        if (!engine) {
-
-          throw new Error(
-            "Moteur de visualisation indisponible."
-          );
-        }
-
         const parent =
+
           get("parent-input").value;
 
         const entries = parseEntries(
+
           get("blocks-input").value
+
         );
 
         const mode = get("mode").value;
 
-        if (mode === "tree") {
+        const calculated = calculateVisualization(
 
-          const result = engine.buildTree(
+          parent,
 
-            parent,
+          entries,
 
-            entries
+          mode
 
-          );
+        );
 
-          get("parent").textContent =
-            result.cidr;
-
-          get("total").textContent =
-            result.total;
-
-          get("allocated-card").hidden = true;
-
-          get("free-card").hidden = true;
-
-          get("tree").append(
-            treeList(result)
-          );
-
-          get("tree").hidden = false;
-
-        } else {
-
-          const result = engine.buildLayout(
-
-            parent,
-
-            entries
-
-          );
-
-          get("parent").textContent =
-            result.parent.cidr;
-
-          get("total").textContent =
-            result.parent.total;
-
-          renderLayout(result);
-        }
-
-        get("results").hidden = false;
-
-        status.textContent =
-          "Visualisation terminée.";
+        displayVisualization(calculated);
 
       } catch (error) {
 
-        clear(error.message);
+        clear(
+
+          getErrorMessage(error)
+
+        );
+
       }
+
+    };
+
+    /* ========================================
+       VISUALISATION STRUCTURÉE
+
+       Les données sont validées et calculées
+       avant de remplacer les saisies actuelles.
+
+       Les erreurs de validation ou de calcul
+       ne remplacent pas la visualisation active.
+    ======================================== */
+
+    const loadStructuredVisualization = (
+
+      parent,
+
+      entries,
+
+      source,
+
+      mode = "layout"
+
+    ) => {
+
+      const normalizedParent =
+
+        validateParent(parent);
+
+      const normalizedEntries =
+
+        normalizeEntries(entries);
+
+      const text = formatEntries(
+
+        normalizedEntries
+
+      );
+
+      const calculated = calculateVisualization(
+
+        normalizedParent,
+
+        normalizedEntries,
+
+        mode
+
+      );
+
+      get("parent-input").value =
+
+        normalizedParent;
+
+      get("blocks-input").value = text;
+
+      get("mode").value = mode;
+
+      displayVisualization(
+
+        calculated,
+
+        source
+
+      );
+
     };
 
     /* ========================================
@@ -832,33 +1288,49 @@
     ======================================== */
 
     form.addEventListener(
+
       "submit",
+
       event => {
 
         event.preventDefault();
 
         run();
+
       }
+
     );
 
     form.addEventListener(
+
       "input",
+
       () => {
 
         clear(
+
           "Saisie modifiée. Relancez la visualisation."
+
         );
+
       }
+
     );
 
     get("mode").addEventListener(
+
       "change",
+
       () => {
 
         clear(
+
           "Mode modifié. Relancez la visualisation."
+
         );
+
       }
+
     );
 
     /* ========================================
@@ -866,13 +1338,17 @@
     ======================================== */
 
     get("example").addEventListener(
+
       "click",
+
       () => {
 
         get("parent-input").value =
+
           "192.168.1.0/24";
 
         get("mode").value =
+
           "layout";
 
         get("blocks-input").value = [
@@ -888,26 +1364,120 @@
         ].join("\n");
 
         run();
+
       }
+
     );
 
     /* ========================================
-       IMPORTATION DU PLAN VLSM
+       IMPORTATION STRUCTURÉE DU PLAN VLSM
+
+       Le résultat provient de l'interface
+       publique de Network Inspector.
+
+       Aucun résultat HTML n'est interprété.
+    ======================================== */
+
+    const loadVLSMPlan = () => {
+
+      const inspector =
+
+        globalThis.TAKOUBAKOY_NETWORK_INSPECTOR;
+
+      if (
+
+        !inspector ||
+
+        typeof inspector.getVLSMPlan !== "function"
+
+      ) {
+
+        throw new Error(
+
+          "Interface Network Inspector indisponible. Actualisez la page."
+
+        );
+
+      }
+
+      const plan = inspector.getVLSMPlan();
+
+      if (
+
+        !plan ||
+
+        plan.family !== "IPv4" ||
+
+        !plan.parent ||
+
+        !Array.isArray(plan.subnets) ||
+
+        !plan.subnets.length
+
+      ) {
+
+        throw new Error(
+
+          "Aucun plan VLSM valide à visualiser."
+
+        );
+
+      }
+
+      const entries = plan.subnets.map(
+
+        subnet => ({
+
+          label: subnet.name,
+
+          cidr: subnet.cidr
+
+        })
+
+      );
+
+      loadStructuredVisualization(
+
+        plan.parent.cidr,
+
+        entries,
+
+        "Source : VLSM Planner — copie du plan calculé.",
+
+        "layout"
+
+      );
+
+      section.scrollIntoView({
+
+        behavior: "auto",
+
+        block: "start"
+
+      });
+
+    };
+
+    /* ========================================
+       COMMANDE VLSM HISTORIQUE
     ======================================== */
 
     const vlsmResults =
+
       byId("ni-vlsm-results");
 
     const vlsmList =
+
       byId("ni-vlsm-list");
 
-    const vlsmParent =
-      byId("ni-vlsm-parent");
-
     if (
+
       vlsmResults &&
+
       vlsmList &&
-      vlsmParent
+
+      !byId("ni-vlsm-visualize")
+
     ) {
 
       const actions = make(
@@ -939,104 +1509,190 @@
       vlsmList.after(actions);
 
       button.addEventListener(
+
         "click",
+
         () => {
 
           if (vlsmResults.hidden) return;
 
           try {
 
-            const entries = Array.from(
-              vlsmList.children
-            ).map(row => {
-
-              const heading =
-                row.querySelector("strong");
-
-              const title =
-                heading?.textContent.trim() || "";
-
-              const match =
-                /((?:\d{1,3}\.){3}\d{1,3}\/\d{1,2})$/
-                  .exec(title);
-
-              if (!match) {
-
-                throw new Error(
-                  "Plan VLSM non reconnu. Utilisez la saisie manuelle."
-                );
-              }
-
-              const label = title
-
-                .slice(0, match.index)
-
-                .replace(/[\s—–:;-]+$/, "")
-
-                .trim();
-
-              const safe = label
-
-                .replace(/[;\r\n]/g, " ")
-
-                .slice(0, 128)
-
-                .trim();
-
-              return safe
-
-                ? safe + ";" + match[1]
-
-                : match[1];
-            });
-
-            if (!entries.length) {
-
-              throw new Error(
-                "Aucun bloc VLSM à visualiser."
-              );
-            }
-
-            get("parent-input").value =
-              vlsmParent.textContent.trim();
-
-            get("blocks-input").value =
-              entries.join("\n");
-
-            get("mode").value =
-              "layout";
-
-            run();
+            loadVLSMPlan();
 
           } catch (error) {
 
-            clear(error.message);
+            status.textContent =
+
+              getErrorMessage(error);
+
+            section.scrollIntoView({
+
+              behavior: "auto",
+
+              block: "start"
+
+            });
+
           }
 
-          section.scrollIntoView({
-
-            block: "start"
-
-          });
         }
+
       );
+
     }
+
+    /* ========================================
+       NETWORK WORKSPACE INTEGRATION
+
+       Consomme une représentation de transfert
+       produite par Network Workspace Bridge.
+
+       Le contrôleur appelant doit vérifier
+       la provenance et la révision du transfert
+       avant d'appeler cette méthode.
+
+       La géométrie des allocations est ensuite
+       vérifiée par Network Visualizer.
+    ======================================== */
+
+    const loadProjectTransfer = transfer => {
+
+      if (
+
+        !transfer ||
+
+        typeof transfer !== "object" ||
+
+        Array.isArray(transfer) ||
+
+        transfer.source !== "network-workspace" ||
+
+        transfer.target !== "network-visualizer"
+
+      ) {
+
+        throw new Error(
+
+          "Transfert Network Workspace incompatible."
+
+        );
+
+      }
+
+      if (
+
+        !Number.isSafeInteger(transfer.revision) ||
+
+        transfer.revision < 1
+
+      ) {
+
+        throw new Error(
+
+          "Révision du transfert invalide."
+
+        );
+
+      }
+
+      if (
+
+        typeof transfer.projectName !== "string" ||
+
+        !transfer.projectName.trim() ||
+
+        transfer.projectName.length > MAX_LABEL_LENGTH ||
+
+        /[\u0000-\u001f\u007f]/.test(transfer.projectName)
+
+      ) {
+
+        throw new Error(
+
+          "Nom du projet transféré invalide."
+
+        );
+
+      }
+
+      if (transfer.isValid !== true) {
+
+        throw new Error(
+
+          "Le projet contient des conflits ou des allocations incompatibles."
+
+        );
+
+      }
+
+      loadStructuredVisualization(
+
+        transfer.parentCidr,
+
+        transfer.allocations,
+
+        `Source : Network Workspace — ${transfer.projectName} — Révision ${transfer.revision}. Copie indépendante du projet.`,
+
+        "layout"
+
+      );
+
+      section.scrollIntoView({
+
+        behavior: "auto",
+
+        block: "start"
+
+      });
+
+      return true;
+
+    };
 
     /* ========================================
        RÉINITIALISATION GÉNÉRALE
     ======================================== */
 
     byId("ni-reset")?.addEventListener(
+
       "click",
+
       () => {
 
         form.reset();
 
         clear(
+
           "En attente d'un bloc CIDR."
+
         );
+
       }
+
     );
+
+    /* ========================================
+       INTERFACE PUBLIQUE
+
+       Network Visualizer UI
+
+       Les autres contrôleurs peuvent
+       transmettre un projet validé.
+
+       Aucun accès direct aux éléments
+       internes de calcul et d'affichage.
+    ======================================== */
+
+    globalThis.TAKOUBAKOY_NETWORK_VISUALIZER_UI =
+
+      Object.freeze({
+
+        version: VERSION,
+
+        loadProjectTransfer
+
+      });
 
   };
 
@@ -1052,13 +1708,18 @@
 
       init,
 
-      { once: true }
+      {
+
+        once: true
+
+      }
 
     );
 
   } else {
 
     init();
+
   }
 
 })();
