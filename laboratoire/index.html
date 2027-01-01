@@ -8,7 +8,7 @@
 
   <title>Recherche &amp; Innovation — TAKOUBAKOY LAB</title>
 
-  <meta name="description" content="Laboratoire indépendant de recherche informatique, d'intelligence artificielle et d'ingénierie logicielle. Découvrez System Diagnostic et Network Inspector v0.7.0 : analyse IPv4 et IPv6, planification VLSM, visualisation réseau, exportation TXT, JSON et CSV et validation automatisée.">
+  <meta name="description" content="Laboratoire indépendant de recherche informatique, d'intelligence artificielle et d'ingénierie logicielle. Découvrez System Diagnostic et Network Inspector v0.8.0 : 18 modules, analyse IPv4 et IPv6, planification réseau, Advanced IPAM, gestion de projets d'adressage et 153 scénarios automatisés.">
 
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#080b12">
@@ -19,7 +19,7 @@
 
   <meta property="og:type" content="website">
   <meta property="og:title" content="Recherche &amp; Innovation — TAKOUBAKOY LAB">
-  <meta property="og:description" content="Recherche informatique, ingénierie réseau, visualisation des espaces d'adressage, expérimentation, exportation structurée et validation automatisée des technologies indépendantes.">
+  <meta property="og:description" content="Recherche informatique, ingénierie logicielle, analyse IPv4 et IPv6, gestion avancée des espaces d'adressage IP, expérimentation et validation automatisée des technologies indépendantes.">
   <meta property="og:url" content="https://takoubakoy90.github.io/takoubakoy-lab/laboratoire/">
   <meta property="og:image" content="https://takoubakoy90.github.io/takoubakoy-lab/assets/images/og-takoubakoy-lab.png">
   <meta property="og:image:width" content="1200">
@@ -161,6 +161,10 @@
     .experiment-details p {
       margin-bottom: 0;
       font-size: 0.9rem;
+    }
+
+    .experiment-details p + p {
+      margin-top: 14px;
     }
 
     .experiment-details ul {
@@ -643,8 +647,23 @@
         </div>
 
         <div class="research-metric">
-          <strong>12</strong>
+          <strong>18</strong>
           <p>Modules de Network Inspector</p>
+        </div>
+
+        <div class="research-metric">
+          <strong>7</strong>
+          <p>Moteurs spécialisés de Network Inspector</p>
+        </div>
+
+        <div class="research-metric">
+          <strong>153 / 153</strong>
+          <p>Scénarios automatisés v0.8.0 réussis</p>
+        </div>
+
+        <div class="research-metric">
+          <strong>7 / 7</strong>
+          <p>Workflows de validation réussis</p>
         </div>
 
       </div>
@@ -888,16 +907,23 @@
           <h3>Network Inspector</h3>
 
           <p class="experiment-version">
-            Version 0.7.0 — 29 décembre 2026
+            Version 0.8.0 — 31 décembre 2026
           </p>
 
           <p>
             Développement d'une suite indépendante
             d'ingénierie réseau intégrant l'analyse
             IPv4 et IPv6, les conversions numériques,
-            les relations CIDR, la planification
-            des espaces d'adressage, leur visualisation
-            et l'exportation structurée des résultats.
+            les relations CIDR, la planification,
+            la visualisation et la gestion avancée
+            des espaces d'adressage IP.
+          </p>
+
+          <p>
+            La version 0.8.0 introduit Advanced IPAM,
+            une extension consacrée à l'analyse
+            des plages d'adresses, à la gestion
+            des allocations et aux projets réseau.
           </p>
 
           <div class="experiment-details">
@@ -914,11 +940,19 @@
 
               <li>Network Exporter 1.0.0.</li>
 
-              <li>Schéma d'exportation 1.0.0.</li>
+              <li>Network IPAM 1.0.0.</li>
+
+              <li>Network Address Space 1.0.0.</li>
+
+              <li>Network Project Manager 1.0.0.</li>
+
+              <li>Contrôleur Network Inspector 0.8.0.</li>
+
+              <li>Schéma d'exportation des rapports 1.0.0.</li>
+
+              <li>Schéma des projets réseau 1.0.0.</li>
 
               <li>Calculs entiers exacts avec BigInt.</li>
-
-              <li>Contrôleur JavaScript natif.</li>
 
               <li>Interfaces spécialisées indépendantes.</li>
 
@@ -1000,6 +1034,112 @@
 
           <div class="experiment-details">
 
+            <h4>Advanced IPAM — Gestion avancée des adresses IP</h4>
+
+            <ul>
+
+              <li>
+                IP Range Analyzer :
+                analyse des plages d'adresses IPv4 et IPv6,
+                calcul de capacité et bloc CIDR couvrant.
+              </li>
+
+              <li>
+                Range to CIDR :
+                conversion d'une plage en une couverture
+                CIDR exacte, sans ajout d'adresses.
+              </li>
+
+              <li>
+                CIDR Exclusion :
+                soustraction de blocs CIDR et calcul
+                des préfixes restants.
+              </li>
+
+              <li>
+                Network Conflict Analyzer :
+                identification des doublons,
+                des inclusions et des incompatibilités
+                entre allocations déclarées.
+              </li>
+
+              <li>
+                Address Space Manager :
+                analyse des capacités,
+                des allocations,
+                des espaces libres et des possibilités
+                de réservation dans un bloc parent.
+              </li>
+
+              <li>
+                Network Project Manager :
+                création, modification, validation,
+                sauvegarde et réimportation
+                de projets d'adressage.
+              </li>
+
+            </ul>
+
+          </div>
+
+          <div class="experiment-details">
+
+            <h4>Gestion des espaces d'adressage</h4>
+
+            <ul>
+
+              <li>Prise en charge d'IPv4 et d'IPv6.</li>
+
+              <li>Analyse des allocations déclarées.</li>
+
+              <li>Calcul de l'union des espaces alloués.</li>
+
+              <li>Calcul des espaces libres sans double comptage.</li>
+
+              <li>Décomposition des espaces libres en blocs CIDR.</li>
+
+              <li>Calcul des taux d'utilisation.</li>
+
+              <li>Recherche d'un bloc disponible correctement aligné.</li>
+
+              <li>Suggestion d'allocation sans réservation automatique.</li>
+
+              <li>Pagination des listes de résultats Advanced IPAM.</li>
+
+            </ul>
+
+          </div>
+
+          <div class="experiment-details">
+
+            <h4>Gestion des projets réseau</h4>
+
+            <ul>
+
+              <li>Création et modification de projets locaux.</li>
+
+              <li>Définition d'un réseau parent IPv4 ou IPv6.</li>
+
+              <li>Gestion des noms et des allocations CIDR.</li>
+
+              <li>Validation de la structure des projets.</li>
+
+              <li>Analyse de la cohérence des plans d'adressage.</li>
+
+              <li>Sauvegarde JSON avec schéma versionné.</li>
+
+              <li>Réimportation des projets sauvegardés.</li>
+
+              <li>Rejet des fichiers incompatibles ou invalides.</li>
+
+              <li>Conservation du projet actif après un import refusé.</li>
+
+            </ul>
+
+          </div>
+
+          <div class="experiment-details">
+
             <h4>Network Exporter</h4>
 
             <ul>
@@ -1011,6 +1151,8 @@
               <li>Exportation tabulaire CSV.</li>
 
               <li>Schéma versionné et métadonnées.</li>
+
+              <li>Dix catégories de résultats exportables.</li>
 
               <li>Conservation des grandes valeurs IPv6.</li>
 
@@ -1024,34 +1166,63 @@
 
           </div>
 
-          <div class="experiment-validation">
+          <div class="experiment-details">
 
-            <strong>42 / 42 scénarios réussis</strong>
+            <h4>Rapports et fichiers de projets</h4>
 
             <p>
-              La version 0.7.0 dispose de trois workflows
-              de validation automatisée couvrant
-              Network Inspector, Network Visualizer
-              et Network Exporter.
-              Les trois exécutions ont été confirmées
-              avec succès sur la branche lab-dev.
+              Les rapports TXT, JSON et CSV de Network Exporter
+              conservent leurs dix catégories historiques.
+              Les résultats Advanced IPAM ne sont pas encore
+              intégrés à ces rapports généraux.
+            </p>
+
+            <p>
+              Network Project Manager dispose de son propre
+              format de sauvegarde JSON, destiné à conserver
+              et à réimporter les projets d'adressage.
+            </p>
+
+          </div>
+
+          <div class="experiment-validation">
+
+            <strong>153 / 153 scénarios réussis</strong>
+
+            <p>
+              Network Inspector v0.8.0 dispose de sept workflows
+              de validation automatisée couvrant ses moteurs,
+              ses interfaces spécialisées, les calculs réseau,
+              les exportations et les fonctions Advanced IPAM.
+              Les sept workflows ont été confirmés avec succès
+              sur la branche lab-dev.
             </p>
 
           </div>
 
           <div class="experiment-details">
 
-            <h4>Validation automatisée v0.7.0</h4>
+            <h4>Validation automatisée v0.8.0</h4>
 
             <ul>
 
-              <li>Network Inspector : 18 scénarios réussis.</li>
+              <li>Network Inspector : 18 / 18.</li>
 
-              <li>Network Visualizer : 11 scénarios réussis.</li>
+              <li>Network Visualizer : 11 / 11.</li>
 
-              <li>Network Exporter : 13 scénarios réussis.</li>
+              <li>Network Exporter : 13 / 13.</li>
 
-              <li>Commit de référence : d7394dd.</li>
+              <li>Network IPAM : 45 / 45.</li>
+
+              <li>Network Address Space : 20 / 20.</li>
+
+              <li>Network Project Manager : 24 / 24.</li>
+
+              <li>Advanced IPAM UI : 22 / 22.</li>
+
+              <li>Total : 153 / 153 scénarios réussis.</li>
+
+              <li>Sept workflows de validation réussis.</li>
 
               <li>Déploiement GitHub Pages réussi.</li>
 
@@ -1101,6 +1272,17 @@
                 en 47 secondes.
               </li>
 
+              <li>
+                42 scénarios automatisés réussis
+                et trois workflows validés
+                pour la version 0.7.0.
+              </li>
+
+              <li>
+                111 nouveaux scénarios automatisés
+                introduits avec la version 0.8.0.
+              </li>
+
             </ul>
 
           </div>
@@ -1108,8 +1290,21 @@
           <p>
             Les programmes de validation sont distingués
             selon les versions et les méthodes employées.
-            Les résultats ne constituent pas une
-            certification de sécurité ni une validation
+            Les résultats historiques ne sont pas additionnés
+            à la campagne actuelle de 153 scénarios.
+          </p>
+
+          <p>
+            Les analyses IPAM représentent des allocations
+            déclarées et des relations mathématiques.
+            Elles ne détectent pas les conflits réels
+            entre équipements et ne garantissent pas
+            la disponibilité effective d'une adresse.
+          </p>
+
+          <p>
+            Les résultats de validation ne constituent pas
+            une certification de sécurité ni une validation
             exhaustive des navigateurs.
           </p>
 
@@ -1127,6 +1322,14 @@
                class="primary-link">
 
               Fiche technique
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="experimentations/network-inspector.html#advanced-ipam"
+               class="primary-link">
+
+              Documentation Advanced IPAM
               <span aria-hidden="true">→</span>
 
             </a>
@@ -1169,10 +1372,16 @@
         </p>
 
         <p>
-          La version 0.7.0 étend cette infrastructure
+          La version 0.7.0 avait étendu cette infrastructure
           à trois workflows indépendants,
-          chargés de vérifier le fonctionnement
-          des principaux composants de Network Inspector.
+          couvrant 42 scénarios automatisés.
+        </p>
+
+        <p>
+          La version 0.8.0 porte cette infrastructure
+          à sept workflows, avec 153 scénarios automatisés
+          couvrant les modules historiques et les nouvelles
+          fonctions de gestion avancée des adresses IP.
         </p>
 
         <div class="research-summary">
@@ -1193,18 +1402,33 @@
           </div>
 
           <div class="research-metric">
-            <strong>42 / 42</strong>
+            <strong>45 / 45</strong>
+            <p>Network IPAM</p>
+          </div>
+
+          <div class="research-metric">
+            <strong>20 / 20</strong>
+            <p>Network Address Space</p>
+          </div>
+
+          <div class="research-metric">
+            <strong>24 / 24</strong>
+            <p>Network Project Manager</p>
+          </div>
+
+          <div class="research-metric">
+            <strong>22 / 22</strong>
+            <p>Advanced IPAM UI</p>
+          </div>
+
+          <div class="research-metric">
+            <strong>153 / 153</strong>
             <p>Scénarios automatisés réussis</p>
           </div>
 
           <div class="research-metric">
-            <strong>3 / 3</strong>
+            <strong>7 / 7</strong>
             <p>Workflows de test réussis</p>
-          </div>
-
-          <div class="research-metric">
-            <strong>Success</strong>
-            <p>Déploiement GitHub Pages</p>
           </div>
 
         </div>
@@ -1231,6 +1455,10 @@
 
             <li>Serveur HTTP temporaire et local.</li>
 
+            <li>Permissions GitHub limitées à la lecture du contenu.</li>
+
+            <li>Utilisation de données synthétiques.</li>
+
           </ul>
 
         </div>
@@ -1247,31 +1475,37 @@
 
             <li>Network Exporter — Tests automatiques.</li>
 
+            <li>Network IPAM — Tests automatiques.</li>
+
+            <li>Network Address Space — Tests automatiques.</li>
+
+            <li>Network Project Manager — Tests automatiques.</li>
+
+            <li>Advanced IPAM UI — Tests automatiques.</li>
+
           </ul>
 
         </div>
 
         <div class="experiment-details">
 
-          <h4>Campagne de validation v0.7.0</h4>
+          <h4>Organisation des programmes de validation</h4>
 
           <ul>
 
-            <li>Date de référence : 29 décembre 2026.</li>
+            <li>network-inspector-tests.yml</li>
 
-            <li>Branche : lab-dev.</li>
+            <li>network-visualizer-tests.yml</li>
 
-            <li>Commit de référence : d7394dd.</li>
+            <li>network-exporter-tests.yml</li>
 
-            <li>Network Inspector : exécution nº 17 — Success.</li>
+            <li>network-ipam-tests.yml</li>
 
-            <li>Network Visualizer : exécution nº 9 — Success.</li>
+            <li>network-address-space-tests.yml</li>
 
-            <li>Network Exporter : exécution nº 5 — Success.</li>
+            <li>network-project-manager-tests.yml</li>
 
-            <li>Network Exporter : durée totale observée de 42 secondes.</li>
-
-            <li>Déploiement GitHub Pages : exécution nº 194 — Success.</li>
+            <li>network-ipam-ui-tests.yml</li>
 
           </ul>
 
@@ -1279,7 +1513,61 @@
 
         <div class="experiment-details">
 
-          <h4>Principales vérifications automatisées</h4>
+          <h4>Campagne de validation v0.8.0</h4>
+
+          <ul>
+
+            <li>Date de référence : 31 décembre 2026.</li>
+
+            <li>Branche : lab-dev.</li>
+
+            <li>42 scénarios historiques de non-régression.</li>
+
+            <li>89 nouveaux scénarios de validation des moteurs.</li>
+
+            <li>22 nouveaux scénarios fonctionnels Advanced IPAM UI.</li>
+
+            <li>111 nouveaux scénarios automatisés.</li>
+
+            <li>153 scénarios automatisés réussis au total.</li>
+
+            <li>Sept workflows confirmés avec succès.</li>
+
+            <li>Déploiement GitHub Pages réussi.</li>
+
+          </ul>
+
+        </div>
+
+        <div class="experiment-details">
+
+          <h4>Validation d'Advanced IPAM UI</h4>
+
+          <p>
+            La première exécution du workflow Advanced IPAM UI
+            a identifié un écart entre le message d'erreur attendu
+            par le programme de test et celui réellement produit
+            par Network Project Manager lors d'un import invalide.
+          </p>
+
+          <p>
+            Le programme de validation a été corrigé afin
+            de vérifier le comportement attendu du moteur,
+            notamment le rejet d'un projet incompatible
+            et la conservation du projet précédemment chargé.
+          </p>
+
+          <p>
+            La deuxième exécution a été confirmée avec succès
+            en 45 secondes, sans nécessiter de modification
+            du moteur de gestion des projets.
+          </p>
+
+        </div>
+
+        <div class="experiment-details">
+
+          <h4>Vérifications automatisées historiques</h4>
 
           <ul>
 
@@ -1305,6 +1593,66 @@
 
             <li>Contrôle des données exclues des rapports.</li>
 
+          </ul>
+
+        </div>
+
+        <div class="experiment-details">
+
+          <h4>Vérifications Advanced IPAM</h4>
+
+          <ul>
+
+            <li>Analyse des plages IPv4 et IPv6.</li>
+
+            <li>Calcul des capacités et des préfixes couvrants.</li>
+
+            <li>Conversion exacte des plages en blocs CIDR.</li>
+
+            <li>Soustraction et exclusion de préfixes.</li>
+
+            <li>Conservation exacte des ensembles d'adresses.</li>
+
+            <li>Détection des conflits entre allocations déclarées.</li>
+
+            <li>Contrôle des familles IP incompatibles.</li>
+
+            <li>Détection des allocations extérieures au bloc parent.</li>
+
+            <li>Calcul de l'espace alloué et de l'espace libre.</li>
+
+            <li>Suggestions de blocs correctement alignés.</li>
+
+            <li>Calcul aux limites numériques IPv4 et IPv6.</li>
+
+            <li>Validation des structures de projets réseau.</li>
+
+            <li>Création et modification des projets.</li>
+
+            <li>Sauvegarde et téléchargement JSON.</li>
+
+            <li>Validation du schéma des projets exportés.</li>
+
+            <li>Réimportation des fichiers de projets.</li>
+
+            <li>Rejet des fichiers JSON invalides.</li>
+
+            <li>Conservation du projet actif après un import refusé.</li>
+
+            <li>Invalidation des résultats après modification.</li>
+
+            <li>Pagination des résultats Advanced IPAM.</li>
+
+          </ul>
+
+        </div>
+
+        <div class="experiment-details">
+
+          <h4>Contrôles communs de non-régression</h4>
+
+          <ul>
+
             <li>Rejet des saisies incompatibles.</li>
 
             <li>Invalidation des résultats obsolètes.</li>
@@ -1314,6 +1662,8 @@
             <li>Contrôle des erreurs JavaScript.</li>
 
             <li>Contrôle des requêtes externes pendant les essais.</li>
+
+            <li>Indépendance des rapports techniques et des projets IPAM.</li>
 
           </ul>
 
@@ -1330,6 +1680,42 @@
             afin de contrôler la cohérence entre
             l'interface et les rapports exportés.
           </p>
+
+          <p>
+            Les moteurs spécialisés possèdent
+            leurs propres versions.
+            Les rapports structurés et les fichiers
+            de projets réseau disposent également
+            de schémas versionnés indépendants.
+          </p>
+
+        </div>
+
+        <div class="experiment-details">
+
+          <h4>Campagne historique v0.7.0</h4>
+
+          <ul>
+
+            <li>Date de référence : 29 décembre 2026.</li>
+
+            <li>Branche : lab-dev.</li>
+
+            <li>Commit de référence : d7394dd.</li>
+
+            <li>Network Inspector : exécution nº 17 — Success.</li>
+
+            <li>Network Visualizer : exécution nº 9 — Success.</li>
+
+            <li>Network Exporter : exécution nº 5 — Success.</li>
+
+            <li>Network Exporter : durée totale observée de 42 secondes.</li>
+
+            <li>Résultat : 42 / 42 scénarios automatisés réussis.</li>
+
+            <li>Déploiement GitHub Pages : exécution nº 194 — Success.</li>
+
+          </ul>
 
         </div>
 
@@ -1361,11 +1747,32 @@
 
         </div>
 
+        <div class="experiment-details">
+
+          <h4>Publication GitHub Pages</h4>
+
+          <p>
+            Le déploiement de Network Inspector v0.8.0
+            a été confirmé avec succès.
+            Le processus de publication GitHub Pages
+            reste distinct des sept workflows
+            de validation fonctionnelle.
+          </p>
+
+        </div>
+
         <p>
           Les workflows de validation ne modifient pas
           le code source et ne publient pas directement
           le site. Ils constituent un processus
           indépendant de la publication GitHub Pages.
+        </p>
+
+        <p>
+          Les nombres de scénarios documentés
+          correspondent aux programmes de validation.
+          Ils ne constituent pas une mesure
+          de couverture exhaustive du code.
         </p>
 
         <p>
@@ -1567,7 +1974,7 @@
           <h3>Network Inspector</h3>
 
           <p class="experiment-version">
-            Version 0.7.0
+            Version 0.8.0 — Advanced IPAM
           </p>
 
           <p>
@@ -1575,13 +1982,14 @@
             les adresses réseau.
             Calculez les sous-réseaux IPv4 et IPv6,
             planifiez les espaces d'adressage,
-            visualisez les allocations
-            et exportez les résultats.
+            visualisez les allocations et gérez
+            vos projets réseau directement
+            depuis votre navigateur.
           </p>
 
           <div class="experiment-details">
 
-            <h4>Douze modules fonctionnels</h4>
+            <h4>Analyse, calcul et planification</h4>
 
             <ul>
 
@@ -1615,6 +2023,52 @@
 
           <div class="experiment-details">
 
+            <h4>Advanced IPAM — Six modules complémentaires</h4>
+
+            <ul>
+
+              <li>IP Range Analyzer.</li>
+
+              <li>Range to CIDR.</li>
+
+              <li>CIDR Exclusion.</li>
+
+              <li>Network Conflict Analyzer.</li>
+
+              <li>Address Space Manager.</li>
+
+              <li>Network Project Manager.</li>
+
+            </ul>
+
+          </div>
+
+          <div class="experiment-details">
+
+            <h4>Gestion avancée des projets d'adressage</h4>
+
+            <ul>
+
+              <li>Analyse des espaces d'adressage IPv4 et IPv6.</li>
+
+              <li>Identification des conflits mathématiques.</li>
+
+              <li>Calcul des espaces disponibles dans un plan.</li>
+
+              <li>Suggestions de blocs CIDR libres.</li>
+
+              <li>Création et modification de projets réseau.</li>
+
+              <li>Validation des allocations déclarées.</li>
+
+              <li>Sauvegarde et réimportation JSON.</li>
+
+            </ul>
+
+          </div>
+
+          <div class="experiment-details">
+
             <h4>Exportation des résultats</h4>
 
             <ul>
@@ -1625,26 +2079,44 @@
 
               <li>CSV : exploitation tabulaire des résultats.</li>
 
-              <li>Dix catégories de résultats exportables.</li>
+              <li>Dix catégories historiques de résultats exportables.</li>
 
               <li>Conservation des grandes valeurs numériques.</li>
+
+              <li>Fichier JSON indépendant pour les projets réseau.</li>
 
             </ul>
 
           </div>
 
           <p>
-            Les analyses, calculs, opérations de planification
-            et visualisations sont réalisés côté navigateur,
-            sans requête réseau vers les adresses saisies.
+            Les analyses, calculs, opérations de planification,
+            visualisations et traitements IPAM sont réalisés
+            côté navigateur, sans requête réseau
+            vers les adresses saisies.
           </p>
 
           <p>
-            Network Exporter complète les douze modules
+            Network Exporter complète les dix-huit modules
             par un service transversal d'exportation.
-            Les rapports sont générés localement
-            sans stockage persistant des saisies
-            par Network Inspector.
+            Les rapports généraux restent distincts
+            des fichiers de sauvegarde des projets réseau.
+          </p>
+
+          <p>
+            Network Project Manager permet
+            de sauvegarder les projets dans des fichiers JSON
+            puis de les réimporter ultérieurement.
+            Aucun stockage persistant automatique
+            des projets n'est mis en place.
+          </p>
+
+          <p>
+            Les projets doivent être sauvegardés manuellement
+            avant de fermer ou de réinitialiser l'application.
+            Les fichiers téléchargés ne sont pas chiffrés
+            automatiquement et peuvent contenir
+            des informations réseau sensibles.
           </p>
 
           <div class="experiment-actions">
@@ -1661,6 +2133,22 @@
                class="primary-link">
 
               Ouvrir Network Visualizer
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../network-inspector/#address-space-manager"
+               class="primary-link">
+
+              Ouvrir Address Space Manager
+              <span aria-hidden="true">→</span>
+
+            </a>
+
+            <a href="../network-inspector/#network-project-manager"
+               class="primary-link">
+
+              Ouvrir Network Project Manager
               <span aria-hidden="true">→</span>
 
             </a>
@@ -1763,7 +2251,7 @@
     </nav>
 
     <p class="footer-copy">
-      © 2026 TAKOUBAKOY LAB — Tous droits réservés.
+      © 2026–2027 TAKOUBAKOY LAB — Tous droits réservés.
     </p>
 
   </footer>
